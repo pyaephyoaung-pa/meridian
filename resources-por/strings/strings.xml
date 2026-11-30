@@ -61,4 +61,16 @@
     <string id="LabelRespiration">BRPM</string>
     <!-- Decimal separator in shortened values ("12.3k" / "12,3k") -->
     <string id="DecimalSeparator">,</string>
+
+    <!-- Date window at 12 (settings), and its label for the next event -->
+    <string id="DateWindowTitle">Janela da data</string>
+    <string id="DateWindowHelp">Escolha o que a janela das 12 mostra. A hora digital e o segundo fuso horário seguem a configuração de 12/24 horas do relógio. O segundo fuso é uma diferença fixa em relação ao UTC e não muda no horário de verão; dê a ele um nome curto de até 5 letras (por exemplo, NYC) ou deixe o nome vazio para mostrar a diferença. O próximo evento vem do calendário do relógio; em relógios com tela sensível ao toque, mantenha-o pressionado para abrir o calendário. -- significa que não há nenhum evento próximo.</string>
+    <string id="DateSlotTitle">Mostrar às 12</string>
+    <string id="DateSlotDate">Data</string>
+    <string id="DateSlotTime">Hora digital</string>
+    <string id="DateSlotZone">Segundo fuso horário</string>
+    <string id="DateSlotEvent">Próximo evento da agenda</string>
+    <string id="ZoneOffsetTitle">Segundo fuso horário (diferença do UTC)</string>
+    <string id="ZoneLabelTitle">Nome do segundo fuso horário</string>
+    <string id="LabelNext">PRÓX.</string>
 </strings>

@@ -61,4 +61,16 @@
     <string id="LabelRespiration">BRPM</string>
     <!-- Decimal separator in shortened values ("12.3k" / "12,3k") -->
     <string id="DecimalSeparator">.</string>
+
+    <!-- Date window at 12 (settings), and its label for the next event -->
+    <string id="DateWindowTitle">日期窗</string>
+    <string id="DateWindowHelp">选择12点位置的窗口显示的内容。数字时间和第二时区遵循手表的12/24小时制设置。第二时区是与UTC的固定时差，不随夏令时调整；可以为其设置不超过5个字符的简称（如NYC），或留空以显示时差。下一个日程来自手表的日历；在触摸屏手表上，长按即可打开日历。“--”表示没有即将到来的日程。</string>
+    <string id="DateSlotTitle">12点显示</string>
+    <string id="DateSlotDate">日期</string>
+    <string id="DateSlotTime">数字时间</string>
+    <string id="DateSlotZone">第二时区</string>
+    <string id="DateSlotEvent">下一个日历日程</string>
+    <string id="ZoneOffsetTitle">第二时区（UTC时差）</string>
+    <string id="ZoneLabelTitle">第二时区名称</string>
+    <string id="LabelNext">下个</string>
 </strings>

@@ -61,4 +61,16 @@
     <string id="LabelRespiration">BRPM</string>
     <!-- Decimal separator in shortened values ("12.3k" / "12,3k") -->
     <string id="DecimalSeparator">,</string>
+
+    <!-- Date window at 12 (settings), and its label for the next event -->
+    <string id="DateWindowTitle">Finestra data</string>
+    <string id="DateWindowHelp">Scegli cosa mostra la finestra a ore 12. L'ora digitale e il secondo fuso orario seguono l'impostazione 12/24 ore dell'orologio. Il secondo fuso è uno scostamento fisso da UTC e non passa all'ora legale; dagli un nome breve fino a 5 lettere (per esempio NYC) oppure lascia il nome vuoto per mostrare lo scostamento. Il prossimo evento viene dal calendario dell'orologio; sugli orologi touchscreen, tienilo premuto per aprire il calendario. -- indica che non ci sono eventi in arrivo.</string>
+    <string id="DateSlotTitle">Mostra a ore 12</string>
+    <string id="DateSlotDate">Data</string>
+    <string id="DateSlotTime">Ora digitale</string>
+    <string id="DateSlotZone">Secondo fuso orario</string>
+    <string id="DateSlotEvent">Prossimo evento del calendario</string>
+    <string id="ZoneOffsetTitle">Secondo fuso orario (scostamento UTC)</string>
+    <string id="ZoneLabelTitle">Nome del secondo fuso orario</string>
+    <string id="LabelNext">PROSS.</string>
 </strings>

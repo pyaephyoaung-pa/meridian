@@ -61,4 +61,16 @@
     <string id="LabelRespiration">BRPM</string>
     <!-- Decimal separator in shortened values ("12.3k" / "12,3k") -->
     <string id="DecimalSeparator">.</string>
+
+    <!-- Date window at 12 (settings), and its label for the next event -->
+    <string id="DateWindowTitle">날짜 창</string>
+    <string id="DateWindowHelp">12시 창에 표시할 항목을 선택합니다. 디지털 시간과 두 번째 시간대는 시계의 12/24시간 설정을 따릅니다. 두 번째 시간대는 UTC 기준 고정 시차이며 서머타임에 맞춰 바뀌지 않습니다. 5자 이하의 짧은 이름(예: NYC)을 붙이거나, 이름을 비워 두면 시차가 표시됩니다. 다음 일정은 시계의 캘린더에서 가져옵니다. 터치스크린 시계에서는 길게 누르면 캘린더가 열립니다. --는 예정된 일정이 없다는 뜻입니다.</string>
+    <string id="DateSlotTitle">12시 표시</string>
+    <string id="DateSlotDate">날짜</string>
+    <string id="DateSlotTime">디지털 시간</string>
+    <string id="DateSlotZone">두 번째 시간대</string>
+    <string id="DateSlotEvent">다음 캘린더 일정</string>
+    <string id="ZoneOffsetTitle">두 번째 시간대(UTC 시차)</string>
+    <string id="ZoneLabelTitle">두 번째 시간대 이름</string>
+    <string id="LabelNext">다음</string>
 </strings>

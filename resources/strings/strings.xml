@@ -69,4 +69,55 @@
     <string id="LabelInHg">INHG</string>
     <!-- Decimal separator in shortened values ("12.3k" / "12,3k") -->
     <string id="DecimalSeparator">.</string>
+
+    <!-- Date window at 12 (settings), and its label for the next event -->
+    <string id="DateWindowTitle">Date window</string>
+    <string id="DateWindowHelp">Choose what the window at 12 shows. Digital time and the second time zone follow your watch's 12/24-hour setting. The second time zone is a fixed offset from UTC and doesn't change for daylight saving; give it a short name of up to 5 letters (such as NYC), or leave the name empty to show the offset. The next event comes from your watch's calendar; on touchscreen watches, press and hold it to open the calendar. -- means there is no upcoming event.</string>
+    <string id="DateSlotTitle">Show at 12</string>
+    <string id="DateSlotDate">Date</string>
+    <string id="DateSlotTime">Digital time</string>
+    <string id="DateSlotZone">Second time zone</string>
+    <string id="DateSlotEvent">Next calendar event</string>
+    <string id="ZoneOffsetTitle">Second time zone (UTC offset)</string>
+    <string id="ZoneLabelTitle">Second time zone name</string>
+    <string id="LabelNext">NEXT</string>
+    <!-- Second time zone offsets (settings list). Not translated. -->
+    <string id="ZoneUtcM720">UTC−12</string>
+    <string id="ZoneUtcM660">UTC−11</string>
+    <string id="ZoneUtcM600">UTC−10</string>
+    <string id="ZoneUtcM570">UTC−9:30</string>
+    <string id="ZoneUtcM540">UTC−9</string>
+    <string id="ZoneUtcM480">UTC−8</string>
+    <string id="ZoneUtcM420">UTC−7</string>
+    <string id="ZoneUtcM360">UTC−6</string>
+    <string id="ZoneUtcM300">UTC−5</string>
+    <string id="ZoneUtcM240">UTC−4</string>
+    <string id="ZoneUtcM210">UTC−3:30</string>
+    <string id="ZoneUtcM180">UTC−3</string>
+    <string id="ZoneUtcM120">UTC−2</string>
+    <string id="ZoneUtcM60">UTC−1</string>
+    <string id="ZoneUtcP0">UTC</string>
+    <string id="ZoneUtcP60">UTC+1</string>
+    <string id="ZoneUtcP120">UTC+2</string>
+    <string id="ZoneUtcP180">UTC+3</string>
+    <string id="ZoneUtcP210">UTC+3:30</string>
+    <string id="ZoneUtcP240">UTC+4</string>
+    <string id="ZoneUtcP270">UTC+4:30</string>
+    <string id="ZoneUtcP300">UTC+5</string>
+    <string id="ZoneUtcP330">UTC+5:30</string>
+    <string id="ZoneUtcP345">UTC+5:45</string>
+    <string id="ZoneUtcP360">UTC+6</string>
+    <string id="ZoneUtcP390">UTC+6:30</string>
+    <string id="ZoneUtcP420">UTC+7</string>
+    <string id="ZoneUtcP480">UTC+8</string>
+    <string id="ZoneUtcP525">UTC+8:45</string>
+    <string id="ZoneUtcP540">UTC+9</string>
+    <string id="ZoneUtcP570">UTC+9:30</string>
+    <string id="ZoneUtcP600">UTC+10</string>
+    <string id="ZoneUtcP630">UTC+10:30</string>
+    <string id="ZoneUtcP660">UTC+11</string>
+    <string id="ZoneUtcP720">UTC+12</string>
+    <string id="ZoneUtcP765">UTC+12:45</string>
+    <string id="ZoneUtcP780">UTC+13</string>
+    <string id="ZoneUtcP840">UTC+14</string>
 </strings>

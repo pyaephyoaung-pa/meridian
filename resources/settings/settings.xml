@@ -86,4 +86,59 @@
             <settingConfig type="boolean"/>
         </setting>
     </group>
+    <group id="dateWindow" title="@Strings.DateWindowTitle" description="@Strings.DateWindowHelp">
+        <setting propertyKey="@Properties.DateSlot" title="@Strings.DateSlotTitle">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.DateSlotDate</listEntry>
+                <listEntry value="1">@Strings.DateSlotTime</listEntry>
+                <listEntry value="2">@Strings.DateSlotZone</listEntry>
+                <listEntry value="3">@Strings.DateSlotEvent</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.ZoneOffset" title="@Strings.ZoneOffsetTitle">
+            <settingConfig type="list">
+                <listEntry value="-720">@Strings.ZoneUtcM720</listEntry>
+                <listEntry value="-660">@Strings.ZoneUtcM660</listEntry>
+                <listEntry value="-600">@Strings.ZoneUtcM600</listEntry>
+                <listEntry value="-570">@Strings.ZoneUtcM570</listEntry>
+                <listEntry value="-540">@Strings.ZoneUtcM540</listEntry>
+                <listEntry value="-480">@Strings.ZoneUtcM480</listEntry>
+                <listEntry value="-420">@Strings.ZoneUtcM420</listEntry>
+                <listEntry value="-360">@Strings.ZoneUtcM360</listEntry>
+                <listEntry value="-300">@Strings.ZoneUtcM300</listEntry>
+                <listEntry value="-240">@Strings.ZoneUtcM240</listEntry>
+                <listEntry value="-210">@Strings.ZoneUtcM210</listEntry>
+                <listEntry value="-180">@Strings.ZoneUtcM180</listEntry>
+                <listEntry value="-120">@Strings.ZoneUtcM120</listEntry>
+                <listEntry value="-60">@Strings.ZoneUtcM60</listEntry>
+                <listEntry value="0">@Strings.ZoneUtcP0</listEntry>
+                <listEntry value="60">@Strings.ZoneUtcP60</listEntry>
+                <listEntry value="120">@Strings.ZoneUtcP120</listEntry>
+                <listEntry value="180">@Strings.ZoneUtcP180</listEntry>
+                <listEntry value="210">@Strings.ZoneUtcP210</listEntry>
+                <listEntry value="240">@Strings.ZoneUtcP240</listEntry>
+                <listEntry value="270">@Strings.ZoneUtcP270</listEntry>
+                <listEntry value="300">@Strings.ZoneUtcP300</listEntry>
+                <listEntry value="330">@Strings.ZoneUtcP330</listEntry>
+                <listEntry value="345">@Strings.ZoneUtcP345</listEntry>
+                <listEntry value="360">@Strings.ZoneUtcP360</listEntry>
+                <listEntry value="390">@Strings.ZoneUtcP390</listEntry>
+                <listEntry value="420">@Strings.ZoneUtcP420</listEntry>
+                <listEntry value="480">@Strings.ZoneUtcP480</listEntry>
+                <listEntry value="525">@Strings.ZoneUtcP525</listEntry>
+                <listEntry value="540">@Strings.ZoneUtcP540</listEntry>
+                <listEntry value="570">@Strings.ZoneUtcP570</listEntry>
+                <listEntry value="600">@Strings.ZoneUtcP600</listEntry>
+                <listEntry value="630">@Strings.ZoneUtcP630</listEntry>
+                <listEntry value="660">@Strings.ZoneUtcP660</listEntry>
+                <listEntry value="720">@Strings.ZoneUtcP720</listEntry>
+                <listEntry value="765">@Strings.ZoneUtcP765</listEntry>
+                <listEntry value="780">@Strings.ZoneUtcP780</listEntry>
+                <listEntry value="840">@Strings.ZoneUtcP840</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.ZoneLabel" title="@Strings.ZoneLabelTitle">
+            <settingConfig type="alphaNumeric" maxLength="5"/>
+        </setting>
+    </group>
 </settings>

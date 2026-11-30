@@ -6,4 +6,10 @@
     <property id="GaugeLeft" type="number">0</property>
     <property id="GaugeRight" type="number">1</property>
     <property id="GaugeBottom" type="number">2</property>
+    <!-- Date window at 12; values are Meridian.D_* (0 date, 1 digital time,
+         2 second time zone, 3 next calendar event) -->
+    <property id="DateSlot" type="number">0</property>
+    <!-- Second time zone: minutes from UTC, and an optional short name -->
+    <property id="ZoneOffset" type="number">0</property>
+    <property id="ZoneLabel" type="string"></property>
 </properties>
