@@ -87,6 +87,18 @@ module Meridian {
     // right register's default): the first of these no other register shows
     const BODY_BATTERY_STAND_INS = [M_STEPS, M_CALORIES, M_INTENSITY, M_FLOORS];
 
+    // What the date window at 12 shows (setting DateSlot). The values are
+    // the settings' list values, so never renumber them.
+    const D_DATE  = 0;    // weekday + day of month
+    const D_TIME  = 1;    // weekday + digital time
+    const D_ZONE  = 2;    // second time zone: label + time there
+    const D_EVENT = 3;    // next calendar event, from Garmin's calendar complication
+    const DATE_SLOT_COUNT = 4;
+    // Date window center and height in design px, shared with the
+    // delegate's hit test
+    const DATE_Y = 119.0;
+    const DATE_H = 44.0;
+
     var _bbChecked as Boolean = false;
     var _bbOffered as Boolean = true;
 
@@ -121,6 +133,11 @@ module Meridian {
             return v;
         }
         return SLOT_DEFAULTS[slot] as Number;
+    }
+
+    function dateSlot() as Number {
+        var v = Application.Properties.getValue("DateSlot");
+        return (v instanceof Number && v >= 0 && v < DATE_SLOT_COUNT) ? v : D_DATE;
     }
 
     // Every watch with Body Battery offers it as a complication. Checked once.
@@ -333,10 +350,16 @@ class MeridianView extends WatchUi.WatchFace {
     private const AOD_VALUE_MAX_W = 64.0;  // per value in the always-on row
     private const LABEL_DY    = 54.0;    // just below the gauge's bottom opening, clear of its end caps
     private const LABEL_MAX_W = 96.0;    // widest label before it is tightened (BATTERY fits as is)
-    private const DATE_Y      = 119.0;
-    private const DATE_H      = 44.0;
+    private const DATE_Y      = Meridian.DATE_Y;
+    private const DATE_H      = Meridian.DATE_H;
     private const DATE_PAD    = 12.0;
     private const DATE_GAP    = 8.0;
+    // Widest text in the date window (an event's text is cut to fit): well
+    // inside the dial at y 119, clear of the 11 and 1 o'clock indices
+    private const DATE_MAX_W  = 200.0;
+    // Second time zone offsets the setting offers, minutes from UTC
+    private const ZONE_MIN    = -720;
+    private const ZONE_MAX    = 840;
     private const AOD_DOT_Y   = 27.0;
     private const AOD_ROW_Y   = 329.0;
     private const AOD_STEP    = 5.0;     // always-on shift grid spacing
@@ -468,6 +491,12 @@ class MeridianView extends WatchUi.WatchFace {
     private var _minute as Number = -1;          // clock minute of the last refresh
     private var _dayText as String = "";
     private var _numText as String = "";
+    // Date window contents (setting DateSlot) and its data
+    private var _dateSlot as Number = 0;
+    private var _zoneOffset as Number = 0;       // minutes from UTC
+    private var _zoneLabel as String = "UTC";
+    private var _lblNext as String = "NEXT";
+    private var _eventText as String? = null;    // next calendar event, as Garmin formats it
 
     function initialize() {
         WatchFace.initialize();
@@ -499,6 +528,7 @@ class MeridianView extends WatchUi.WatchFace {
         ] as Array<String>;
         _lblLow = WatchUi.loadResource(Rez.Strings.LabelBatteryLow) as String;
         _decimalSep = WatchUi.loadResource(Rez.Strings.DecimalSeparator) as String;
+        _lblNext = WatchUi.loadResource(Rez.Strings.LabelNext) as String;
         refreshUnits();
         loadLabelFonts();
         _fontScale = readFontScale();
@@ -570,6 +600,56 @@ class MeridianView extends WatchUi.WatchFace {
         _stale = -1;          // read history for newly chosen metrics right away
         _battLow = false;
         _layerDirty = true;
+        loadDateSlot();
+    }
+
+    // Date window setting, the second time zone and, for the next event,
+    // the calendar complication (after subscribeSlots, which unsubscribes all)
+    private function loadDateSlot() as Void {
+        _dateSlot = Meridian.dateSlot();
+        var off = Application.Properties.getValue("ZoneOffset");
+        _zoneOffset = (off instanceof Number && off >= ZONE_MIN && off <= ZONE_MAX) ? off : 0;
+        var name = "";
+        var lbl = Application.Properties.getValue("ZoneLabel");
+        if (lbl instanceof String) {
+            name = trimText(lbl).toUpper();
+            if (name.length() > 5) {
+                name = name.substring(0, 5) as String;
+            }
+        }
+        _zoneLabel = (name.length() > 0) ? name : utcText(_zoneOffset);
+
+        _eventText = null;
+        if (_dateSlot == Meridian.D_EVENT && (Toybox has :Complications)) {
+            var id = new Complications.Id(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS);
+            try {
+                Complications.subscribeToUpdates(id);
+            } catch (e) {
+                // no calendar complication on this device/firmware: "--"
+            }
+            _eventText = complicationText(id);
+        }
+        _numText = "";        // rebuild the window's text now, not at the next minute
+        refreshDate();
+    }
+
+    // "UTC", "UTC+8", "UTC-3:30"
+    private function utcText(min as Number) as String {
+        if (min == 0) {
+            return "UTC";
+        }
+        var a = (min < 0) ? -min : min;
+        var t = "UTC" + ((min < 0) ? "-" : "+") + (a / 60).toString();
+        return (a % 60 == 0) ? t : t + ":" + (a % 60).format("%02d");
+    }
+
+    private function trimText(t as String) as String {
+        var chars = t.toCharArray();
+        var a = 0;
+        var b = chars.size();
+        while (a < b && chars[a] == ' ') { a++; }
+        while (b > a && chars[b - 1] == ' ') { b--; }
+        return t.substring(a, b) as String;
     }
 
     // Live updates only for the metrics on the face
@@ -736,6 +816,10 @@ class MeridianView extends WatchUi.WatchFace {
     // Complication pushes for the metrics on the face (see subscribeSlots)
     function onComplicationChanged(id as Complications.Id) as Void {
         var t = id.getType();
+        if (_dateSlot == Meridian.D_EVENT && t == Complications.COMPLICATION_TYPE_CALENDAR_EVENTS) {
+            _eventText = complicationText(id);
+            refreshDate();
+        }
         for (var i = 0; i < 3; i++) {
             var m = _slots[i];
             if (pushedMetric(m) && Meridian.COMPLICATIONS[m] == t) {
@@ -1007,13 +1091,20 @@ class MeridianView extends WatchUi.WatchFace {
         dc.drawRoundedRectangle(X(Meridian.C) - bw / 2, Y(DATE_Y) - bh / 2, bw, bh, 6 * _k);
     }
 
-    // Draws the day + date number centered at design y, returns the total width
+    // Draws the window's two parts centered at design y: the weekday (or
+    // the time zone, or "NEXT") tracked in ash, then the date number (or a
+    // time, or the event) in numColor. Returns the total width.
     private function drawDateText(dc as Dc, dy as Float, numFont as Meridian.Font, numColor as Number) as Float {
         var day = _dayText;
         var num = _numText;
         var track = DAY_PX * 0.18 * _k;
         var dayW = trackedWidth(dc, _dayFont, _cjkDayFont, day, track);
         var gap = DATE_GAP * _k;
+        // An event's text can be in any script, and long
+        if (!isRobotoText(num)) {
+            numFont = scriptFont(num, _cjkDayFont);
+        }
+        num = fitText(dc, num, numFont, DATE_MAX_W * _k - dayW - gap);
         var total = dayW + gap + dc.getTextWidthInPixels(num, numFont);
         var left = X(Meridian.C) - total / 2;
         var cy = Y(dy);
@@ -1024,6 +1115,20 @@ class MeridianView extends WatchUi.WatchFace {
         drawStr(dc, left + dayW + gap, cy, numFont, num,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         return total;
+    }
+
+    // Text cut to maxW px, ending in "…" when cut
+    private function fitText(dc as Dc, t as String, font as Meridian.Font, maxW as Float) as String {
+        if (dc.getTextWidthInPixels(t, font) <= maxW) {
+            return t;
+        }
+        for (var n = t.length() - 1; n > 0; n--) {
+            var c = (t.substring(0, n) as String) + "…";
+            if (dc.getTextWidthInPixels(c, font) <= maxW) {
+                return c;
+            }
+        }
+        return "…";
     }
 
     // Faceted hour/minute hands, accent seconds hand with counterweight ring
@@ -1762,15 +1867,43 @@ class MeridianView extends WatchUi.WatchFace {
         return (d != null) ? d.toNumber() : null;
     }
 
+    // The date window's text, re-made once a minute and when the calendar
+    // complication pushes. It is in the static layer, so the layer is
+    // redrawn only when the text changes (each minute with a time shown).
     private function refreshDate() as Void {
-        var info = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
+        var now = Time.now();
+        var info = Gregorian.info(now, Time.FORMAT_MEDIUM);
         var day = info.day_of_week.toString().toUpper();
         var num = info.day.toString();
+        if (_dateSlot == Meridian.D_TIME) {
+            num = timeText(info.hour, info.min);
+        } else if (_dateSlot == Meridian.D_ZONE) {
+            // Fixed offset from UTC: no daylight saving there
+            var z = Gregorian.utcInfo(now.add(new Time.Duration(_zoneOffset * 60)), Time.FORMAT_SHORT);
+            day = _zoneLabel;
+            num = timeText(z.hour, z.min);
+        } else if (_dateSlot == Meridian.D_EVENT) {
+            day = _lblNext;
+            var ev = _eventText;
+            num = (ev != null) ? ev : "--";
+        }
         if (!day.equals(_dayText) || !num.equals(_numText)) {
             _dayText = day;
             _numText = num;
             _layerDirty = true;
         }
+    }
+
+    // Hours and minutes in the watch's 12/24-hour setting: "14:05", "2:05"
+    private function timeText(h as Number, m as Number) as String {
+        if (!System.getDeviceSettings().is24Hour) {
+            h = h % 12;
+            if (h == 0) {
+                h = 12;
+            }
+            return h.toString() + ":" + m.format("%02d");
+        }
+        return h.format("%02d") + ":" + m.format("%02d");
     }
 
     // A value as precise as fits in maxW px: "8432", else "8.4k", else "8k";
@@ -1847,6 +1980,20 @@ class MeridianView extends WatchUi.WatchFace {
             if (hr != null && hr != ActivityMonitor.INVALID_HR_SAMPLE && hr > 0) {
                 return hr;
             }
+        }
+        return null;
+    }
+
+    // A complication's value as text (the calendar's next event), or null
+    private function complicationText(id as Complications.Id) as String? {
+        try {
+            var v = Complications.getComplication(id).value;
+            if (v != null) {
+                var t = trimText(v.toString());
+                return (t.length() > 0) ? t : null;
+            }
+        } catch (e) {
+            // complication unavailable on this device/firmware
         }
         return null;
     }

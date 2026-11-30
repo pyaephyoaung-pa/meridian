@@ -66,4 +66,16 @@
     <string id="LabelRespiration">BRPM</string>
     <!-- Decimal separator in shortened values ("12.3k" / "12,3k") -->
     <string id="DecimalSeparator">,</string>
+
+    <!-- Date window at 12 (settings), and its label for the next event -->
+    <string id="DateWindowTitle">Datumvenster</string>
+    <string id="DateWindowHelp">Kies wat het venster bij 12 uur toont. Digitale tijd en de tweede tijdzone volgen de 12/24-uursinstelling van je horloge. De tweede tijdzone is een vaste afwijking van UTC en schakelt niet over op zomertijd; geef haar een korte naam van maximaal 5 letters (bijvoorbeeld NYC) of laat de naam leeg om de afwijking te tonen. De volgende afspraak komt uit de agenda van je horloge; houd haar op horloges met touchscreen ingedrukt om de agenda te openen. -- betekent dat er geen afspraak gepland is.</string>
+    <string id="DateSlotTitle">Weergave bij 12 uur</string>
+    <string id="DateSlotDate">Datum</string>
+    <string id="DateSlotTime">Digitale tijd</string>
+    <string id="DateSlotZone">Tweede tijdzone</string>
+    <string id="DateSlotEvent">Volgende agenda-afspraak</string>
+    <string id="ZoneOffsetTitle">Tweede tijdzone (afwijking van UTC)</string>
+    <string id="ZoneLabelTitle">Naam van de tweede tijdzone</string>
+    <string id="LabelNext">VOLG.</string>
 </strings>

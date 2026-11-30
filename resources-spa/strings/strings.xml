@@ -66,4 +66,16 @@
     <string id="LabelRespiration">BRPM</string>
     <!-- Decimal separator in shortened values ("12.3k" / "12,3k") -->
     <string id="DecimalSeparator">,</string>
+
+    <!-- Date window at 12 (settings), and its label for the next event -->
+    <string id="DateWindowTitle">Ventana de fecha</string>
+    <string id="DateWindowHelp">Elige qué muestra la ventana de las 12. La hora digital y la segunda zona horaria siguen el ajuste de 12/24 horas del reloj. La segunda zona horaria es un desfase fijo respecto a UTC y no cambia con el horario de verano; ponle un nombre corto de hasta 5 letras (por ejemplo, NYC) o deja el nombre vacío para mostrar el desfase. El próximo evento viene del calendario del reloj; en relojes táctiles, mantenlo pulsado para abrir el calendario. -- significa que no hay ningún evento próximo.</string>
+    <string id="DateSlotTitle">Mostrar a las 12</string>
+    <string id="DateSlotDate">Fecha</string>
+    <string id="DateSlotTime">Hora digital</string>
+    <string id="DateSlotZone">Segunda zona horaria</string>
+    <string id="DateSlotEvent">Próximo evento del calendario</string>
+    <string id="ZoneOffsetTitle">Segunda zona horaria (desfase UTC)</string>
+    <string id="ZoneLabelTitle">Nombre de la segunda zona horaria</string>
+    <string id="LabelNext">PRÓX.</string>
 </strings>

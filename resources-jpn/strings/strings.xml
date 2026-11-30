@@ -66,4 +66,16 @@
     <string id="LabelRespiration">BRPM</string>
     <!-- Decimal separator in shortened values ("12.3k" / "12,3k") -->
     <string id="DecimalSeparator">.</string>
+
+    <!-- Date window at 12 (settings), and its label for the next event -->
+    <string id="DateWindowTitle">日付窓</string>
+    <string id="DateWindowHelp">12時の窓に表示する項目を選びます。デジタル時刻と第2タイムゾーンは、ウォッチの12/24時間表示の設定に従います。第2タイムゾーンはUTCからの固定の時差で、夏時間には切り替わりません。5文字までの短い名前（例：NYC）を付けるか、空欄にすると時差を表示します。次の予定はウォッチのカレンダーから取得します。タッチスクリーン搭載のウォッチでは、長押しするとカレンダーが開きます。「--」は今後の予定がないことを示します。</string>
+    <string id="DateSlotTitle">12時の表示</string>
+    <string id="DateSlotDate">日付</string>
+    <string id="DateSlotTime">デジタル時刻</string>
+    <string id="DateSlotZone">第2タイムゾーン</string>
+    <string id="DateSlotEvent">次のカレンダーの予定</string>
+    <string id="ZoneOffsetTitle">第2タイムゾーン（UTCとの時差）</string>
+    <string id="ZoneLabelTitle">第2タイムゾーンの名前</string>
+    <string id="LabelNext">次</string>
 </strings>
