@@ -4,13 +4,14 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">能量</string>
     <string id="SettingsGroupTitle">外观</string>
-    <string id="SettingsHelp">使用象牙色强调色时，秒针保持香槟色。</string>
+    <string id="SettingsHelp">使用象牙色强调色时，秒针保持香槟色。12点附近的状态图标显示手机未连接、未读通知、勿扰模式和已设置的闹钟。</string>
     <string id="AccentTitle">强调色</string>
     <string id="AccentChampagne">香槟色</string>
     <string id="AccentIvory">象牙色</string>
     <string id="AccentSky">天蓝色</string>
     <string id="AccentRose">玫瑰色</string>
     <string id="ShowSecondsTitle">秒针</string>
+    <string id="StatusIconsTitle">状态图标</string>
     <string id="LabelBattery">电池</string>
     <string id="LabelBatteryLow">电量低</string>
 

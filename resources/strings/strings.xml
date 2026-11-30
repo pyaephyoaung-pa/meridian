@@ -28,13 +28,14 @@
     <string id="MetricSolar">Solar intensity</string>
 
     <string id="SettingsGroupTitle">Appearance</string>
-    <string id="SettingsHelp">With the Ivory accent, the seconds hand stays champagne.</string>
+    <string id="SettingsHelp">With the Ivory accent, the seconds hand stays champagne. Status icons near 12 show when your phone is disconnected, your unread notifications, Do Not Disturb and alarms that are set.</string>
     <string id="AccentTitle">Accent color</string>
     <string id="AccentChampagne">Champagne</string>
     <string id="AccentIvory">Ivory</string>
     <string id="AccentSky">Sky</string>
     <string id="AccentRose">Rose</string>
     <string id="ShowSecondsTitle">Seconds hand</string>
+    <string id="StatusIconsTitle">Status icons</string>
 
     <!-- Register labels on the face. Keep them short: they sit under each
          register, no wider than the register itself (BATTERY is about the

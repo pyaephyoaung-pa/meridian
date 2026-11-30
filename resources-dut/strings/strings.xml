@@ -4,13 +4,14 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">ENERGIE</string>
     <string id="SettingsGroupTitle">Weergave</string>
-    <string id="SettingsHelp">Met het accent Ivoor blijft de secondewijzer champagnekleurig.</string>
+    <string id="SettingsHelp">Met het accent Ivoor blijft de secondewijzer champagnekleurig. De statuspictogrammen bij 12 uur tonen een losgekoppelde telefoon, ongelezen meldingen, Niet storen en ingestelde alarmen.</string>
     <string id="AccentTitle">Accentkleur</string>
     <string id="AccentChampagne">Champagne</string>
     <string id="AccentIvory">Ivoor</string>
     <string id="AccentSky">Hemelsblauw</string>
     <string id="AccentRose">Roze</string>
     <string id="ShowSecondsTitle">Secondewijzer</string>
+    <string id="StatusIconsTitle">Statuspictogrammen</string>
     <string id="LabelBattery">BATTERIJ</string>
     <string id="LabelBatteryLow">LAAG</string>
 

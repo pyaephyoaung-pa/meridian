@@ -4,13 +4,14 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">ENERGIA</string>
     <string id="SettingsGroupTitle">Aspetto</string>
-    <string id="SettingsHelp">Con l'accento Avorio, la lancetta dei secondi resta color champagne.</string>
+    <string id="SettingsHelp">Con l'accento Avorio, la lancetta dei secondi resta color champagne. Le icone di stato vicino alle 12 indicano telefono disconnesso, notifiche non lette, Non disturbare e sveglie impostate.</string>
     <string id="AccentTitle">Colore d'accento</string>
     <string id="AccentChampagne">Champagne</string>
     <string id="AccentIvory">Avorio</string>
     <string id="AccentSky">Cielo</string>
     <string id="AccentRose">Rosa</string>
     <string id="ShowSecondsTitle">Lancetta dei secondi</string>
+    <string id="StatusIconsTitle">Icone di stato</string>
     <string id="LabelBattery">BATTERIA</string>
     <string id="LabelBatteryLow">BASSA</string>
 

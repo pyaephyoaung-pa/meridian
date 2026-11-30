@@ -287,6 +287,28 @@ class MeridianView extends WatchUi.WatchFace {
          [1.0, 4.9, 19.1, 6.7, 17.3], [1.0, 17.3, 6.7, 19.1, 4.9]]
     ];
 
+    // Status icons near 12 (setting ShowStatusIcons), same 24-unit ops as
+    // ICONS plus [3, x0, y0, x1, y1]: a slash cut out of the icon under it
+    // with a black margin. In order along the arc: phone disconnected,
+    // unread notifications (with the count beside it), Do Not Disturb, alarm.
+    private const STATUS_ICONS = [
+        // phone disconnected: handset, struck through
+        [[1.0, 8.0, 2.5, 16.0, 2.5, 17.5, 4.0, 17.5, 20.0, 16.0, 21.5, 8.0, 21.5, 6.5, 20.0, 6.5, 4.0, 8.0, 2.5],
+         [3.0, 3.5, 3.5, 20.5, 20.5]],
+        // notifications: speech bubble
+        [[0.0, 3.0, 4.0, 21.0, 4.0, 21.0, 16.0, 11.0, 16.0, 5.5, 21.0, 6.5, 16.0, 3.0, 16.0]],
+        // Do Not Disturb: circle with a bar
+        [[2.0, 12.0, 12.0, 9.0], [1.0, 7.5, 12.0, 16.5, 12.0]],
+        // alarm: clock face, hands, bells and feet
+        [[2.0, 12.0, 13.0, 7.5], [1.0, 12.0, 13.0, 12.0, 9.5], [1.0, 12.0, 13.0, 14.5, 15.0],
+         [1.0, 3.0, 6.5, 6.5, 3.0], [1.0, 21.0, 6.5, 17.5, 3.0],
+         [1.0, 7.0, 19.5, 5.5, 21.5], [1.0, 17.0, 19.5, 18.5, 21.5]]
+    ];
+    private const ST_PHONE  = 0;
+    private const ST_NOTIFY = 1;
+    private const ST_DND    = 2;
+    private const ST_ALARM  = 3;
+
     // Sword hands, design space, clockwise from the tip:
     // [tip, right shoulder, right base, tail, left base, left shoulder].
     // Hour 22 px wide reaching r130; minute 16 px wide reaching the minute track.
@@ -315,6 +337,12 @@ class MeridianView extends WatchUi.WatchFace {
     private const AOD_ROW_Y   = 329.0;
     private const AOD_STEP    = 5.0;     // always-on shift grid spacing
     private const HALO        = 2.0;     // black margin around the hands
+    // Status icons: a short arc centered on 12, between the hour indices and
+    // the date window (whose top is at y 88 at the largest text size)
+    private const STATUS_R    = 158.0;   // arc radius from the dial center
+    private const STATUS_SIZE = 18.0;    // icon size, a little under the register icons
+    private const STATUS_GAP  = 10.0;    // between items, along the arc
+    private const STATUS_TEXT_GAP = 3.0; // between the notification icon and its count
 
     // Font sizes, design px at the watch's default text size. The Venu 4 is
     // 326 ppi (~13 px per mm), so these are sized for the wrist rather than
@@ -376,6 +404,10 @@ class MeridianView extends WatchUi.WatchFace {
     private var _accent as Number = 0xD4B37A;
     private var _handAccent as Number = 0xD4B37A;   // seconds hand + cap: never ivory-on-ivory
     private var _showSeconds as Boolean = true;
+    private var _showStatus as Boolean = true;
+    // Status icons shown: bit per ST_*, and the unread notification count
+    private var _status as Number = 0;
+    private var _notifyCount as Number = 0;
 
     // Per-frame transform: design px -> screen px (scale + always-on shift)
     private var _k as Float = 1.0;
@@ -415,9 +447,9 @@ class MeridianView extends WatchUi.WatchFace {
     // Metric in each slot (left, right, bottom), from settings
     private var _slots as Array<Number> = [0, 1, 2] as Array<Number>;
 
-    // Static parts of the main face (dial, gauge tracks, labels, date window),
-    // rendered once and redrawn only when the accent, the date, the text size
-    // or the low-battery state changes.
+    // Static parts of the main face (dial, gauge tracks, labels, date window,
+    // status icons), rendered once and redrawn only when the accent, the date,
+    // the text size, the low-battery state or a status icon changes.
     private var _layer as Graphics.BufferedBitmap? = null;
     private var _layerDirty as Boolean = true;
 
@@ -524,6 +556,10 @@ class MeridianView extends WatchUi.WatchFace {
         _handAccent = (idx == ACCENT_IVORY) ? _cChampagne : _accent;
         var secs = Application.Properties.getValue("ShowSeconds");
         _showSeconds = !(secs instanceof Boolean) || secs;
+        var status = Application.Properties.getValue("ShowStatusIcons");
+        _showStatus = !(status instanceof Boolean) || status;
+        _status = 0;
+        _notifyCount = 0;
 
         _slots = Meridian.slotMetrics();
         subscribeSlots();
@@ -782,6 +818,7 @@ class MeridianView extends WatchUi.WatchFace {
                 low ? _lblLow : _labels[m], low ? _cAmber : _cAsh);
         }
         drawDateWindow(dc);
+        drawStatusIcons(dc, true, _cAsh, _cIvory);
     }
 
     // Minute track, 5-minute marks, hour indices, double accent bar at 12
@@ -1062,6 +1099,7 @@ class MeridianView extends WatchUi.WatchFace {
 
         // Date, no window
         drawDateText(dc, DATE_Y, _aodFont, C_AOD_LINE);
+        drawStatusIcons(dc, false, C_ASH, C_ASH);
 
         // Metrics row, in the registers' order (left, right, bottom)
         var iconSize = 20 * _k;
@@ -1129,16 +1167,36 @@ class MeridianView extends WatchUi.WatchFace {
             dc.setPenWidth(1);
             return;
         }
+        drawOps(dc, ICONS[metric] as Array<Array<Float>>, cx, cy, sc, filled, color);
+    }
+
+    // Icon drawing ops (see ICONS) at scale sc px per viewBox unit
+    private function drawOps(dc as Dc, ops as Array<Array<Float>>, cx as Float, cy as Float,
+                             sc as Float, filled as Boolean, color as Number) as Void {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         // Strokes: 3 units on the main face so line icons match the solid
         // ones in weight, 2 units in always-on like the outlines
         var stroke = pen((filled ? 3 : 2) * sc / _k);
-        var ops = ICONS[metric] as Array<Array<Float>>;
         for (var o = 0; o < ops.size(); o++) {
             var op = ops[o];
             var kind = op[0].toNumber();
             if (kind == 2) {
                 dc.setPenWidth(stroke);
                 dc.drawCircle(cx + (op[1] - 12) * sc, cy + (op[2] - 12) * sc, op[3] * sc);
+                continue;
+            }
+            if (kind == 3) {
+                // Slash: black first, wider, so it cuts a gap in the icon
+                var x0 = cx + (op[1] - 12) * sc;
+                var y0 = cy + (op[2] - 12) * sc;
+                var x1 = cx + (op[3] - 12) * sc;
+                var y1 = cy + (op[4] - 12) * sc;
+                dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
+                dc.setPenWidth(stroke + 2 * pen(1.5 * sc / _k));
+                dc.drawLine(x0, y0, x1, y1);
+                dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+                dc.setPenWidth(stroke);
+                dc.drawLine(x0, y0, x1, y1);
                 continue;
             }
             var n = (op.size() - 1) / 2;
@@ -1157,6 +1215,51 @@ class MeridianView extends WatchUi.WatchFace {
                     dc.drawLine(pts[n - 1][0], pts[n - 1][1], pts[0][0], pts[0][1]);
                 }
             }
+        }
+        dc.setPenWidth(1);
+    }
+
+    // Status icons on a short arc centered on 12: phone disconnected, unread
+    // notifications with their count, Do Not Disturb, alarm set; only the
+    // ones that apply, so the arc stays centered. In the static layer on the
+    // main face (filled), outlined in always-on, where X/Y carry the shift.
+    private function drawStatusIcons(dc as Dc, filled as Boolean, iconColor as Number,
+                                     textColor as Number) as Void {
+        if (_status == 0) {
+            return;
+        }
+        var size = STATUS_SIZE * _k;
+        // The weekday's font: the bundled label fonts (Forerunner 255) have no "+"
+        var font = filled ? _dayFont : _aodFont;
+        var count = (_notifyCount > 99) ? "99+" : _notifyCount.toString();
+        var countW = dc.getTextWidthInPixels(count, font) + STATUS_TEXT_GAP * _k;
+        var gap = STATUS_GAP * _k;
+
+        var total = -gap;
+        for (var b = 0; b < 4; b++) {
+            if ((_status & (1 << b)) != 0) {
+                total += size + gap + ((b == ST_NOTIFY) ? countW : 0.0);
+            }
+        }
+        // Items laid out by arc length, upright; each at its own angle
+        var r = STATUS_R * _k;
+        var s = -total / 2;
+        for (var b = 0; b < 4; b++) {
+            if ((_status & (1 << b)) == 0) {
+                continue;
+            }
+            var w = size + ((b == ST_NOTIFY) ? countW : 0.0);
+            var deg = Math.toDegrees((s + w / 2) / r).toFloat();
+            var p = rot(Meridian.C, Meridian.C - STATUS_R, deg);
+            var ix = (p[0] - (w - size) / 2).toFloat();      // icon left of its count
+            var iy = p[1].toFloat();
+            drawOps(dc, STATUS_ICONS[b] as Array<Array<Float>>, ix, iy, size / 24.0, filled, iconColor);
+            if (b == ST_NOTIFY) {
+                dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
+                drawStr(dc, ix + size / 2 + STATUS_TEXT_GAP * _k, iy, font, count,
+                    Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
+            s += w + gap;
         }
         dc.setPenWidth(1);
     }
@@ -1331,6 +1434,36 @@ class MeridianView extends WatchUi.WatchFace {
         if (low != _battLow) {
             _battLow = low;
             _layerDirty = true;   // the battery label is in the static layer
+        }
+        refreshStatus();
+    }
+
+    // Phone connection, notifications, Do Not Disturb and alarms from the
+    // device settings; no permission needed. The icons are in the static
+    // layer, so only a change redraws it.
+    private function refreshStatus() as Void {
+        var bits = 0;
+        var count = 0;
+        if (_showStatus) {
+            var ds = System.getDeviceSettings();
+            if (!ds.phoneConnected) {
+                bits |= 1 << ST_PHONE;
+            }
+            if (ds.notificationCount > 0) {
+                bits |= 1 << ST_NOTIFY;
+                count = ds.notificationCount;
+            }
+            if ((ds has :doNotDisturb) && ds.doNotDisturb) {
+                bits |= 1 << ST_DND;
+            }
+            if (ds.alarmCount > 0) {
+                bits |= 1 << ST_ALARM;
+            }
+        }
+        if (bits != _status || count != _notifyCount) {
+            _status = bits;
+            _notifyCount = count;
+            _layerDirty = true;
         }
     }
 
