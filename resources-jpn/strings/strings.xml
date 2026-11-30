@@ -69,9 +69,9 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">日付窓</string>
-    <string id="DateWindowHelp">12時の窓に表示する項目を選びます。デジタル時刻と第2タイムゾーンは、ウォッチの12/24時間表示の設定に従います。第2タイムゾーンはUTCからの固定の時差で、夏時間には切り替わりません。5文字までの短い名前（例：NYC）を付けるか、空欄にすると時差を表示します。次の予定はウォッチのカレンダーから取得します。タッチスクリーン搭載のウォッチでは、長押しするとカレンダーが開きます。「--」は今後の予定がないことを示します。</string>
-    <string id="DateSlotTitle">12時の表示</string>
-    <string id="DateSlotDate">日付</string>
+    <string id="DateWindowHelp">12時の窓には常に曜日と日付が表示されます。その下に表示する行を選びます。デジタル時刻と第2タイムゾーンは、ウォッチの12/24時間表示の設定に従います。第2タイムゾーンはUTCからの固定の時差で、夏時間には切り替わりません。5文字までの短い名前（例：NYC）を付けるか、空欄にすると時差を表示します。次の予定はウォッチのカレンダーから取得します。タッチスクリーン搭載のウォッチでは、長押しするとカレンダーが開きます。「--」は今後の予定がないことを示します。</string>
+    <string id="DateSlotTitle">日付の下の行</string>
+    <string id="DateSlotDate">なし</string>
     <string id="DateSlotTime">デジタル時刻</string>
     <string id="DateSlotZone">第2タイムゾーン</string>
     <string id="DateSlotEvent">次のカレンダーの予定</string>

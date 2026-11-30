@@ -4,7 +4,7 @@ A three-register analog watch face for round-screen Garmin watches, AMOLED and M
 
 ## Face
 
-The date window ("THU 19", accent color) sits at 12. It can show the digital time, a second time zone or your next calendar event instead (see [Date window](#date-window)). The three registers at 9, 3 and 6 o'clock each show a metric chosen in settings (see [Settings](#settings)); by default heart rate, Body Battery and watch battery. `--` means no reading yet, or a metric the watch doesn't offer.
+The date window ("THU 19", accent color) sits at 12. A line under it can show the digital time, a second time zone or your next calendar event (see [Date window](#date-window)). The three registers at 9, 3 and 6 o'clock each show a metric chosen in settings (see [Settings](#settings)); by default heart rate, Body Battery and watch battery. `--` means no reading yet, or a metric the watch doesn't offer.
 
 | Metric | Label | Gauge | Color |
 |---|---|---|---|
@@ -111,26 +111,26 @@ The accent color is used for the 12 o'clock bar, date number, seconds hand and c
 
 ### Date window
 
-The **Date window** settings group chooses what the window at 12 shows. The window keeps its shape and place for every choice: the left part in the ash label color, the right part in the accent color. Always-on (AMOLED) and low power (MIP) show the same choice, in the dim always-on colors on AMOLED.
+The window at 12 always shows the weekday and date. The **Date window** settings group can add a line under it, without a frame: the label part in the ash label color, the time or event in ivory (white on MIP). Always-on (AMOLED) shows the same line in the dim always-on color, and MIP low power keeps it too.
 
 | Setting | Options | Default |
 |---|---|---|
-| Show at 12 | Date, Digital time, Second time zone, Next calendar event | Date |
+| Line under the date | Nothing, Digital time, Second time zone, Next calendar event | Nothing |
 | Second time zone (UTC offset) | UTC−12 to UTC+14, including the half- and quarter-hour zones | UTC |
 | Second time zone name | Up to 5 letters (such as NYC); empty shows the offset | Empty |
 
-| Choice | Shows | Example |
-|---|---|---|
-| Date | Weekday and day of the month | `THU 19` |
-| Digital time | Weekday and the time, in the watch's 12/24-hour setting (no AM/PM; the hands already tell it) | `THU 14:05` |
-| Second time zone | The zone's name (or its offset) and the time there | `NYC 9:05`, `UTC+5:30 18:35` |
-| Next calendar event | "NEXT" and the value of Garmin's calendar events complication (`COMPLICATION_TYPE_CALENDAR_EVENTS`), as Garmin formats it, cut with "…" when too wide | `NEXT 15:30` |
+| Choice | Line under `THU 19` |
+|---|---|
+| Nothing | (none) |
+| Digital time | The time, in the watch's 12/24-hour setting (no AM/PM), e.g. `14:05` |
+| Second time zone | The zone's name (or its offset) and the time there, e.g. `NYC 9:05`, `UTC+5:30 18:35` |
+| Next calendar event | "NEXT" and the value of Garmin's calendar events complication (`COMPLICATION_TYPE_CALENDAR_EVENTS`), as Garmin formats it, cut with "…" when too wide, e.g. `NEXT 15:30` |
 
 - The times come from `Gregorian.info`, or `Gregorian.utcInfo` plus the offset; 12/24 hours from `System.getDeviceSettings().is24Hour`.
 - The second time zone is a fixed offset from UTC: Connect IQ has no time zone database, so it doesn't follow daylight saving there.
-- The calendar complication is subscribed only while the window shows it. It shows `--` when there's no upcoming event, or on a watch or firmware without the complication. On touchscreen watches, press and hold the window to open the calendar glance.
-- The window is in the static layer. With a time shown, the layer is redrawn once a minute to update it (instead of once a day).
-- The window's size and position don't change, so it stays clear of anything drawn above it.
+- The calendar complication is subscribed only while the line shows it. It shows `--` when there's no upcoming event, or on a watch or firmware without the complication. On touchscreen watches, press and hold the date or the line to open the calendar glance.
+- Window and line are in the static layer. With a time shown, the layer is redrawn once a minute to update it (instead of once a day).
+- The window doesn't move, so the status icons above it stay clear. The line sits 6 px under the window (which grows with Font Scale above 1.0), at most 120 px wide, between the 9 and 3 o'clock registers. On watches without vector fonts its height is measured from the system font.
 
 ## Accessibility
 
@@ -149,7 +149,7 @@ Audited against WCAG 2.1 AA, adapted for a watch face.
 
 Copy for the Connect IQ Store listing, which covers what the face itself can't explain:
 
-> Meridian is a three-register analog face with the date at 12, or, if you prefer, the digital time, a second time zone or your next calendar event. Choose what each register shows: heart rate, Body Battery, watch battery, stress, steps, floors, intensity minutes, calories, active calories, distance, Pulse Ox, respiration, sleep score, altitude, barometric pressure, temperature, VO2 max, recovery time or solar intensity. By default they show heart rate, Body Battery and watch battery.
+> Meridian is a three-register analog face with the date at 12, and, if you like, the digital time, a second time zone or your next calendar event under it. Choose what each register shows: heart rate, Body Battery, watch battery, stress, steps, floors, intensity minutes, calories, active calories, distance, Pulse Ox, respiration, sleep score, altitude, barometric pressure, temperature, VO2 max, recovery time or solar intensity. By default they show heart rate, Body Battery and watch battery.
 >
 > On touchscreen watches, press and hold a register to open that metric's Garmin glance. "--" means there's no reading yet, or your watch doesn't offer that metric. "ENERGY" is your Garmin Body Battery, an energy score from 0–100. When the watch battery is at 20% or less, its register turns amber and reads "LOW".
 >

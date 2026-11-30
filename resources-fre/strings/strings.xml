@@ -69,9 +69,9 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">Fenêtre de date</string>
-    <string id="DateWindowHelp">Choisissez ce qu'affiche la fenêtre à 12 h. L'heure numérique et le second fuseau suivent le réglage 12/24 h de votre montre. Le second fuseau est un décalage fixe par rapport à l'UTC et ne passe pas à l'heure d'été ; donnez-lui un nom court de 5 lettres au plus (par exemple NYC), ou laissez le nom vide pour afficher le décalage. Le prochain événement vient du calendrier de votre montre ; sur les montres tactiles, maintenez-le enfoncé pour ouvrir le calendrier. -- signifie qu'aucun événement n'est prévu.</string>
-    <string id="DateSlotTitle">Affichage à 12 h</string>
-    <string id="DateSlotDate">Date</string>
+    <string id="DateWindowHelp">La fenêtre à 12 h affiche toujours le jour et la date ; choisissez une ligne à afficher en dessous. L'heure numérique et le second fuseau suivent le réglage 12/24 h de votre montre. Le second fuseau est un décalage fixe par rapport à l'UTC et ne passe pas à l'heure d'été ; donnez-lui un nom court de 5 lettres au plus (par exemple NYC), ou laissez le nom vide pour afficher le décalage. Le prochain événement vient du calendrier de votre montre ; sur les montres tactiles, maintenez-le enfoncé pour ouvrir le calendrier. -- signifie qu'aucun événement n'est prévu.</string>
+    <string id="DateSlotTitle">Ligne sous la date</string>
+    <string id="DateSlotDate">Rien</string>
     <string id="DateSlotTime">Heure numérique</string>
     <string id="DateSlotZone">Second fuseau horaire</string>
     <string id="DateSlotEvent">Prochain événement du calendrier</string>
