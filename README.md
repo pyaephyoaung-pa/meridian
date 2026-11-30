@@ -38,9 +38,10 @@ Values are shown as precisely as fits the register at the current text size: "84
 - Minute track with bright 5-minute marks, 7 px ivory hour indices, double accent bar at 12
 - Each register is a 270° gauge opening at the bottom, with icon, value and label
 - On touchscreen watches, press and hold a register to open the Garmin glance for the metric it shows. Connect IQ watch faces receive touch-and-hold only, not plain taps. The Forerunner 255 family has no touchscreen, so there the registers only display.
+- Status icons on a short arc above the date window: phone disconnected, unread notifications with their count ("99+" from 100), Do Not Disturb and alarm set. Only the icons that apply are shown, centered on 12; with none, the arc is empty. They can be turned off in settings.
 - Black ground, so most AMOLED pixels stay off
 
-**Always-on mode:** outlined hands, hour dots, the date and a dim row of the three registers' metrics, in register order (battery and Pulse Ox with %; a battery at 20% or less is drawn in dim amber). No seconds hand. Every minute the whole layout jumps to the next of 25 positions on a 5×5 grid (±10 px), moving at least 10 px on each axis in a changing direction, so wear is spread out and no position repeats within 25 minutes. The face checks the system display mode as well as the sleep callbacks, so it never draws the full face in always-on, and it draws nothing while the display is off.
+**Always-on mode:** outlined hands, hour dots, the date, outlined status icons and a dim row of the three registers' metrics, in register order (battery and Pulse Ox with %; a battery at 20% or less is drawn in dim amber). No seconds hand. Every minute the whole layout jumps to the next of 25 positions on a 5×5 grid (±10 px), moving at least 10 px on each axis in a changing direction, so wear is spread out and no position repeats within 25 minutes. The face checks the system display mode as well as the sleep callbacks, so it never draws the full face in always-on, and it draws nothing while the display is off.
 
 **Low power on MIP screens:** a MIP screen never turns off and can't burn in, so it keeps the full face in low power instead of the always-on view above. The face is only redrawn once a minute there, so the seconds hand shows only while the watch is awake (a few seconds after you raise your wrist or press a button).
 
@@ -98,10 +99,13 @@ Edit in the Connect IQ app or Garmin Connect (or in the simulator: File → Edit
 | Gauges | Bottom gauge (6 o'clock) | Any metric | Watch battery |
 | Appearance | Accent color | Champagne, Ivory, Sky, Rose | Champagne |
 | Appearance | Seconds hand | On / Off | On |
+| Appearance | Status icons | On / Off | On |
 
 The same metric can sit in more than one register. Which metrics a watch offers depends on its sensors and firmware; one it doesn't offer shows `--`, and press-and-hold does nothing there.
 
 Body Battery is the exception, since it is the right register's default: on a watch that doesn't offer the Body Battery complication, a register set to Body Battery shows steps instead, or, if steps are already on the face, the first of calories, intensity minutes and floors that isn't (`Meridian.slotMetrics`). Press-and-hold then opens that metric's glance. The check runs on the watch, so it needs no device list; none of the watches supported today is known to lack Body Battery. The setting values are the `Meridian.M_*` constants in `MeridianView.mc`, so new metrics must be added at the end of the list.
+
+The "Appearance" group's description explains the status icons.
 
 The accent color is used for the 12 o'clock bar, date number, seconds hand and center cap. With Ivory, the seconds hand and center cap stay champagne so they don't blend into the ivory hour and minute hands.
 
@@ -111,6 +115,7 @@ Audited against WCAG 2.1 AA, adapted for a watch face.
 
 - **Text size:** all text follows the watch's Font Scale setting (Settings → Display; 0.8–1.4× on Venu 4). Register labels scale up to 1.15× so they still fit between the registers and the hour indices. At the default size, values are about 2 mm tall and labels about 1.3 mm on the 45mm.
 - **Contrast:** text is at least 6:1 on black. Graphics needed to read the face are at least 3:1: minute ticks are `#8A8478` (5.7:1; the 3:1 minimum was near-invisible on a real Venu 4), and each gauge's dim track ends in a 7.7:1 tick that marks the top of the scale. The register hairlines and date-window border are decorative. On MIP the metric and accent colors are all at least 4:1 (indigo `#5555FF` is the lowest), labels and ticks `#AAAAAA` 9:1; the `#555555` tracks are decorative, like the AMOLED ones.
+- **Status icons** are in the label color (`#8F897D` on AMOLED, `#AAAAAA` on MIP), the notification count in the value color and the weekday font. Each status has its own shape, so none relies on color.
 - **Not color alone:** at 20% or less the battery label reads "LOW" as well as turning amber. In always-on mode the battery's icon and percentage turn dim amber; the percentage itself is the text cue there.
 - **Hands over values:** the hour and minute hands sit on a 2 px black halo, so digits underneath stay distinct from the hand.
 - **Language:** labels and settings are translated into German, French, Spanish, Italian, Portuguese, Dutch, Japanese, Korean and Simplified/Traditional Chinese (`resources-<lang>/strings`). The unit labels BPM, KCAL, SPO2 and BRPM stay in English. The Body Battery register is labelled "ENERGY" (Japanese "体力"), which fits under the register and says what the 0–100 score measures; the settings help text ties it to Body Battery. These translations have not been reviewed by native speakers yet. Chinese, Japanese and Korean text uses the watch's own CJK vector fonts at the same size as the Latin labels; Thai, Arabic and Hebrew use the system font for the watch's language, which keeps letter shaping and right-to-left order.
@@ -128,6 +133,8 @@ Copy for the Connect IQ Store listing, which covers what the face itself can't e
 > Works on round AMOLED Garmin watches: Venu 2/2 Plus/2S/3/3S/4, vivoactive 5/6, Forerunner 70/165/170/265/570/965/970, fēnix 8/9/E, epix (Gen 2)/Pro, MARQ (Gen 2/3), Descent G2/Mk3, Approach S50/S70/S72, D2 Air X10/X15/Mach, Instinct 3 AMOLED.
 >
 > And on round MIP watches: fēnix 7/7S/7X and 7 Pro, fēnix 8 Solar, fēnix 9 Pro Solar, Enduro 2/3/4, Forerunner 255/255S/955, with colors tuned for their 64-color screens.
+>
+> Small icons above the date show when your phone is disconnected, how many notifications are unread, and when Do Not Disturb or an alarm is on. You can turn them off in settings.
 >
 > Text follows your watch's Font Scale setting. On AMOLED watches, always-on mode shows outlined hands, the date and a dim row of your three metrics, and shifts slightly each minute to protect the display. MIP watches keep the full face in low power, without the seconds hand.
 
@@ -151,10 +158,11 @@ Only the metrics on the face are read or subscribed to. Complication and history
 | VO2 max | VO2 max (run) complication, falling back to `UserProfile.vo2maxRunning` |
 | Recovery time | `ActivityMonitor.getInfo().timeToRecovery` (hours), falling back to the recovery-time complication |
 | Solar intensity | `System.getSystemStats().solarIntensity`, falling back to the solar input complication. Watches without a solar lens show `--` |
+| Status icons | `System.getDeviceSettings()`: `phoneConnected`, `notificationCount`, `doNotDisturb` (checked with `has`), `alarmCount`. Read every frame; the icons sit in the static layer, so only a change redraws it |
 
 Press-and-hold opens each metric's complication with `Complications.exitTo`.
 
-Permissions: `ComplicationSubscriber` (complication values and press-to-open), `SensorHistory` (history fallbacks) and `UserProfile` (the basal rate for active calories).
+Permissions: `ComplicationSubscriber` (complication values and press-to-open), `SensorHistory` (history fallbacks) and `UserProfile` (the basal rate for active calories). The status icons need none.
 
 ## Project layout
 
@@ -166,7 +174,7 @@ source/
   MeridianView.mc                drawing: dial, registers, hands, always-on
   MeridianDelegate.mc            press and hold a register -> open the Garmin glance
 resources/
-  settings/                      register metrics, accent color, seconds hand; help text
+  settings/                      register metrics, accent color, seconds hand, status icons; help text
   strings/strings.xml            English strings (labels, settings)
   drawables/launcher_icon.png    70×70 base icon
 resources-<lang>/strings/        translations (deu fre spa ita por dut jpn kor zhs zht)
@@ -192,7 +200,7 @@ The sizes match what `Graphics.getVectorFont` gets on other watches: `LABEL_PX` 
 
 All geometry in `MeridianView.mc` is written in a 454 px design space (the 45mm screen) and scaled at draw time, so the 41mm (390 px) gets the same layout. Text sizes are set for the watch's 326 ppi screen (about 13 px per mm), not copied from the design's px: the simulator shows pixels 1:1 on a monitor, so text that looks fine there can be under a millimetre tall on the wrist.
 
-The dial, gauge tracks, labels and date window are drawn once into an offscreen buffer and only redrawn when the accent color, the date, the Font Scale setting or the low-battery state changes; each second only the gauge values, numbers and hands are drawn on top.
+The dial, gauge tracks, labels and date window are drawn once into an offscreen buffer and only redrawn when the accent color, the date, the Font Scale setting, the low-battery state or a status icon changes; each second only the gauge values, numbers and hands are drawn on top.
 
 ## Build and run
 

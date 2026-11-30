@@ -4,13 +4,14 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">ENERGÍA</string>
     <string id="SettingsGroupTitle">Apariencia</string>
-    <string id="SettingsHelp">Con el acento Marfil, el segundero sigue en color champán.</string>
+    <string id="SettingsHelp">Con el acento Marfil, el segundero sigue en color champán. Los iconos de estado junto a las 12 indican si el teléfono está desconectado, las notificaciones sin leer, No molestar y las alarmas activadas.</string>
     <string id="AccentTitle">Color de acento</string>
     <string id="AccentChampagne">Champán</string>
     <string id="AccentIvory">Marfil</string>
     <string id="AccentSky">Cielo</string>
     <string id="AccentRose">Rosa</string>
     <string id="ShowSecondsTitle">Segundero</string>
+    <string id="StatusIconsTitle">Iconos de estado</string>
     <string id="LabelBattery">BATERÍA</string>
     <string id="LabelBatteryLow">BAJA</string>
 

@@ -85,5 +85,8 @@
         <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
             <settingConfig type="boolean"/>
         </setting>
+        <setting propertyKey="@Properties.ShowStatusIcons" title="@Strings.StatusIconsTitle">
+            <settingConfig type="boolean"/>
+        </setting>
     </group>
 </settings>
