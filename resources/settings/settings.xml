@@ -80,6 +80,10 @@
                 <listEntry value="1">@Strings.AccentIvory</listEntry>
                 <listEntry value="2">@Strings.AccentSky</listEntry>
                 <listEntry value="3">@Strings.AccentRose</listEntry>
+                <listEntry value="4">@Strings.AccentSage</listEntry>
+                <listEntry value="5">@Strings.AccentGold</listEntry>
+                <listEntry value="6">@Strings.AccentLavender</listEntry>
+                <listEntry value="7">@Strings.AccentSilver</listEntry>
             </settingConfig>
         </setting>
         <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">

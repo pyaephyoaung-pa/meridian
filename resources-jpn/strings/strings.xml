@@ -10,6 +10,10 @@
     <string id="AccentIvory">アイボリー</string>
     <string id="AccentSky">スカイ</string>
     <string id="AccentRose">ローズ</string>
+    <string id="AccentSage">セージ</string>
+    <string id="AccentGold">ゴールド</string>
+    <string id="AccentLavender">ラベンダー</string>
+    <string id="AccentSilver">シルバー</string>
     <string id="ShowSecondsTitle">秒針</string>
     <string id="LabelBattery">電池</string>
     <string id="LabelBatteryLow">残量低下</string>

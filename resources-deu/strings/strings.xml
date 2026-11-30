@@ -10,6 +10,10 @@
     <string id="AccentIvory">Elfenbein</string>
     <string id="AccentSky">Himmelblau</string>
     <string id="AccentRose">Rosé</string>
+    <string id="AccentSage">Salbei</string>
+    <string id="AccentGold">Gold</string>
+    <string id="AccentLavender">Lavendel</string>
+    <string id="AccentSilver">Silber</string>
     <string id="ShowSecondsTitle">Sekundenzeiger</string>
     <string id="LabelBattery">AKKU</string>
     <string id="LabelBatteryLow">NIEDRIG</string>

@@ -34,6 +34,10 @@
     <string id="AccentIvory">Ivory</string>
     <string id="AccentSky">Sky</string>
     <string id="AccentRose">Rose</string>
+    <string id="AccentSage">Sage</string>
+    <string id="AccentGold">Gold</string>
+    <string id="AccentLavender">Lavender</string>
+    <string id="AccentSilver">Silver</string>
     <string id="ShowSecondsTitle">Seconds hand</string>
 
     <!-- Register labels on the face. Keep them short: they sit under each
