@@ -10,6 +10,10 @@
     <string id="AccentIvory">象牙色</string>
     <string id="AccentSky">天藍色</string>
     <string id="AccentRose">玫瑰色</string>
+    <string id="AccentSage">鼠尾草綠</string>
+    <string id="AccentGold">金色</string>
+    <string id="AccentLavender">薰衣草紫</string>
+    <string id="AccentSilver">銀色</string>
     <string id="ShowSecondsTitle">秒針</string>
     <string id="StatusIconsTitle">狀態圖示</string>
     <string id="LabelBattery">電池</string>

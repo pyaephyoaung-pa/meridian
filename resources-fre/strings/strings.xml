@@ -10,6 +10,10 @@
     <string id="AccentIvory">Ivoire</string>
     <string id="AccentSky">Ciel</string>
     <string id="AccentRose">Rose</string>
+    <string id="AccentSage">Sauge</string>
+    <string id="AccentGold">Or</string>
+    <string id="AccentLavender">Lavande</string>
+    <string id="AccentSilver">Argent</string>
     <string id="ShowSecondsTitle">Trotteuse</string>
     <string id="StatusIconsTitle">Icônes d'état</string>
     <string id="LabelBattery">BATTERIE</string>

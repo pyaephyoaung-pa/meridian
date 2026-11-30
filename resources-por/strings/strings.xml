@@ -10,6 +10,10 @@
     <string id="AccentIvory">Marfim</string>
     <string id="AccentSky">Céu</string>
     <string id="AccentRose">Rosa</string>
+    <string id="AccentSage">Sálvia</string>
+    <string id="AccentGold">Dourado</string>
+    <string id="AccentLavender">Lavanda</string>
+    <string id="AccentSilver">Prata</string>
     <string id="ShowSecondsTitle">Ponteiro dos segundos</string>
     <string id="StatusIconsTitle">Ícones de status</string>
     <string id="LabelBattery">BATERIA</string>

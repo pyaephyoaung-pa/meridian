@@ -10,6 +10,10 @@
     <string id="AccentIvory">아이보리</string>
     <string id="AccentSky">스카이</string>
     <string id="AccentRose">로즈</string>
+    <string id="AccentSage">세이지</string>
+    <string id="AccentGold">골드</string>
+    <string id="AccentLavender">라벤더</string>
+    <string id="AccentSilver">실버</string>
     <string id="ShowSecondsTitle">초침</string>
     <string id="StatusIconsTitle">상태 아이콘</string>
     <string id="LabelBattery">배터리</string>

@@ -165,8 +165,11 @@ class MeridianView extends WatchUi.WatchFace {
     private const C_AOD_MARK  = 0x9C8559;
     private const C_AOD_LINE  = 0xA39C8E;
 
-    // Accent (setting AccentColor): Champagne, Ivory, Sky, Rose
-    private const ACCENTS = [0xD4B37A, 0xEDE6D6, 0x6DB5E3, 0xE8735E];
+    // Accent (setting AccentColor): Champagne, Ivory, Sky, Rose, Sage, Gold,
+    // Lavender, Silver. All at least 7:1 on black (the date number is text).
+    // New accents go at the end: the setting stores the index.
+    private const ACCENTS = [0xD4B37A, 0xEDE6D6, 0x6DB5E3, 0xE8735E,
+                             0x9CCB8F, 0xE8C15A, 0xB79CE6, 0xB9BEC6];
     private const ACCENT_IVORY = 1;
 
     // Gauge and icon color per metric (Meridian.M_*), all >= 3:1 on black
@@ -197,7 +200,8 @@ class MeridianView extends WatchUi.WatchFace {
     // rounded to the nearest one, which turns the warm grays above olive or
     // pink and merges several metric colors, so there the face uses these,
     // picked from that palette (see loadPalette).
-    private const MIP_ACCENTS = [0xFFAA55, 0xFFFFFF, 0x55AAFF, 0xFF5555];
+    private const MIP_ACCENTS = [0xFFAA55, 0xFFFFFF, 0x55AAFF, 0xFF5555,
+                                 0x55FF55, 0xFFFF55, 0xAAAAFF, 0xAAAAAA];
     private const MIP_METRIC_COLORS = [
         0xFF5555,  // heart rate: rose
         0x55AAFF,  // Body Battery: sky
