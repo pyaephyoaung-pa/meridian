@@ -4,7 +4,7 @@ A three-register analog watch face for round-screen Garmin watches, AMOLED and M
 
 ## Face
 
-The date window ("THU 19", accent color) sits at 12. A line under it can show the digital time, a second time zone or your next calendar event (see [Date window](#date-window)). The three registers at 9, 3 and 6 o'clock each show a metric chosen in settings (see [Settings](#settings)); by default heart rate, Body Battery and watch battery. `--` means no reading yet, or a metric the watch doesn't offer.
+The date window ("TUE 1 Dec": weekday in the label color, day and short month in the accent color) sits at 12. The month name follows the watch language; Chinese and Japanese read "12月1日", Korean "12월 1일". A line under it can show the digital time, a second time zone or your next calendar event (see [Date window](#date-window)). The three registers at 9, 3 and 6 o'clock each show a metric chosen in settings (see [Settings](#settings)); by default heart rate, Body Battery and watch battery. `--` means no reading yet, or a metric the watch doesn't offer.
 
 | Metric | Label | Gauge | Color |
 |---|---|---|---|
@@ -111,7 +111,7 @@ The accent color is used for the 12 o'clock bar, date number, seconds hand and c
 
 ### Date window
 
-The window at 12 always shows the weekday and date. The **Date window** settings group can add a line under it, without a frame: the label part in the ash label color, the time or event in ivory (white on MIP). Always-on (AMOLED) shows the same line in the dim always-on color, and MIP low power keeps it too.
+The window at 12 always shows the weekday, day and short month. The **Date window** settings group can add a line under it, without a frame: the label part in the ash label color, the time or event in ivory (white on MIP). Always-on (AMOLED) shows the same line in the dim always-on color, and MIP low power keeps it too.
 
 | Setting | Options | Default |
 |---|---|---|
@@ -119,7 +119,7 @@ The window at 12 always shows the weekday and date. The **Date window** settings
 | Second time zone (UTC offset) | UTC−12 to UTC+14, including the half- and quarter-hour zones | UTC |
 | Second time zone name | Up to 5 letters (such as NYC); empty shows the offset | Empty |
 
-| Choice | Line under `THU 19` |
+| Choice | Line under `TUE 1 Dec` |
 |---|---|
 | Nothing | (none) |
 | Digital time | The time, in the watch's 12/24-hour setting (no AM/PM), e.g. `14:05` |

@@ -1100,7 +1100,7 @@ class MeridianView extends WatchUi.WatchFace {
         dc.fillCircle(cx + r * Math.cos(a), cy - r * Math.sin(a), capR);
     }
 
-    // Date window at 12: "THU" (ash, tracked) + "19" (accent), sized to the text
+    // Date window at 12: "TUE" (ash, tracked) + "1 Dec" (accent), sized to the text
     private function drawDateWindow(dc as Dc) as Void {
         drawLine(dc, _lineFont, _cIvory);
         var w = drawDateText(dc, DATE_Y, _dateFont, _accent);
@@ -1112,7 +1112,7 @@ class MeridianView extends WatchUi.WatchFace {
     }
 
     // The window's text centered at design y: the weekday tracked in ash,
-    // then the date number in numColor. Returns the total width.
+    // then the day and month ("1 Dec") in numColor. Returns the total width.
     private function drawDateText(dc as Dc, dy as Float, numFont as Meridian.Font, numColor as Number) as Float {
         return drawPair(dc, dy, _dayText, _numText, numFont, numColor, 0.0);
     }
@@ -1918,7 +1918,7 @@ class MeridianView extends WatchUi.WatchFace {
         var now = Time.now();
         var info = Gregorian.info(now, Time.FORMAT_MEDIUM);
         var day = info.day_of_week.toString().toUpper();
-        var num = info.day.toString();
+        var num = dateText(info.day as Number, info.month.toString());
         var label = "";
         var line = "";
         if (_dateSlot == Meridian.D_TIME) {
@@ -1941,6 +1941,19 @@ class MeridianView extends WatchUi.WatchFace {
             _lineText = line;
             _layerDirty = true;
         }
+    }
+
+    // Day of month and short month name, the month as the watch language
+    // gives it: "1 Dec"; Chinese and Japanese "12月1日", Korean "12월 1일"
+    private function dateText(day as Number, month as String) as String {
+        var lang = System.getDeviceSettings().systemLanguage;
+        if (lang == System.LANGUAGE_JPN || lang == System.LANGUAGE_CHS || lang == System.LANGUAGE_CHT) {
+            return month + day.toString() + "日";
+        }
+        if (lang == System.LANGUAGE_KOR) {
+            return month + " " + day.toString() + "일";
+        }
+        return day.toString() + " " + month;
     }
 
     // Hours and minutes in the watch's 12/24-hour setting: "14:05", "2:05"
