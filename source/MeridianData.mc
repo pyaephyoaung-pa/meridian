@@ -138,7 +138,12 @@ class MeridianData {
             var m = _slots[i];
             if (pushedMetric(m) && Meridian.COMPLICATIONS[m] == t) {
                 _live[m] = complicationNumber(id);
-                _slowDue = true;      // VO2 max, recovery, solar: use it now
+                // VO2 max, recovery and solar are slow metrics, read once a
+                // minute: use the new value now. The others are read every
+                // update anyway.
+                if (m >= Meridian.M_VO2MAX) {
+                    _slowDue = true;
+                }
             }
         }
     }

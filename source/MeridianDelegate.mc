@@ -17,29 +17,19 @@ class MeridianDelegate extends WatchUi.WatchFaceDelegate {
     function onPress(evt as WatchUi.ClickEvent) as Boolean {
         var xy = evt.getCoordinates();
         var k = System.getDeviceSettings().screenWidth / Meridian.SIZE;
-        // Hit area: the gauge plus a small margin (subdials are far apart, no overlap)
-        var hit = (Meridian.SUB_R + 8) * k;
 
         var type = null as Complications.Type?;
-        for (var i = 0; i < 3; i++) {
-            if (inside(xy, (Meridian.SLOT_X[i] as Float) * k, (Meridian.SLOT_Y[i] as Float) * k, hit)) {
-                type = Meridian.COMPLICATIONS[Meridian.slotMetric(i)] as Complications.Type?;
-                break;
-            }
-        }
-
-        // The date window and the line under it, when that shows the next
-        // calendar event: the calendar glance. Hit area: from the window's
-        // top to below the line at the largest text size.
-        if (type == null && Meridian.dateSlot() == Meridian.D_EVENT
-                && (xy[0] - Meridian.C * k).abs() <= 100 * k
-                && xy[1] >= (Meridian.DATE_Y - Meridian.DATE_H / 2 - 6) * k
-                && xy[1] <= (Meridian.DATE_Y + Meridian.DATE_H * 0.7 + 2 * Meridian.LINE_PX) * k) {
+        var slot = Meridian.pressedRegister(xy[0], xy[1], k);
+        if (slot >= 0) {
+            // A register takes the press even when its metric has no glance
+            // (distance): the date area overlaps the side registers' tops
+            type = Meridian.COMPLICATIONS[Meridian.slotMetric(slot)] as Complications.Type?;
+        } else if (Meridian.dateSlot() == Meridian.D_EVENT && Meridian.inDateArea(xy[0], xy[1], k)) {
             type = Complications.COMPLICATION_TYPE_CALENDAR_EVENTS;
         }
 
-        // Not on a register, a metric without a glance (distance), or the
-        // watch doesn't offer that metric's glance
+        // Not on a register or the date, a metric without a glance
+        // (distance), or the watch doesn't offer that metric's glance
         if (type == null) {
             return false;
         }
@@ -49,11 +39,5 @@ class MeridianDelegate extends WatchUi.WatchFaceDelegate {
         } catch (e) {
             return false;
         }
-    }
-
-    private function inside(xy as [Number, Number], cx as Numeric, cy as Numeric, r as Numeric) as Boolean {
-        var dx = xy[0] - cx;
-        var dy = xy[1] - cy;
-        return dx * dx + dy * dy <= r * r;
     }
 }
