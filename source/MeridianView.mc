@@ -591,8 +591,8 @@ class MeridianView extends WatchUi.WatchFace {
 
     // Sizes of the per-metric tables, which must each have METRIC_COUNT
     // entries (a short one crashes on the watch), then of the two accent
-    // tables. Unit tests only.
-    (:test)
+    // tables. For the unit tests; left out of release (Store) builds.
+    (:debug)
     function tableSizes() as Array<Number> {
         return [METRIC_COLORS.size(), MIP_METRIC_COLORS.size(), ICONS.size(), _labels.size(),
                 ACCENTS.size(), MIP_ACCENTS.size()] as Array<Number>;
