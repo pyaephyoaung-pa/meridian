@@ -51,7 +51,7 @@
     <string id="LabelSleep">SUEÑO</string>
     <string id="LabelActiveCalories">ACTIVAS</string>
     <string id="LabelTemperature">TEMP</string>
-    <string id="LabelRecovery">RECUP.</string>
+    <string id="LabelRecovery">RECUP</string>
     <string id="LabelSolar">SOLAR</string>
     <!-- Unit labels stay in English -->
     <string id="LabelKm">KM</string>

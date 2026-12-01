@@ -196,6 +196,7 @@ source/
   MeridianApp.mc                 app entry, settings reload
   MeridianView.mc                drawing: dial, registers, hands, always-on
   MeridianDelegate.mc            press and hold a register -> open the Garmin glance
+  MeridianTests.mc               unit tests: text helpers, per-metric tables
 resources/
   settings/                      register metrics, accent color, seconds hand, status icons; help text
   strings/strings.xml            English strings (labels, settings)
@@ -220,6 +221,8 @@ swift tools/bmfont.swift "$TTF" 11 "$CH" resources-labels-260/fonts label_small
 ```
 
 The sizes match what `Graphics.getVectorFont` gets on other watches: `LABEL_PX` (24) times the screen scale, and 0.82× that.
+
+These fonts have only the characters in `CH`. A Latin-script register label (`Label*` strings, in any language) must use only those characters, or add the missing ones to `CH` and regenerate: a character without a glyph draws as nothing on the Forerunner 255 family. CJK labels are not affected (they use the system font there).
 
 All geometry in `MeridianView.mc` is written in a 454 px design space (the 45mm screen) and scaled at draw time, so the 41mm (390 px) gets the same layout. Text sizes are set for the watch's 326 ppi screen (about 13 px per mm), not copied from the design's px: the simulator shows pixels 1:1 on a monitor, so text that looks fine there can be under a millimetre tall on the wrist.
 
@@ -247,9 +250,19 @@ Use `-d venu441mm` for the 41mm, or any id from `manifest.xml` (for example `fen
 
 To sideload to a watch, copy the `.prg` to `GARMIN/APPS/` over USB.
 
+### Unit tests
+
+`source/MeridianTests.mc` tests the text helpers (time zone names, "12.3k", trimming, which font a script needs) and checks that every per-metric table has one entry per metric. Run them in the simulator:
+
+```bash
+monkeyc -d venu445mm -f monkey.jungle -o bin/Meridian-test.prg -y developer_key.der -l 3 --unit-test
+connectiq &
+monkeydo bin/Meridian-test.prg venu445mm -t
+```
+
 ### CI
 
-`.github/workflows/build.yml` builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts). It downloads the SDK and device files with [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli), and signs with a throwaway key. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
+`.github/workflows/build.yml` builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts). It also compiles the unit tests. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, and signs with a throwaway key. Pull requests from forks are skipped, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lindell/connect-iq-sdk-manager-cli/master/install.sh | sh -s -- -b ~/.local/bin

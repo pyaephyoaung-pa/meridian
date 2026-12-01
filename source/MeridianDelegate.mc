@@ -29,10 +29,13 @@ class MeridianDelegate extends WatchUi.WatchFaceDelegate {
         }
 
         // The date window, when it shows the next calendar event: the
-        // calendar glance. Hit area: the widest window plus a margin.
+        // calendar glance. Hit area: the widest window plus a margin; the
+        // window grows taller with Font Scale above 1, so the area does too.
+        var fs = Meridian.fontScale();
+        var dateH = Meridian.DATE_H * ((fs > 1.0) ? fs : 1.0);
         if (type == null && Meridian.dateSlot() == Meridian.D_EVENT
                 && (xy[0] - Meridian.C * k).abs() <= 116 * k
-                && (xy[1] - Meridian.DATE_Y * k).abs() <= (Meridian.DATE_H / 2 + 14) * k) {
+                && (xy[1] - Meridian.DATE_Y * k).abs() <= (dateH / 2 + 14) * k) {
             type = Complications.COMPLICATION_TYPE_CALENDAR_EVENTS;
         }
 

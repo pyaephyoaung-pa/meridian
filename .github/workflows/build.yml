@@ -27,6 +27,7 @@ env:
   # Connect IQ SDK and SDK-manager versions; bump deliberately.
   CIQ_SDK_VERSION: "9.3.0"
   CIQ_MANAGER_VERSION: v0.8.4
+  CIQ_MANAGER_SHA256: 5d57b8f9cfcd02d3b3f48e19d6daca0480e4c6f627926f15d8617ef8a6f57e0b
   # venu445mm   AMOLED, 454 px, the design target
   # venu2       AMOLED without Roboto fonts (system-font fallback)
   # fenix7      MIP, 64-color palette, Roboto Condensed only
@@ -36,6 +37,9 @@ env:
 
 jobs:
   build:
+    # Pull requests from forks get no secrets, so they can't download the
+    # SDK: skip them instead of failing.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -46,11 +50,17 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # The pinned release tarball, checked against its known SHA-256, so
+      # nothing unreviewed runs in a job that later holds the Garmin token.
+      # To bump: change both values (sha256 from the release's checksums.txt).
       - name: Install Connect IQ SDK manager
         run: |
+          tarball="connect-iq-sdk-manager-cli_${CIQ_MANAGER_VERSION#v}_Linux_x86_64.tar.gz"
+          curl -fsSLO "https://github.com/lindell/connect-iq-sdk-manager-cli/releases/download/$CIQ_MANAGER_VERSION/$tarball"
+          echo "$CIQ_MANAGER_SHA256  $tarball" | sha256sum -c -
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL https://raw.githubusercontent.com/lindell/connect-iq-sdk-manager-cli/master/install.sh \
-            | sh -s -- -b "$HOME/.local/bin" "$CIQ_MANAGER_VERSION"
+          tar -xzf "$tarball" -C "$HOME/.local/bin" connect-iq-sdk-manager
+          rm "$tarball"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Restore Garmin login token
@@ -104,6 +114,16 @@ jobs:
             fi
             echo "::endgroup::"
           done
+          # The unit tests (source/MeridianTests.mc) type-check too; running
+          # them needs the simulator, see the README
+          echo "::group::unit tests (venu445mm)"
+          if monkeyc -d venu445mm -f monkey.jungle -o bin/Meridian-test.prg -y developer_key.der -w -l 3 --unit-test; then
+            echo "| unit tests (compile) | ✅ |" >> results.md
+          else
+            echo "| unit tests (compile) | ❌ |" >> results.md
+            failed="$failed unit-tests"
+          fi
+          echo "::endgroup::"
           { echo "| Device | Build |"; echo "|---|---|"; cat results.md; } >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$failed" ]; then
             echo "::error::Build failed for:$failed"

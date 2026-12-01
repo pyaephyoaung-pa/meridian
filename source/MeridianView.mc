@@ -154,6 +154,90 @@ module Meridian {
         return _bbOffered;
     }
 
+    // The watch's Font Scale setting, clamped to what the layout fits.
+    // Shared with the delegate, whose date window hit area grows with it.
+    const SCALE_MIN = 0.8;
+    const SCALE_MAX = 1.4;
+
+    function fontScale() as Float {
+        var ds = System.getDeviceSettings();
+        var s = 1.0;
+        if (ds has :fontScale) {
+            s = ds.fontScale;
+        }
+        return clampScale(s);
+    }
+
+    function clampScale(s as Float) as Float {
+        return (s < SCALE_MIN) ? SCALE_MIN : ((s > SCALE_MAX) ? SCALE_MAX : s);
+    }
+
+    // ---- Text helpers (pure; covered by MeridianTests.mc) ----
+
+    // "UTC", "UTC+8", "UTC-3:30"
+    function utcText(min as Number) as String {
+        if (min == 0) {
+            return "UTC";
+        }
+        var a = (min < 0) ? -min : min;
+        var t = "UTC" + ((min < 0) ? "-" : "+") + (a / 60).toString();
+        return (a % 60 == 0) ? t : t + ":" + (a % 60).format("%02d");
+    }
+
+    // Spaces, tabs and line breaks off both ends
+    function trimText(t as String) as String {
+        var chars = t.toCharArray();
+        var a = 0;
+        var b = chars.size();
+        while (a < b && isSpace(chars[a])) { a++; }
+        while (b > a && isSpace(chars[b - 1])) { b--; }
+        return t.substring(a, b) as String;
+    }
+
+    function isSpace(c as Char) as Boolean {
+        var cp = c.toNumber();
+        return cp == 32 || cp == 9 || cp == 10 || cp == 13;
+    }
+
+    // Thousands: "12.3k" (one decimal, truncated; sep is "," in languages
+    // that write a decimal comma) or "12k"; 100,000 and up always "123k"
+    function kText(v as Number, decimal as Boolean, sep as String) as String {
+        if (!decimal || v >= 100000) {
+            return (v / 1000).toString() + "k";
+        }
+        var t = v / 100;
+        return (t / 10).toString() + sep + (t % 10).toString() + "k";
+    }
+
+    // True when every character is CJK: kana, ideographs, Hangul, CJK punctuation
+    function isCjkText(s as String) as Boolean {
+        var chars = s.toCharArray();
+        for (var i = 0; i < chars.size(); i++) {
+            var cp = chars[i].toNumber();
+            var cjk = (cp >= 0x3000 && cp <= 0x30FF) || (cp >= 0x3130 && cp <= 0x318F)
+                || (cp >= 0x3400 && cp <= 0x9FFF) || (cp >= 0xAC00 && cp <= 0xD7AF)
+                || (cp >= 0xFF00 && cp <= 0xFFEF);
+            if (!cjk) {
+                return false;
+            }
+        }
+        return chars.size() > 0;
+    }
+
+    // True when Roboto has glyphs for every character: Latin (incl.
+    // Vietnamese), Greek, Cyrillic, and General Punctuation (curly quotes,
+    // dashes, the ellipsis), which calendar event titles often contain.
+    function isRobotoText(s as String) as Boolean {
+        var chars = s.toCharArray();
+        for (var i = 0; i < chars.size(); i++) {
+            var cp = chars[i].toNumber();
+            if (cp >= 0x0500 && !(cp >= 0x1E00 && cp <= 0x1EFF) && !(cp >= 0x2000 && cp <= 0x206F)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     typedef Font as Graphics.VectorFont or Graphics.FontType;
 }
 
@@ -381,8 +465,6 @@ class MeridianView extends WatchUi.WatchFace {
     private const DAY_PX   = 26.0;
     private const DATE_PX  = 32.0;
     private const AOD_PX   = 26.0;
-    private const SCALE_MIN = 0.8;
-    private const SCALE_MAX = 1.4;
     private const LABEL_SCALE_MAX = 1.15;
 
     private const LOW_BATTERY = 20;      // percent, amber + "LOW" label at or below
@@ -487,6 +569,15 @@ class MeridianView extends WatchUi.WatchFace {
     private var _hist as Array<Number?> = [] as Array<Number?>;   // per-minute history fallback
     private var _goal as Array<Number?> = [] as Array<Number?>;   // step, floor, intensity goals
     private var _stale as Number = -1;           // bit per metric: history due for a re-read
+    // Slow-changing metrics (altitude and up) and the status icons are read
+    // once a minute, not every second in high power; these say a read is due
+    private var _slowDue as Boolean = true;
+    private var _statusDue as Boolean = true;
+    // Last fitText result, so an unchanged event title isn't re-measured
+    private var _fitIn as String = "";
+    private var _fitFont as Meridian.Font? = null;
+    private var _fitW as Float = -1.0;
+    private var _fitOut as String = "";
     private var _battLow as Boolean = false;
     private var _minute as Number = -1;          // clock minute of the last refresh
     private var _dayText as String = "";
@@ -497,6 +588,15 @@ class MeridianView extends WatchUi.WatchFace {
     private var _zoneLabel as String = "UTC";
     private var _lblNext as String = "NEXT";
     private var _eventText as String? = null;    // next calendar event, as Garmin formats it
+
+    // Sizes of the per-metric tables, which must each have METRIC_COUNT
+    // entries (a short one crashes on the watch), then of the two accent
+    // tables. Unit tests only.
+    (:test)
+    function tableSizes() as Array<Number> {
+        return [METRIC_COLORS.size(), MIP_METRIC_COLORS.size(), ICONS.size(), _labels.size(),
+                ACCENTS.size(), MIP_ACCENTS.size()] as Array<Number>;
+    }
 
     function initialize() {
         WatchFace.initialize();
@@ -531,7 +631,7 @@ class MeridianView extends WatchUi.WatchFace {
         _lblNext = WatchUi.loadResource(Rez.Strings.LabelNext) as String;
         refreshUnits();
         loadLabelFonts();
-        _fontScale = readFontScale();
+        _fontScale = Meridian.fontScale();
         if (Toybox has :Complications) {
             try {
                 Complications.registerComplicationChangeCallback(method(:onComplicationChanged));
@@ -598,6 +698,8 @@ class MeridianView extends WatchUi.WatchFace {
         _slots = Meridian.slotMetrics();
         subscribeSlots();
         _stale = -1;          // read history for newly chosen metrics right away
+        _slowDue = true;
+        _statusDue = true;
         _battLow = false;
         _layerDirty = true;
         loadDateSlot();
@@ -612,44 +714,25 @@ class MeridianView extends WatchUi.WatchFace {
         var name = "";
         var lbl = Application.Properties.getValue("ZoneLabel");
         if (lbl instanceof String) {
-            name = trimText(lbl).toUpper();
+            name = Meridian.trimText(lbl).toUpper();
             if (name.length() > 5) {
                 name = name.substring(0, 5) as String;
             }
         }
-        _zoneLabel = (name.length() > 0) ? name : utcText(_zoneOffset);
+        _zoneLabel = (name.length() > 0) ? name : Meridian.utcText(_zoneOffset);
 
         _eventText = null;
         if (_dateSlot == Meridian.D_EVENT && (Toybox has :Complications)) {
-            var id = new Complications.Id(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS);
             try {
+                var id = new Complications.Id(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS);
                 Complications.subscribeToUpdates(id);
+                _eventText = complicationText(id);
             } catch (e) {
                 // no calendar complication on this device/firmware: "--"
             }
-            _eventText = complicationText(id);
         }
         _numText = "";        // rebuild the window's text now, not at the next minute
         refreshDate();
-    }
-
-    // "UTC", "UTC+8", "UTC-3:30"
-    private function utcText(min as Number) as String {
-        if (min == 0) {
-            return "UTC";
-        }
-        var a = (min < 0) ? -min : min;
-        var t = "UTC" + ((min < 0) ? "-" : "+") + (a / 60).toString();
-        return (a % 60 == 0) ? t : t + ":" + (a % 60).format("%02d");
-    }
-
-    private function trimText(t as String) as String {
-        var chars = t.toCharArray();
-        var a = 0;
-        var b = chars.size();
-        while (a < b && chars[a] == ' ') { a++; }
-        while (b > a && chars[b - 1] == ' ') { b--; }
-        return t.substring(a, b) as String;
     }
 
     // Live updates only for the metrics on the face
@@ -668,13 +751,15 @@ class MeridianView extends WatchUi.WatchFace {
         for (var i = 0; i < 3; i++) {
             var m = _slots[i];
             if (pushedMetric(m)) {
-                var id = new Complications.Id(Meridian.COMPLICATIONS[m] as Complications.Type);
+                // The Id too: sleep score's type is given by value and may be
+                // unknown to older firmware
                 try {
+                    var id = new Complications.Id(Meridian.COMPLICATIONS[m] as Complications.Type);
                     Complications.subscribeToUpdates(id);
+                    _live[m] = complicationNumber(id);
                 } catch (e) {
                     // not offered on this device/firmware: the register shows "--"
                 }
-                _live[m] = complicationNumber(id);
             }
         }
     }
@@ -717,21 +802,12 @@ class MeridianView extends WatchUi.WatchFace {
     // Re-reads the watch's Font Scale setting; rebuilds fonts when it changed.
     // Called from MeridianApp.onDeviceSettingChanged, onShow and once a minute.
     function refreshFontScale() as Void {
-        var s = readFontScale();
+        var s = Meridian.fontScale();
         if (s != _fontScale) {
             _fontScale = s;
             buildFonts();
             _layerDirty = true;
         }
-    }
-
-    private function readFontScale() as Float {
-        var ds = System.getDeviceSettings();
-        var s = 1.0;
-        if (ds has :fontScale) {
-            s = ds.fontScale;
-        }
-        return (s < SCALE_MIN) ? SCALE_MIN : ((s > SCALE_MAX) ? SCALE_MAX : s);
     }
 
     // Unit labels follow the watch's unit settings; they are in the static
@@ -810,6 +886,7 @@ class MeridianView extends WatchUi.WatchFace {
 
     function onExitSleep() as Void {
         _lowPower = false;
+        _statusDue = true;    // wrist raised: show new notifications right away
         WatchUi.requestUpdate();
     }
 
@@ -824,6 +901,7 @@ class MeridianView extends WatchUi.WatchFace {
             var m = _slots[i];
             if (pushedMetric(m) && Meridian.COMPLICATIONS[m] == t) {
                 _live[m] = complicationNumber(id);
+                _slowDue = true;      // VO2 max, recovery, solar: use it now
             }
         }
     }
@@ -1101,7 +1179,7 @@ class MeridianView extends WatchUi.WatchFace {
         var dayW = trackedWidth(dc, _dayFont, _cjkDayFont, day, track);
         var gap = DATE_GAP * _k;
         // An event's text can be in any script, and long
-        if (!isRobotoText(num)) {
+        if (!Meridian.isRobotoText(num)) {
             numFont = scriptFont(num, _cjkDayFont);
         }
         num = fitText(dc, num, numFont, DATE_MAX_W * _k - dayW - gap);
@@ -1117,18 +1195,33 @@ class MeridianView extends WatchUi.WatchFace {
         return total;
     }
 
-    // Text cut to maxW px, ending in "…" when cut
+    // Text cut to maxW px, ending in "…" when cut. Binary search on the
+    // length (about log2(n) measurements), and the last result is kept, so
+    // always-on doesn't re-measure an unchanged event title every minute.
     private function fitText(dc as Dc, t as String, font as Meridian.Font, maxW as Float) as String {
-        if (dc.getTextWidthInPixels(t, font) <= maxW) {
-            return t;
+        if (t.equals(_fitIn) && font == _fitFont && maxW == _fitW) {
+            return _fitOut;
         }
-        for (var n = t.length() - 1; n > 0; n--) {
-            var c = (t.substring(0, n) as String) + "…";
-            if (dc.getTextWidthInPixels(c, font) <= maxW) {
-                return c;
+        var out = t;
+        if (dc.getTextWidthInPixels(t, font) > maxW) {
+            // Longest prefix n (1..length-1) that fits with the ellipsis; 0: none
+            var lo = 0;
+            var hi = t.length() - 1;
+            while (lo < hi) {
+                var mid = (lo + hi + 1) / 2;
+                if (dc.getTextWidthInPixels((t.substring(0, mid) as String) + "…", font) <= maxW) {
+                    lo = mid;
+                } else {
+                    hi = mid - 1;
+                }
             }
+            out = (lo > 0) ? (t.substring(0, lo) as String) + "…" : "…";
         }
-        return "…";
+        _fitIn = t;
+        _fitFont = font;
+        _fitW = maxW;
+        _fitOut = out;
+        return out;
     }
 
     // Faceted hour/minute hands, accent seconds hand with counterweight ring
@@ -1447,7 +1540,7 @@ class MeridianView extends WatchUi.WatchFace {
     // and keeps letter shaping and right-to-left order.
     private function drawTracked(dc as Dc, cx as Float, cy as Float, font as Meridian.Font,
                                  cjkFont as Graphics.VectorFont?, text as String, track as Float) as Void {
-        if (!isRobotoText(text)) {
+        if (!Meridian.isRobotoText(text)) {
             drawStr(dc, cx, cy, scriptFont(text, cjkFont), text,
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
@@ -1464,7 +1557,7 @@ class MeridianView extends WatchUi.WatchFace {
     // Width of text as drawTracked draws it
     private function trackedWidth(dc as Dc, font as Meridian.Font, cjkFont as Graphics.VectorFont?,
                                   text as String, track as Float) as Float {
-        if (!isRobotoText(text)) {
+        if (!Meridian.isRobotoText(text)) {
             return dc.getTextWidthInPixels(text, scriptFont(text, cjkFont)).toFloat();
         }
         var chars = text.toCharArray();
@@ -1479,35 +1572,7 @@ class MeridianView extends WatchUi.WatchFace {
     }
 
     private function scriptFont(text as String, cjkFont as Graphics.VectorFont?) as Meridian.Font {
-        return (cjkFont != null && isCjkText(text)) ? cjkFont : Graphics.FONT_XTINY;
-    }
-
-    // True when every character is CJK: kana, ideographs, Hangul, CJK punctuation
-    private function isCjkText(s as String) as Boolean {
-        var chars = s.toCharArray();
-        for (var i = 0; i < chars.size(); i++) {
-            var cp = chars[i].toNumber();
-            var cjk = (cp >= 0x3000 && cp <= 0x30FF) || (cp >= 0x3130 && cp <= 0x318F)
-                || (cp >= 0x3400 && cp <= 0x9FFF) || (cp >= 0xAC00 && cp <= 0xD7AF)
-                || (cp >= 0xFF00 && cp <= 0xFFEF);
-            if (!cjk) {
-                return false;
-            }
-        }
-        return chars.size() > 0;
-    }
-
-    // True when Roboto has glyphs for every character: Latin (incl. Vietnamese),
-    // Greek, Cyrillic.
-    private function isRobotoText(s as String) as Boolean {
-        var chars = s.toCharArray();
-        for (var i = 0; i < chars.size(); i++) {
-            var cp = chars[i].toNumber();
-            if (cp >= 0x0500 && (cp < 0x1E00 || cp > 0x1EFF)) {
-                return false;
-            }
-        }
-        return true;
+        return (cjkFont != null && Meridian.isCjkText(text)) ? cjkFont : Graphics.FONT_XTINY;
     }
 
     // =====================================================================
@@ -1515,13 +1580,16 @@ class MeridianView extends WatchUi.WatchFace {
     // =====================================================================
     // Only the metrics on the face are read. Live heart rate, battery and the
     // ActivityMonitor counters every frame; complication values as they are
-    // pushed; history samples, the date and the Font Scale setting at most
-    // once a minute.
+    // pushed; the slow metrics (altitude and up), history samples, the date
+    // and the Font Scale setting at most once a minute; the status icons
+    // every 5 seconds and when the wrist is raised.
     private function updateData(clock as System.ClockTime) as Void {
         var minute = clock.hour * 60 + clock.min;
         if (minute != _minute) {
             _minute = minute;
             _stale = -1;
+            _slowDue = true;
+            _statusDue = true;
             refreshDate();
             refreshFontScale();
             refreshUnits();
@@ -1531,20 +1599,27 @@ class MeridianView extends WatchUi.WatchFace {
         var low = false;
         for (var i = 0; i < 3; i++) {
             var m = _slots[i];
-            if (info == null && activityMetric(m)) {
-                info = ActivityMonitor.getInfo();
+            var v = _val[m];
+            if (_slowDue || m < Meridian.M_ALTITUDE) {
+                if (info == null && activityMetric(m)) {
+                    info = ActivityMonitor.getInfo();
+                }
+                v = readMetric(m, info);
+                _val[m] = v;
             }
-            var v = readMetric(m, info);
-            _val[m] = v;
             if (m == Meridian.M_BATTERY && v != null && v <= LOW_BATTERY) {
                 low = true;
             }
         }
+        _slowDue = false;
         if (low != _battLow) {
             _battLow = low;
             _layerDirty = true;   // the battery label is in the static layer
         }
-        refreshStatus();
+        if (_statusDue || clock.sec % 5 == 0) {
+            _statusDue = false;
+            refreshStatus();
+        }
     }
 
     // Phone connection, notifications, Do Not Disturb and alarms from the
@@ -1935,8 +2010,8 @@ class MeridianView extends WatchUi.WatchFace {
             return v.toString();
         }
         var options = (v >= 10000)
-            ? [kText(v, true), kText(v, false)]
-            : [v.toString(), kText(v, true), kText(v, false)];
+            ? [Meridian.kText(v, true, _decimalSep), Meridian.kText(v, false, _decimalSep)]
+            : [v.toString(), Meridian.kText(v, true, _decimalSep), Meridian.kText(v, false, _decimalSep)];
         var last = options.size() - 1;
         for (var i = 0; i < last; i++) {
             if (dc.getTextWidthInPixels(options[i], font) <= maxW) {
@@ -1944,16 +2019,6 @@ class MeridianView extends WatchUi.WatchFace {
             }
         }
         return options[last];
-    }
-
-    // Thousands: "12.3k" (one decimal, truncated; "12,3k" in languages that
-    // write a decimal comma) or "12k"; 100,000 and up always "123k"
-    private function kText(v as Number, decimal as Boolean) as String {
-        if (!decimal || v >= 100000) {
-            return (v / 1000).toString() + "k";
-        }
-        var t = v / 100;
-        return (t / 10).toString() + _decimalSep + (t % 10).toString() + "k";
     }
 
     // Rounded once, so the number shown and the low-battery cues agree
@@ -1973,9 +2038,15 @@ class MeridianView extends WatchUi.WatchFace {
         return null;
     }
 
+    // Newest heart rate sample, unless it is older than HISTORY_MAX_AGE
+    // (watch off the wrist): an old reading never passes for a current one
     private function historyHeartRate() as Number? {
         var sample = ActivityMonitor.getHeartRateHistory(1, true).next();
         if (sample != null) {
+            var when = sample.when;
+            if (when != null && Time.now().value() - when.value() > HISTORY_MAX_AGE) {
+                return null;
+            }
             var hr = sample.heartRate;
             if (hr != null && hr != ActivityMonitor.INVALID_HR_SAMPLE && hr > 0) {
                 return hr;
@@ -1989,7 +2060,7 @@ class MeridianView extends WatchUi.WatchFace {
         try {
             var v = Complications.getComplication(id).value;
             if (v != null) {
-                var t = trimText(v.toString());
+                var t = Meridian.trimText(v.toString());
                 return (t.length() > 0) ? t : null;
             }
         } catch (e) {
