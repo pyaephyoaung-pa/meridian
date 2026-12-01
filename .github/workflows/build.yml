@@ -3,7 +3,9 @@ name: Build
 # Checks the resources against the code (tools/check_resources.py), then
 # compiles the watch face with strict type checking (-l 3) for a few
 # representative device profiles, so a change that breaks one screen type or
-# font path fails here instead of in the simulator.
+# font path fails here instead of in the simulator, then the Store package
+# for every watch in the manifest, which catches an API one model lacks, and
+# finally runs the unit tests in the simulator.
 #
 # Needs one repository secret (Settings > Secrets and variables > Actions):
 #   GARMIN_TOKEN  the contents of ~/.Garmin/ConnectIQ/token.json after running
@@ -134,14 +136,27 @@ jobs:
             fi
             echo "::endgroup::"
           done
-          # The unit tests (source/MeridianTests.mc) type-check too; running
-          # them needs the simulator, see the README
+          # The unit tests (source/MeridianTests.mc) type-check too; the
+          # "Run unit tests" step below runs them in the simulator
           echo "::group::unit tests (venu445mm)"
           if monkeyc -d venu445mm -f monkey.jungle -o bin/Meridian-test.prg -y developer_key.der -w -l 3 --unit-test; then
             echo "| unit tests (compile) | ✅ |" >> results.md
           else
             echo "| unit tests (compile) | ❌ |" >> results.md
             failed="$failed unit-tests"
+          fi
+          echo "::endgroup::"
+          # Every watch in the manifest, as the Store package is built
+          # (release, -e): the debug builds above cover four profiles, but a
+          # Complications type or other API one model's SDK lacks fails only
+          # there (sleep score once did on the Forerunner 265S)
+          watches=$(grep -c '<iq:product ' manifest.xml)
+          echo "::group::all $watches watches (Store package)"
+          if monkeyc -f monkey.jungle -e -r -w -l 3 -o bin/Meridian.iq -y developer_key.der; then
+            echo "| all $watches watches (Store package) | ✅ |" >> results.md
+          else
+            echo "| all $watches watches (Store package) | ❌ |" >> results.md
+            failed="$failed store-package"
           fi
           echo "::endgroup::"
           { echo "| Device | Build |"; echo "|---|---|"; cat results.md; } >> "$GITHUB_STEP_SUMMARY"

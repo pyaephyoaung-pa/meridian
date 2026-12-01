@@ -110,9 +110,15 @@ module Meridian {
     // Metrics of all three slots: an unknown value falls back to that slot's
     // default, and Body Battery gets a stand-in where the watch lacks it
     function slotMetrics() as Array<Number> {
-        var ms = [settingMetric(0), settingMetric(1), settingMetric(2)] as Array<Number>;
-        if (!bodyBatteryOffered()) {
-            for (var i = 0; i < 3; i++) {
+        return withStandIns([settingMetric(0), settingMetric(1), settingMetric(2)] as Array<Number>,
+            bodyBatteryOffered());
+    }
+
+    // Without Body Battery, each slot set to it gets the first of
+    // BODY_BATTERY_STAND_INS that no slot shows. Changes ms and returns it.
+    function withStandIns(ms as Array<Number>, bbOffered as Boolean) as Array<Number> {
+        if (!bbOffered) {
+            for (var i = 0; i < ms.size(); i++) {
                 if (ms[i] == M_BODY_BATTERY) {
                     for (var j = 0; j < BODY_BATTERY_STAND_INS.size(); j++) {
                         var c = BODY_BATTERY_STAND_INS[j] as Number;
@@ -146,6 +152,31 @@ module Meridian {
     function dateSlot() as Number {
         var v = Application.Properties.getValue("DateSlot");
         return (v instanceof Number && v >= 0 && v < DATE_SLOT_COUNT) ? v : D_DATE;
+    }
+
+    // ---- Press hit areas (screen px; k = screen px per design px) ----
+
+    // The register under a press: 0 left, 1 right, 2 bottom, -1 none. Hit
+    // area: the gauge plus a small margin (the registers don't overlap).
+    function pressedRegister(x as Numeric, y as Numeric, k as Float) as Number {
+        var r = (SUB_R + 8) * k;
+        for (var i = 0; i < 3; i++) {
+            var dx = x - (SLOT_X[i] as Float) * k;
+            var dy = y - (SLOT_Y[i] as Float) * k;
+            if (dx * dx + dy * dy <= r * r) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // The date window and the line under it: from the window's top to
+    // below the line at the largest text size. It overlaps the tops of the
+    // side registers, which take precedence (see MeridianDelegate).
+    function inDateArea(x as Numeric, y as Numeric, k as Float) as Boolean {
+        return (x - C * k).abs() <= 100 * k
+            && y >= (DATE_Y - DATE_H / 2 - 6) * k
+            && y <= (DATE_Y + DATE_H * 0.7 + 2 * LINE_PX) * k;
     }
 
     // Every watch with Body Battery offers it as a complication. Checked once.
@@ -215,6 +246,55 @@ module Meridian {
         }
         var t = v / 100;
         return (t / 10).toString() + sep + (t % 10).toString() + "k";
+    }
+
+    // A count as precisely as it may be shown, most precise first; the view
+    // shows the first that fits: "8432", "8.4k", "8k"; 10,000 and up
+    // "12.3k", "12k". Under 1000 always whole.
+    function valueOptions(v as Number, sep as String) as Array<String> {
+        if (v < 1000) {
+            return [v.toString()] as Array<String>;
+        }
+        if (v >= 10000) {
+            return [kText(v, true, sep), kText(v, false, sep)] as Array<String>;
+        }
+        return [v.toString(), kText(v, true, sep), kText(v, false, sep)] as Array<String>;
+    }
+
+    // Tenths (distance): "5.2"; from 100 whole, "123"
+    function tenthsText(v as Number, sep as String) as String {
+        return (v >= 1000) ? (v / 10).toString()
+            : (v / 10).toString() + sep + (v % 10).toString();
+    }
+
+    // Hundredths (pressure in inHg): "29.92", or "29.9" when not full
+    function hundredthsText(v as Number, sep as String, full as Boolean) as String {
+        var whole = (v / 100).toString() + sep;
+        return full ? whole + (v % 100).format("%02d") : whole + (v % 100 / 10).toString();
+    }
+
+    // Hours and minutes: 24-hour "14:05", 12-hour "2:05"
+    function timeText(h as Number, m as Number, is24 as Boolean) as String {
+        if (!is24) {
+            h = h % 12;
+            if (h == 0) {
+                h = 12;
+            }
+            return h.toString() + ":" + m.format("%02d");
+        }
+        return h.format("%02d") + ":" + m.format("%02d");
+    }
+
+    // Day of month and short month name, the month as the watch language
+    // gives it: "1 Dec"; Chinese and Japanese "12月1日", Korean "12월 1일"
+    function dateText(day as Number, month as String, lang as System.Language) as String {
+        if (lang == System.LANGUAGE_JPN || lang == System.LANGUAGE_CHS || lang == System.LANGUAGE_CHT) {
+            return month + day.toString() + "日";
+        }
+        if (lang == System.LANGUAGE_KOR) {
+            return month + " " + day.toString() + "일";
+        }
+        return day.toString() + " " + month;
     }
 
     // True when every character is CJK: kana, ideographs, Hangul, CJK punctuation
@@ -1546,16 +1626,17 @@ class MeridianView extends WatchUi.WatchFace {
         var now = Time.now();
         var info = Gregorian.info(now, Time.FORMAT_MEDIUM);
         var day = info.day_of_week.toString().toUpper();
-        var num = dateText(info.day as Number, info.month.toString());
+        var ds = System.getDeviceSettings();
+        var num = Meridian.dateText(info.day as Number, info.month.toString(), ds.systemLanguage);
         var label = "";
         var line = "";
         if (_dateSlot == Meridian.D_TIME) {
-            line = timeText(info.hour as Number, info.min as Number);
+            line = Meridian.timeText(info.hour as Number, info.min as Number, ds.is24Hour);
         } else if (_dateSlot == Meridian.D_ZONE) {
             // Fixed offset from UTC: no daylight saving there
             var z = Gregorian.utcInfo(now.add(new Time.Duration(_zoneOffset * 60)), Time.FORMAT_SHORT);
             label = _zoneLabel;
-            line = timeText(z.hour as Number, z.min as Number);
+            line = Meridian.timeText(z.hour as Number, z.min as Number, ds.is24Hour);
         } else if (_dateSlot == Meridian.D_EVENT) {
             label = _lblNext;
             var ev = _eventText;
@@ -1571,31 +1652,6 @@ class MeridianView extends WatchUi.WatchFace {
         }
     }
 
-    // Day of month and short month name, the month as the watch language
-    // gives it: "1 Dec"; Chinese and Japanese "12月1日", Korean "12월 1일"
-    private function dateText(day as Number, month as String) as String {
-        var lang = System.getDeviceSettings().systemLanguage;
-        if (lang == System.LANGUAGE_JPN || lang == System.LANGUAGE_CHS || lang == System.LANGUAGE_CHT) {
-            return month + day.toString() + "日";
-        }
-        if (lang == System.LANGUAGE_KOR) {
-            return month + " " + day.toString() + "일";
-        }
-        return day.toString() + " " + month;
-    }
-
-    // Hours and minutes in the watch's 12/24-hour setting: "14:05", "2:05"
-    private function timeText(h as Number, m as Number) as String {
-        if (!System.getDeviceSettings().is24Hour) {
-            h = h % 12;
-            if (h == 0) {
-                h = 12;
-            }
-            return h.toString() + ":" + m.format("%02d");
-        }
-        return h.format("%02d") + ":" + m.format("%02d");
-    }
-
     // A value as precise as fits in maxW px: "8432", else "8.4k", else "8k";
     // 10,000 and up "12.3k", else "12k". "--" when there is no reading.
     private function valueText(dc as Dc, m as Number, font as Meridian.Font, maxW as Float) as String {
@@ -1604,8 +1660,7 @@ class MeridianView extends WatchUi.WatchFace {
             return "--";
         }
         if (m == Meridian.M_DISTANCE) {           // tenths: "5.2", from 100 "123"
-            return (v >= 1000) ? (v / 10).toString()
-                : (v / 10).toString() + _decimalSep + (v % 10).toString();
+            return Meridian.tenthsText(v, _decimalSep);
         }
         if (m == Meridian.M_TEMPERATURE) {
             return v.toString() + "°";
@@ -1617,16 +1672,11 @@ class MeridianView extends WatchUi.WatchFace {
             if (!_data.statuteTemp) {
                 return v.toString();
             }
-            var whole = (v / 100).toString() + _decimalSep;
-            var full = whole + (v % 100).format("%02d");
-            return (dc.getTextWidthInPixels(full, font) <= maxW) ? full : whole + (v % 100 / 10).toString();
+            var full = Meridian.hundredthsText(v, _decimalSep, true);
+            return (dc.getTextWidthInPixels(full, font) <= maxW) ? full
+                : Meridian.hundredthsText(v, _decimalSep, false);
         }
-        if (v < 1000) {
-            return v.toString();
-        }
-        var options = (v >= 10000)
-            ? [Meridian.kText(v, true, _decimalSep), Meridian.kText(v, false, _decimalSep)]
-            : [v.toString(), Meridian.kText(v, true, _decimalSep), Meridian.kText(v, false, _decimalSep)];
+        var options = Meridian.valueOptions(v, _decimalSep);
         var last = options.size() - 1;
         for (var i = 0; i < last; i++) {
             if (dc.getTextWidthInPixels(options[i], font) <= maxW) {
