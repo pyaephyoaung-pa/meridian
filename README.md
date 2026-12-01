@@ -209,6 +209,7 @@ resources-labels-218/fonts/      Roboto Condensed label fonts, Forerunner 255S/2
 resources-labels-260/fonts/      the same for the Forerunner 255/255 Music
 tools/bmfont.swift               renders a TTF to a BMFont (.fnt + .png) for those
 tools/check_resources.py         checks settings lists, translations and label glyphs (CI)
+tools/ci_unit_tests.sh           runs the unit tests in the simulator on a virtual display (CI)
 ```
 
 To regenerate the label fonts (Roboto Condensed comes with the SDK Manager's device fonts):
@@ -262,11 +263,13 @@ connectiq &
 monkeydo bin/Meridian-test.prg venu445mm -t
 ```
 
+Read the result from the summary at the end (`PASSED (passed=9, failed=0, errors=0)` or `FAILED (...)`), not from `monkeydo`'s exit code: in SDK 9.3 it exits 1 whether the tests pass or fail.
+
 ### CI
 
 `.github/workflows/build.yml` first runs `tools/check_resources.py`: the three register settings must offer the same list with one entry per metric, translations may only use string ids the English strings have, and every register label that Roboto would draw, in every language, must use only characters the bundled bitmap label fonts have. This job needs no secrets, so it also runs on pull requests from forks. Run it locally with `python3 tools/check_resources.py`.
 
-It then builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts). It also compiles the unit tests. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, deletes the login token from the runner, and signs with a throwaway key. Pull requests from forks skip the build, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
+It then builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts). It also compiles the unit tests and runs them on `venu445mm` in the simulator, on a virtual display (Xvfb), with `tools/ci_unit_tests.sh`. That runs in an Ubuntu 22.04 container pinned by digest (`TEST_IMAGE`), because the Linux simulator links `libwebkit2gtk-4.0`, which the runner's newer Ubuntu no longer ships. The step fails unless the summary says every test ran and passed, so a failing test, a crash, a hang or a run with no tests all fail the build. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, deletes the login token from the runner (the simulator doesn't need it), and signs with a throwaway key. Pull requests from forks skip the build, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lindell/connect-iq-sdk-manager-cli/master/install.sh | sh -s -- -b ~/.local/bin
