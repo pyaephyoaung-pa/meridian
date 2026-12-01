@@ -77,9 +77,9 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">Date window</string>
-    <string id="DateWindowHelp">Choose what the window at 12 shows. Digital time and the second time zone follow your watch's 12/24-hour setting. The second time zone is a fixed offset from UTC and doesn't change for daylight saving; give it a short name of up to 5 letters (such as NYC), or leave the name empty to show the offset. The next event comes from your watch's calendar; on touchscreen watches, press and hold it to open the calendar. -- means there is no upcoming event.</string>
-    <string id="DateSlotTitle">Show at 12</string>
-    <string id="DateSlotDate">Date</string>
+    <string id="DateWindowHelp">The window at 12 always shows the day and date; choose a line to show under it. Digital time and the second time zone follow your watch's 12/24-hour setting. The second time zone is a fixed offset from UTC and doesn't change for daylight saving; give it a short name of up to 5 letters (such as NYC), or leave the name empty to show the offset. The next event comes from your watch's calendar; on touchscreen watches, press and hold it to open the calendar. -- means there is no upcoming event.</string>
+    <string id="DateSlotTitle">Line under the date</string>
+    <string id="DateSlotDate">Nothing</string>
     <string id="DateSlotTime">Digital time</string>
     <string id="DateSlotZone">Second time zone</string>
     <string id="DateSlotEvent">Next calendar event</string>

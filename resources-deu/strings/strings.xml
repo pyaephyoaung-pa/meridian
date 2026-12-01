@@ -69,9 +69,9 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">Datumsfenster</string>
-    <string id="DateWindowHelp">Wähle, was das Fenster bei 12 Uhr zeigt. Digitalzeit und zweite Zeitzone folgen der 12/24-Stunden-Einstellung deiner Uhr. Die zweite Zeitzone ist ein fester Abstand zu UTC und stellt nicht auf Sommerzeit um; gib ihr einen kurzen Namen mit bis zu 5 Zeichen (z. B. NYC) oder lass den Namen leer, um den Abstand anzuzeigen. Der nächste Termin kommt aus dem Kalender deiner Uhr; auf Uhren mit Touchscreen hältst du ihn gedrückt, um den Kalender zu öffnen. -- bedeutet, dass kein Termin ansteht.</string>
-    <string id="DateSlotTitle">Anzeige bei 12 Uhr</string>
-    <string id="DateSlotDate">Datum</string>
+    <string id="DateWindowHelp">Das Fenster bei 12 Uhr zeigt immer Wochentag und Datum; wähle eine Zeile, die darunter steht. Digitalzeit und zweite Zeitzone folgen der 12/24-Stunden-Einstellung deiner Uhr. Die zweite Zeitzone ist ein fester Abstand zu UTC und stellt nicht auf Sommerzeit um; gib ihr einen kurzen Namen mit bis zu 5 Zeichen (z. B. NYC) oder lass den Namen leer, um den Abstand anzuzeigen. Der nächste Termin kommt aus dem Kalender deiner Uhr; auf Uhren mit Touchscreen hältst du ihn gedrückt, um den Kalender zu öffnen. -- bedeutet, dass kein Termin ansteht.</string>
+    <string id="DateSlotTitle">Zeile unter dem Datum</string>
+    <string id="DateSlotDate">Nichts</string>
     <string id="DateSlotTime">Digitalzeit</string>
     <string id="DateSlotZone">Zweite Zeitzone</string>
     <string id="DateSlotEvent">Nächster Kalendertermin</string>

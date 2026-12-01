@@ -87,10 +87,11 @@ module Meridian {
     // right register's default): the first of these no other register shows
     const BODY_BATTERY_STAND_INS = [M_STEPS, M_CALORIES, M_INTENSITY, M_FLOORS];
 
-    // What the date window at 12 shows (setting DateSlot). The values are
-    // the settings' list values, so never renumber them.
-    const D_DATE  = 0;    // weekday + day of month
-    const D_TIME  = 1;    // weekday + digital time
+    // The line under the date window at 12 (setting DateSlot); the window
+    // itself always shows the weekday and date. The values are the
+    // settings' list values, so never renumber them.
+    const D_DATE  = 0;    // no line: the date window alone
+    const D_TIME  = 1;    // digital time
     const D_ZONE  = 2;    // second time zone: label + time there
     const D_EVENT = 3;    // next calendar event, from Garmin's calendar complication
     const DATE_SLOT_COUNT = 4;
@@ -98,6 +99,10 @@ module Meridian {
     // delegate's hit test
     const DATE_Y = 119.0;
     const DATE_H = 44.0;
+    // The line under the window: gap below the window, text size (design px
+    // at the default text size). Its center is lineY() below.
+    const LINE_GAP = 6.0;
+    const LINE_PX  = 30.0;
 
     var _bbChecked as Boolean = false;
     var _bbOffered as Boolean = true;
@@ -133,6 +138,14 @@ module Meridian {
             return v;
         }
         return SLOT_DEFAULTS[slot] as Number;
+    }
+
+    // Design y of the line's center: under the window, which grows with
+    // Font Scale above 1.0 (clamped to 0.8-1.4 by the view); lineH is the
+    // line's font height in design px
+    function lineY(fontScale as Float, lineH as Float) as Float {
+        var grow = (fontScale > 1.0) ? fontScale : 1.0;
+        return DATE_Y + DATE_H * grow / 2 + LINE_GAP + lineH / 2;
     }
 
     function dateSlot() as Number {
@@ -354,9 +367,9 @@ class MeridianView extends WatchUi.WatchFace {
     private const DATE_H      = Meridian.DATE_H;
     private const DATE_PAD    = 12.0;
     private const DATE_GAP    = 8.0;
-    // Widest text in the date window (an event's text is cut to fit): well
-    // inside the dial at y 119, clear of the 11 and 1 o'clock indices
-    private const DATE_MAX_W  = 200.0;
+    // Widest line under the window (an event's text is cut to fit): clear
+    // of the 9 and 3 o'clock registers' gauges even at 1.4x text
+    private const LINE_MAX_W  = 120.0;
     // Second time zone offsets the setting offers, minutes from UTC
     private const ZONE_MIN    = -720;
     private const ZONE_MAX    = 840;
@@ -449,6 +462,7 @@ class MeridianView extends WatchUi.WatchFace {
     private var _labelFontSmall as Meridian.Font = Graphics.FONT_XTINY;   // for labels too wide at full size
     private var _dayFont   as Meridian.Font = Graphics.FONT_XTINY;
     private var _dateFont  as Meridian.Font = Graphics.FONT_TINY;
+    private var _lineFont  as Meridian.Font = Graphics.FONT_TINY;   // the line under the date window
     private var _aodFont   as Meridian.Font = Graphics.FONT_TINY;
     // Label fonts where there is no vector font: the system's smallest, or
     // bundled bitmap fonts on watches where that is too wide (loadLabelFonts)
@@ -491,6 +505,10 @@ class MeridianView extends WatchUi.WatchFace {
     private var _minute as Number = -1;          // clock minute of the last refresh
     private var _dayText as String = "";
     private var _numText as String = "";
+    // Line under the window (setting DateSlot): label in ash (zone name,
+    // "NEXT"; empty for the time) and text. Empty text: no line.
+    private var _lineLabel as String = "";
+    private var _lineText as String = "";
     // Date window contents (setting DateSlot) and its data
     private var _dateSlot as Number = 0;
     private var _zoneOffset as Number = 0;       // minutes from UTC
@@ -629,7 +647,7 @@ class MeridianView extends WatchUi.WatchFace {
             }
             _eventText = complicationText(id);
         }
-        _numText = "";        // rebuild the window's text now, not at the next minute
+        _lineText = "-";      // rebuild the line now, not at the next minute
         refreshDate();
     }
 
@@ -778,6 +796,7 @@ class MeridianView extends WatchUi.WatchFace {
         _labelFontSmall = vectorFont(["RobotoCondensedRegular", "RobotoRegular"], LABEL_PX * ls * 0.82, _labelBitmapSmall);
         _dayFont   = vectorFont(["RobotoRegular"], DAY_PX * s, Graphics.FONT_XTINY);
         _dateFont  = vectorFont(["RobotoMedium", "RobotoRegular"], DATE_PX * s, Graphics.FONT_TINY);
+        _lineFont  = vectorFont(["RobotoMedium", "RobotoRegular"], Meridian.LINE_PX * s, Graphics.FONT_TINY);
         _aodFont   = vectorFont(["RobotoRegular"], AOD_PX * s, Graphics.FONT_TINY);
 
         var cjk = cjkFaces();
@@ -1081,8 +1100,9 @@ class MeridianView extends WatchUi.WatchFace {
         dc.fillCircle(cx + r * Math.cos(a), cy - r * Math.sin(a), capR);
     }
 
-    // Date window at 12: "THU" (ash, tracked) + "19" (accent), sized to the text
+    // Date window at 12: "TUE" (ash, tracked) + "1 Dec" (accent), sized to the text
     private function drawDateWindow(dc as Dc) as Void {
+        drawLine(dc, _lineFont, _cIvory);
         var w = drawDateText(dc, DATE_Y, _dateFont, _accent);
         var bw = w + 2 * DATE_PAD * _k;
         var bh = DATE_H * _k * ((_fontScale > 1.0) ? _fontScale : 1.0);
@@ -1091,28 +1111,51 @@ class MeridianView extends WatchUi.WatchFace {
         dc.drawRoundedRectangle(X(Meridian.C) - bw / 2, Y(DATE_Y) - bh / 2, bw, bh, 6 * _k);
     }
 
-    // Draws the window's two parts centered at design y: the weekday (or
-    // the time zone, or "NEXT") tracked in ash, then the date number (or a
-    // time, or the event) in numColor. Returns the total width.
+    // The window's text centered at design y: the weekday tracked in ash,
+    // then the day and month ("1 Dec") in numColor. Returns the total width.
     private function drawDateText(dc as Dc, dy as Float, numFont as Meridian.Font, numColor as Number) as Float {
-        var day = _dayText;
-        var num = _numText;
-        var track = DAY_PX * 0.18 * _k;
-        var dayW = trackedWidth(dc, _dayFont, _cjkDayFont, day, track);
-        var gap = DATE_GAP * _k;
-        // An event's text can be in any script, and long
-        if (!isRobotoText(num)) {
-            numFont = scriptFont(num, _cjkDayFont);
+        return drawPair(dc, dy, _dayText, _numText, numFont, numColor, 0.0);
+    }
+
+    // The line under the window (setting DateSlot), no frame: the digital
+    // time, or a label in ash (zone name, "NEXT") and the time or event
+    private function drawLine(dc as Dc, font as Meridian.Font, color as Number) as Void {
+        if (_lineText.length() == 0) {
+            return;
         }
-        num = fitText(dc, num, numFont, DATE_MAX_W * _k - dayW - gap);
-        var total = dayW + gap + dc.getTextWidthInPixels(num, numFont);
+        // Vector fonts are sized in design px; the system fonts of watches
+        // without them (Venu 2, Forerunner 255...) are measured
+        var h = Meridian.LINE_PX * _fontScale;
+        if (!((Graphics has :VectorFont) && font instanceof Graphics.VectorFont)) {
+            h = dc.getFontHeight(font as Graphics.FontType) / _k;
+        }
+        drawPair(dc, Meridian.lineY(_fontScale, h), _lineLabel, _lineText, font, color, LINE_MAX_W * _k);
+    }
+
+    // An ash, tracked label (may be empty) and a text after it, centered as
+    // a pair at design y. maxW > 0 cuts the text to fit. Returns the width.
+    private function drawPair(dc as Dc, dy as Float, label as String, text as String,
+                              font as Meridian.Font, color as Number, maxW as Float) as Float {
+        var track = DAY_PX * 0.18 * _k;
+        var labelW = (label.length() > 0) ? trackedWidth(dc, _dayFont, _cjkDayFont, label, track) : 0.0;
+        var gap = (label.length() > 0) ? DATE_GAP * _k : 0.0;
+        // An event's text can be in any script, and long
+        if (!isRobotoText(text)) {
+            font = scriptFont(text, _cjkDayFont);
+        }
+        if (maxW > 0.0) {
+            text = fitText(dc, text, font, maxW - labelW - gap);
+        }
+        var total = labelW + gap + dc.getTextWidthInPixels(text, font);
         var left = X(Meridian.C) - total / 2;
         var cy = Y(dy);
 
-        dc.setColor(_cAsh, Graphics.COLOR_TRANSPARENT);
-        drawTracked(dc, left + dayW / 2, cy, _dayFont, _cjkDayFont, day, track);
-        dc.setColor(numColor, Graphics.COLOR_TRANSPARENT);
-        drawStr(dc, left + dayW + gap, cy, numFont, num,
+        if (labelW > 0.0) {
+            dc.setColor(_cAsh, Graphics.COLOR_TRANSPARENT);
+            drawTracked(dc, left + labelW / 2, cy, _dayFont, _cjkDayFont, label, track);
+        }
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        drawStr(dc, left + labelW + gap, cy, font, text,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         return total;
     }
@@ -1206,8 +1249,9 @@ class MeridianView extends WatchUi.WatchFace {
         dc.setColor(C_AOD_MARK, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(X(Meridian.C), Y(AOD_DOT_Y), 3 * _k);
 
-        // Date, no window
+        // Date, no window, and the line under it
         drawDateText(dc, DATE_Y, _aodFont, C_AOD_LINE);
+        drawLine(dc, _aodFont, C_AOD_LINE);
         drawStatusIcons(dc, false, C_ASH, C_ASH);
 
         // Metrics row, in the registers' order (left, right, bottom)
@@ -1874,24 +1918,42 @@ class MeridianView extends WatchUi.WatchFace {
         var now = Time.now();
         var info = Gregorian.info(now, Time.FORMAT_MEDIUM);
         var day = info.day_of_week.toString().toUpper();
-        var num = info.day.toString();
+        var num = dateText(info.day as Number, info.month.toString());
+        var label = "";
+        var line = "";
         if (_dateSlot == Meridian.D_TIME) {
-            num = timeText(info.hour, info.min);
+            line = timeText(info.hour as Number, info.min as Number);
         } else if (_dateSlot == Meridian.D_ZONE) {
             // Fixed offset from UTC: no daylight saving there
             var z = Gregorian.utcInfo(now.add(new Time.Duration(_zoneOffset * 60)), Time.FORMAT_SHORT);
-            day = _zoneLabel;
-            num = timeText(z.hour, z.min);
+            label = _zoneLabel;
+            line = timeText(z.hour as Number, z.min as Number);
         } else if (_dateSlot == Meridian.D_EVENT) {
-            day = _lblNext;
+            label = _lblNext;
             var ev = _eventText;
-            num = (ev != null) ? ev : "--";
+            line = (ev != null) ? ev : "--";
         }
-        if (!day.equals(_dayText) || !num.equals(_numText)) {
+        if (!day.equals(_dayText) || !num.equals(_numText)
+                || !label.equals(_lineLabel) || !line.equals(_lineText)) {
             _dayText = day;
             _numText = num;
+            _lineLabel = label;
+            _lineText = line;
             _layerDirty = true;
         }
+    }
+
+    // Day of month and short month name, the month as the watch language
+    // gives it: "1 Dec"; Chinese and Japanese "12月1日", Korean "12월 1일"
+    private function dateText(day as Number, month as String) as String {
+        var lang = System.getDeviceSettings().systemLanguage;
+        if (lang == System.LANGUAGE_JPN || lang == System.LANGUAGE_CHS || lang == System.LANGUAGE_CHT) {
+            return month + day.toString() + "日";
+        }
+        if (lang == System.LANGUAGE_KOR) {
+            return month + " " + day.toString() + "일";
+        }
+        return day.toString() + " " + month;
     }
 
     // Hours and minutes in the watch's 12/24-hour setting: "14:05", "2:05"

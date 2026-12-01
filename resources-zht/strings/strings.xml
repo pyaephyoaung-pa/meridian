@@ -69,9 +69,9 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">日期窗</string>
-    <string id="DateWindowHelp">選擇12點位置的窗口顯示的內容。數字時間和第二時區遵循手錶的12/24小時制設定。第二時區是與UTC的固定時差，不隨夏令時間調整；可以為其設定不超過5個字元的簡稱（如NYC），或留空以顯示時差。下一個行程來自手錶的行事曆；在觸控螢幕手錶上，長按即可開啟行事曆。「--」表示沒有即將到來的行程。</string>
-    <string id="DateSlotTitle">12點顯示</string>
-    <string id="DateSlotDate">日期</string>
+    <string id="DateWindowHelp">12點位置的窗口始終顯示星期和日期；可選擇在其下方顯示的一行內容。數字時間和第二時區遵循手錶的12/24小時制設定。第二時區是與UTC的固定時差，不隨夏令時間調整；可以為其設定不超過5個字元的簡稱（如NYC），或留空以顯示時差。下一個行程來自手錶的行事曆；在觸控螢幕手錶上，長按即可開啟行事曆。「--」表示沒有即將到來的行程。</string>
+    <string id="DateSlotTitle">日期下方的一行</string>
+    <string id="DateSlotDate">無</string>
     <string id="DateSlotTime">數字時間</string>
     <string id="DateSlotZone">第二時區</string>
     <string id="DateSlotEvent">下一個行事曆行程</string>
