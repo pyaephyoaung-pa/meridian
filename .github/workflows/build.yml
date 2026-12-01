@@ -3,9 +3,9 @@ name: Build
 # Checks the resources against the code (tools/check_resources.py), then
 # compiles the watch face with strict type checking (-l 3) for a few
 # representative device profiles, so a change that breaks one screen type or
-# font path fails here instead of in the simulator, and finally the Store
-# package for every watch in the manifest, which catches an API one model
-# lacks.
+# font path fails here instead of in the simulator, then the Store package
+# for every watch in the manifest, which catches an API one model lacks, and
+# finally runs the unit tests in the simulator.
 #
 # Needs one repository secret (Settings > Secrets and variables > Actions):
 #   GARMIN_TOKEN  the contents of ~/.Garmin/ConnectIQ/token.json after running
@@ -38,6 +38,8 @@ env:
   # fr255s      MIP, no vector fonts: bundled 218 px bitmap label fonts
   #             from monkey.jungle, smallest screen
   DEVICES: venu445mm venu2 fenix7 fr255s
+  # Runs the unit tests (tools/ci_unit_tests.sh); ubuntu:22.04, pinned
+  TEST_IMAGE: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
 
 jobs:
   # Settings lists, translations and bitmap label glyphs against the code
@@ -134,13 +136,13 @@ jobs:
             fi
             echo "::endgroup::"
           done
-          # The unit tests (source/MeridianTests.mc) type-check too; running
-          # them needs the simulator, see the README (tools/run_tests.sh)
+          # The unit tests (source/MeridianTests.mc) type-check too; the
+          # "Run unit tests" step below runs them in the simulator
           echo "::group::unit tests (venu445mm)"
           if monkeyc -d venu445mm -f monkey.jungle -o bin/Meridian-test.prg -y developer_key.der -w -l 3 --unit-test; then
-            echo "| unit tests (compile only) | ✅ |" >> results.md
+            echo "| unit tests (compile) | ✅ |" >> results.md
           else
-            echo "| unit tests (compile only) | ❌ |" >> results.md
+            echo "| unit tests (compile) | ❌ |" >> results.md
             failed="$failed unit-tests"
           fi
           echo "::endgroup::"
@@ -162,3 +164,20 @@ jobs:
             echo "::error::Build failed for:$failed"
             exit 1
           fi
+
+      # The unit tests run in Garmin's simulator on a virtual display, in an
+      # Ubuntu 22.04 container (pinned by digest): the Linux simulator links
+      # libwebkit2gtk-4.0, which newer Ubuntu releases no longer ship. The
+      # login token is already off the runner; the simulator needs a Garmin
+      # login only for its app settings editor.
+      - name: Run unit tests
+        timeout-minutes: 10
+        run: |
+          sdkbin="$(dirname "$(command -v monkeyc)")"
+          docker run --rm \
+            -e HOME="$HOME" -e JAVA_HOME="$JAVA_HOME" \
+            -e PATH="$JAVA_HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+            -v "$HOME/.Garmin:$HOME/.Garmin" -v "$JAVA_HOME:$JAVA_HOME:ro" \
+            -v "$PWD:$PWD" -w "$PWD" \
+            "$TEST_IMAGE" tools/ci_unit_tests.sh "$sdkbin" bin/Meridian-test.prg venu445mm
+          echo "| unit tests (run in simulator) | ✅ |" >> "$GITHUB_STEP_SUMMARY"

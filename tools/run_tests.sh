@@ -1,7 +1,9 @@
 #!/bin/sh
 # Builds the unit tests (source/MeridianTests.mc) and runs them in the
-# Connect IQ simulator, starting it if needed. Exits 0 when every test
-# passed, 1 otherwise: monkeydo itself only prints the results.
+# Connect IQ simulator, starting it if needed. Exits 0 only when every
+# test ran and passed, 1 otherwise. monkeydo's own exit code says nothing
+# (SDK 9.3 exits 1 either way), so the result is read from its summary, with
+# the same rule as CI (tools/ci_unit_tests.sh).
 #
 #   tools/run_tests.sh [device]        (default venu445mm)
 #
@@ -59,8 +61,12 @@ while :; do
 done
 
 sed -n '/^RESULTS/,$p' "$LOG"
-if grep -q "^PASSED" "$LOG"; then
+# Passing needs "Ran N tests" with N > 0 and all N passed: a crash or a
+# run in which no test executed fails too
+ran=$(tr -d '\r' < "$LOG" | sed -n 's/^Ran \([0-9][0-9]*\) tests*$/\1/p')
+if [ -n "$ran" ] && [ "$ran" -gt 0 ] \
+        && tr -d '\r' < "$LOG" | grep -q "^PASSED (passed=$ran, failed=0, errors=0)$"; then
     exit 0
 fi
-echo "Unit tests failed; full output in $LOG" >&2
+echo "Unit tests failed or did not run; full output in $LOG" >&2
 exit 1
