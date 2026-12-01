@@ -1,14 +1,16 @@
 name: Build
 
-# Compiles the watch face with strict type checking (-l 3) for a few
+# Checks the resources against the code (tools/check_resources.py), then
+# compiles the watch face with strict type checking (-l 3) for a few
 # representative device profiles, so a change that breaks one screen type or
 # font path fails here instead of in the simulator.
 #
 # Needs one repository secret (Settings > Secrets and variables > Actions):
 #   GARMIN_TOKEN  the contents of ~/.Garmin/ConnectIQ/token.json after running
 #   `connect-iq-sdk-manager login` (browser sign-in, two-step verification
-#   works). Used only to download the SDK and device files. It expires; the
-#   run warns two weeks ahead, then sign in again and update the secret.
+#   works). Used only to download the SDK and device files, and deleted from
+#   the runner right after. It expires; the run warns two weeks ahead, then
+#   sign in again and update the secret.
 
 on:
   push:
@@ -36,6 +38,16 @@ env:
   DEVICES: venu445mm venu2 fenix7 fr255s
 
 jobs:
+  # Settings lists, translations and bitmap label glyphs against the code
+  # (tools/check_resources.py). Needs no secrets, so it runs on fork PRs too.
+  resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check resources
+        run: python3 tools/check_resources.py
+
   build:
     # Pull requests from forks get no secrets, so they can't download the
     # SDK: skip them instead of failing.
@@ -93,6 +105,12 @@ jobs:
           # whole manifest and the device qualifiers in monkey.jungle against
           # the installed device files.
           connect-iq-sdk-manager device download --manifest=manifest.xml
+
+      # The token is only needed for the downloads above: take it off the
+      # runner before anything else runs, even when a download failed
+      - name: Remove Garmin login token
+        if: always()
+        run: rm -f "$HOME/.Garmin/ConnectIQ/token.json"
 
       - name: Generate throwaway signing key
         run: |

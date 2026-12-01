@@ -1,17 +1,12 @@
-import Toybox.Activity;
-import Toybox.ActivityMonitor;
 import Toybox.Application;
 import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
-import Toybox.SensorHistory;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
-import Toybox.UserProfile;
 import Toybox.WatchUi;
-import Toybox.Weather;
 
 // Meridian — three-register analog face for Venu 4, date at 12.
 // Each register (9, 3 and 6 o'clock) shows a metric chosen in settings;
@@ -480,26 +475,6 @@ class MeridianView extends WatchUi.WatchFace {
     private const AOD_PX   = 26.0;
     private const LABEL_SCALE_MAX = 1.15;
 
-    private const LOW_BATTERY = 20;      // percent, amber + "LOW" label at or below
-    private const CALORIE_SCALE = 3000;  // kcal at a full calorie gauge (there is no calorie goal API)
-    // Full-gauge values for the metrics without a goal in the API
-    private const ACTIVE_CAL_SCALE = 1000;   // kcal
-    private const DISTANCE_SCALE_KM = 100;   // tenths: 10.0 km
-    private const DISTANCE_SCALE_MI = 60;    // tenths: 6.0 mi
-    private const ALTITUDE_SCALE_M  = 3000.0;
-    private const ALTITUDE_SCALE_FT = 10000.0;
-    private const PRESSURE_MIN_HPA  = 950.0;     // sea-level pressure gauge: 950-1050 hPa
-    private const TEMP_MIN_C        = -20.0;     // temperature gauge: -20-40 °C
-    private const FEET_PER_M   = 3.28084;
-    private const PA_PER_INHG  = 3386.39;
-    private const CM_PER_MI    = 160934.4;
-    private const WEATHER_MAX_AGE  = 3 * 3600;    // s, older weather counts as no reading
-    // Oldest history sample shown when the live value is missing: Body Battery
-    // and stress are sampled every few minutes; Pulse Ox mostly overnight, so
-    // last night's reading still counts the next day
-    private const HISTORY_MAX_AGE  = 2 * 3600;    // s
-    private const PULSE_OX_MAX_AGE = 24 * 3600;   // s
-
     private const MODE_ON  = 0;
     private const MODE_LOW = 1;   // low power: always-on on AMOLED, a minute tick on MIP
     private const MODE_OFF = 2;
@@ -558,13 +533,6 @@ class MeridianView extends WatchUi.WatchFace {
     // watch language
     private var _labels as Array<String> = [] as Array<String>;
     private var _lblLow as String = "LOW";
-    // Device units (Settings > System > Units), re-read once a minute. The
-    // pressure unit follows the temperature unit (inHg with °F, hPa with °C):
-    // the API doesn't expose the barometer's own unit setting.
-    private var _unitsRead as Boolean = false;
-    private var _statuteDist as Boolean = false;
-    private var _statuteElev as Boolean = false;
-    private var _statuteTemp as Boolean = false;
     private var _decimalSep as String = ".";    // "12.3k" / "12,3k", from the watch language
 
     // Metric in each slot (left, right, bottom), from settings
@@ -576,16 +544,10 @@ class MeridianView extends WatchUi.WatchFace {
     private var _layer as Graphics.BufferedBitmap? = null;
     private var _layerDirty as Boolean = true;
 
-    // Data, refreshed by updateData() for the metrics on the face. Indexed by
-    // metric (Meridian.M_*).
-    private var _val  as Array<Number?> = [] as Array<Number?>;   // value shown
-    private var _live as Array<Number?> = [] as Array<Number?>;   // pushed by complications
-    private var _hist as Array<Number?> = [] as Array<Number?>;   // per-minute history fallback
-    private var _goal as Array<Number?> = [] as Array<Number?>;   // step, floor, intensity goals
-    private var _stale as Number = -1;           // bit per metric: history due for a re-read
-    // Slow-changing metrics (altitude and up) and the status icons are read
-    // once a minute, not every second in high power; these say a read is due
-    private var _slowDue as Boolean = true;
+    // The metrics on the face, their units and gauge fractions
+    private var _data as MeridianData;
+    // The status icons are read every 5 seconds and when the wrist is
+    // raised, not every second in high power; this says a read is due
     private var _statusDue as Boolean = true;
     // Last fitText result, so an unchanged event title isn't re-measured
     private var _fitIn as String = "";
@@ -618,11 +580,7 @@ class MeridianView extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
-        var n = Meridian.METRIC_COUNT;
-        _val  = new Array<Number?>[n];
-        _live = new Array<Number?>[n];
-        _hist = new Array<Number?>[n];
-        _goal = new Array<Number?>[n];
+        _data = new MeridianData();
         _labels = [
             WatchUi.loadResource(Rez.Strings.LabelHeartRate) as String,
             WatchUi.loadResource(Rez.Strings.LabelBodyBattery) as String,
@@ -647,7 +605,7 @@ class MeridianView extends WatchUi.WatchFace {
         _lblLow = WatchUi.loadResource(Rez.Strings.LabelBatteryLow) as String;
         _decimalSep = WatchUi.loadResource(Rez.Strings.DecimalSeparator) as String;
         _lblNext = WatchUi.loadResource(Rez.Strings.LabelNext) as String;
-        refreshUnits();
+        setUnitLabels();
         loadLabelFonts();
         _fontScale = Meridian.fontScale();
         if (Toybox has :Complications) {
@@ -714,9 +672,7 @@ class MeridianView extends WatchUi.WatchFace {
         _notifyCount = 0;
 
         _slots = Meridian.slotMetrics();
-        subscribeSlots();
-        _stale = -1;          // read history for newly chosen metrics right away
-        _slowDue = true;
+        _data.setSlots(_slots);   // subscribes to their complications, reads them right away
         _statusDue = true;
         _battLow = false;
         _layerDirty = true;
@@ -724,7 +680,8 @@ class MeridianView extends WatchUi.WatchFace {
     }
 
     // Date window setting, the second time zone and, for the next event,
-    // the calendar complication (after subscribeSlots, which unsubscribes all)
+    // the calendar complication (after MeridianData.setSlots, which
+    // unsubscribes from all)
     private function loadDateSlot() as Void {
         _dateSlot = Meridian.dateSlot();
         var off = Application.Properties.getValue("ZoneOffset");
@@ -741,53 +698,18 @@ class MeridianView extends WatchUi.WatchFace {
 
         _eventText = null;
         if (_dateSlot == Meridian.D_EVENT && (Toybox has :Complications)) {
+            // false or a throw: no calendar complication on this
+            // device/firmware, so the window shows "--"
             try {
                 var id = new Complications.Id(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS);
-                Complications.subscribeToUpdates(id);
-                _eventText = complicationText(id);
+                if (Complications.subscribeToUpdates(id)) {
+                    _eventText = complicationText(id);
+                }
             } catch (e) {
-                // no calendar complication on this device/firmware: "--"
             }
         }
         _lineText = "-";      // rebuild the line now, not at the next minute
         refreshDate();
-    }
-
-    // Live updates only for the metrics on the face
-    private function subscribeSlots() as Void {
-        for (var m = 0; m < Meridian.METRIC_COUNT; m++) {
-            _live[m] = null;
-        }
-        if (!(Toybox has :Complications)) {
-            return;
-        }
-        try {
-            Complications.unsubscribeFromAllUpdates();
-        } catch (e) {
-            // nothing subscribed yet
-        }
-        for (var i = 0; i < 3; i++) {
-            var m = _slots[i];
-            if (pushedMetric(m)) {
-                // The Id too: sleep score's type is given by value and may be
-                // unknown to older firmware
-                try {
-                    var id = new Complications.Id(Meridian.COMPLICATIONS[m] as Complications.Type);
-                    Complications.subscribeToUpdates(id);
-                    _live[m] = complicationNumber(id);
-                } catch (e) {
-                    // not offered on this device/firmware: the register shows "--"
-                }
-            }
-        }
-    }
-
-    // Metrics whose value comes from a complication push. Heart rate and
-    // battery are read directly; the activity counters from ActivityMonitor.
-    private function pushedMetric(m as Number) as Boolean {
-        return m == Meridian.M_BODY_BATTERY || m == Meridian.M_STRESS || m == Meridian.M_PULSE_OX
-            || m == Meridian.M_RESPIRATION || m == Meridian.M_SLEEP
-            || m >= Meridian.M_VO2MAX;
     }
 
     function onLayout(dc as Dc) as Void {
@@ -828,23 +750,18 @@ class MeridianView extends WatchUi.WatchFace {
         }
     }
 
-    // Unit labels follow the watch's unit settings; they are in the static
-    // layer, so a change redraws it
+    // Unit labels follow the watch's unit settings (read by MeridianData);
+    // they are in the static layer, so a change redraws it
     private function refreshUnits() as Void {
-        var ds = System.getDeviceSettings();
-        var d = ds.distanceUnits == System.UNIT_STATUTE;
-        var e = ds.elevationUnits == System.UNIT_STATUTE;
-        var t = ds.temperatureUnits == System.UNIT_STATUTE;
-        if (_unitsRead && d == _statuteDist && e == _statuteElev && t == _statuteTemp) {
-            return;
+        if (_data.refreshUnits()) {
+            setUnitLabels();
         }
-        _unitsRead = true;
-        _statuteDist = d;
-        _statuteElev = e;
-        _statuteTemp = t;
-        _labels[Meridian.M_DISTANCE] = WatchUi.loadResource(d ? Rez.Strings.LabelMi : Rez.Strings.LabelKm) as String;
-        _labels[Meridian.M_ALTITUDE] = WatchUi.loadResource(e ? Rez.Strings.LabelFeet : Rez.Strings.LabelMeters) as String;
-        _labels[Meridian.M_PRESSURE] = WatchUi.loadResource(t ? Rez.Strings.LabelInHg : Rez.Strings.LabelHpa) as String;
+    }
+
+    private function setUnitLabels() as Void {
+        _labels[Meridian.M_DISTANCE] = WatchUi.loadResource(_data.statuteDist ? Rez.Strings.LabelMi : Rez.Strings.LabelKm) as String;
+        _labels[Meridian.M_ALTITUDE] = WatchUi.loadResource(_data.statuteElev ? Rez.Strings.LabelFeet : Rez.Strings.LabelMeters) as String;
+        _labels[Meridian.M_PRESSURE] = WatchUi.loadResource(_data.statuteTemp ? Rez.Strings.LabelInHg : Rez.Strings.LabelHpa) as String;
         _layerDirty = true;
     }
 
@@ -909,20 +826,14 @@ class MeridianView extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
-    // Complication pushes for the metrics on the face (see subscribeSlots)
+    // Complication pushes: the calendar for the date window, the metrics on
+    // the face (see MeridianData.setSlots)
     function onComplicationChanged(id as Complications.Id) as Void {
-        var t = id.getType();
-        if (_dateSlot == Meridian.D_EVENT && t == Complications.COMPLICATION_TYPE_CALENDAR_EVENTS) {
+        if (_dateSlot == Meridian.D_EVENT && id.getType() == Complications.COMPLICATION_TYPE_CALENDAR_EVENTS) {
             _eventText = complicationText(id);
             refreshDate();
         }
-        for (var i = 0; i < 3; i++) {
-            var m = _slots[i];
-            if (pushedMetric(m) && Meridian.COMPLICATIONS[m] == t) {
-                _live[m] = complicationNumber(id);
-                _slowDue = true;      // VO2 max, recovery, solar: use it now
-            }
-        }
+        _data.onComplicationChanged(id);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -1080,7 +991,7 @@ class MeridianView extends WatchUi.WatchFace {
     private function drawSubdialValues(dc as Dc) as Void {
         for (var i = 0; i < 3; i++) {
             var m = _slots[i];
-            var frac = gaugeFraction(m);
+            var frac = _data.fraction(m);
             // Watch battery: amber (and the "LOW" label) at 20% or less of the value shown
             var low = _battLow && m == Meridian.M_BATTERY;
             drawSubdialValue(dc, Meridian.SLOT_X[i] as Float, Meridian.SLOT_Y[i] as Float, frac,
@@ -1088,54 +999,6 @@ class MeridianView extends WatchUi.WatchFace {
                 valueText(dc, m, _valueFont, VALUE_MAX_W * _k), low ? _cAmber : _cIvory,
                 (m == Meridian.M_BATTERY) ? frac : 0.0);
         }
-    }
-
-    // Share of the 270° gauge a metric fills
-    private function gaugeFraction(m as Number) as Float {
-        var v = _val[m];
-        if (v == null) {
-            return 0.0;
-        }
-        if (m == Meridian.M_HEART_RATE) {
-            return (v - 40) / 160.0;              // 40-200 bpm
-        }
-        if (m == Meridian.M_STEPS || m == Meridian.M_FLOORS || m == Meridian.M_INTENSITY) {
-            var goal = _goal[m];                  // progress to the user's goal
-            return (goal != null && goal > 0) ? v.toFloat() / goal : 0.0;
-        }
-        if (m == Meridian.M_CALORIES) {
-            return v.toFloat() / CALORIE_SCALE;
-        }
-        if (m == Meridian.M_PULSE_OX) {
-            return (v - 70) / 30.0;               // 70-100%
-        }
-        if (m == Meridian.M_RESPIRATION) {
-            return v / 30.0;                      // 0-30 breaths per minute
-        }
-        if (m == Meridian.M_DISTANCE) {
-            return v.toFloat() / (_statuteDist ? DISTANCE_SCALE_MI : DISTANCE_SCALE_KM);
-        }
-        if (m == Meridian.M_ACTIVE_CAL) {
-            return v.toFloat() / ACTIVE_CAL_SCALE;
-        }
-        if (m == Meridian.M_ALTITUDE) {
-            return v / (_statuteElev ? ALTITUDE_SCALE_FT : ALTITUDE_SCALE_M);
-        }
-        if (m == Meridian.M_PRESSURE) {
-            var hpa = _statuteTemp ? v * PA_PER_INHG / 10000.0 : v.toFloat();
-            return (hpa - PRESSURE_MIN_HPA) / 100.0;
-        }
-        if (m == Meridian.M_TEMPERATURE) {
-            var c = _statuteTemp ? (v - 32) / 1.8 : v.toFloat();
-            return (c - TEMP_MIN_C) / 60.0;
-        }
-        if (m == Meridian.M_VO2MAX) {
-            return (v - 20) / 50.0;               // 20-70 ml/kg/min
-        }
-        if (m == Meridian.M_RECOVERY) {
-            return v / 96.0;                      // 0-96 h, Garmin's longest
-        }
-        return v / 100.0;                         // Body Battery, battery, stress, sleep score
     }
 
     // Live part of a register: gauge value, icon, value text
@@ -1357,7 +1220,7 @@ class MeridianView extends WatchUi.WatchFace {
         var total = itemGap * 2;
         for (var j = 0; j < 3; j++) {
             var m = _slots[j];
-            var pct = (m == Meridian.M_BATTERY || m == Meridian.M_PULSE_OX) && _val[m] != null;
+            var pct = (m == Meridian.M_BATTERY || m == Meridian.M_PULSE_OX) && _data.value(m) != null;
             texts[j] = valueText(dc, m, _aodFont, AOD_VALUE_MAX_W * _k) + (pct ? "%" : "");
             // battery viewBox is 26 wide
             iconW[j] = (m == Meridian.M_BATTERY) ? iconSize * 26 / 24 : iconSize;
@@ -1622,40 +1485,21 @@ class MeridianView extends WatchUi.WatchFace {
     // =====================================================================
     // Data
     // =====================================================================
-    // Only the metrics on the face are read. Live heart rate, battery and the
-    // ActivityMonitor counters every frame; complication values as they are
-    // pushed; the slow metrics (altitude and up), history samples, the date
-    // and the Font Scale setting at most once a minute; the status icons
-    // every 5 seconds and when the wrist is raised.
+    // The metrics (MeridianData decides how often each is read); the date,
+    // the Font Scale and unit settings once a minute; the status icons every
+    // 5 seconds and when the wrist is raised.
     private function updateData(clock as System.ClockTime) as Void {
         var minute = clock.hour * 60 + clock.min;
         if (minute != _minute) {
             _minute = minute;
-            _stale = -1;
-            _slowDue = true;
+            _data.newMinute();
             _statusDue = true;
             refreshDate();
             refreshFontScale();
             refreshUnits();
         }
 
-        var info = null as ActivityMonitor.Info?;
-        var low = false;
-        for (var i = 0; i < 3; i++) {
-            var m = _slots[i];
-            var v = _val[m];
-            if (_slowDue || m < Meridian.M_ALTITUDE) {
-                if (info == null && activityMetric(m)) {
-                    info = ActivityMonitor.getInfo();
-                }
-                v = readMetric(m, info);
-                _val[m] = v;
-            }
-            if (m == Meridian.M_BATTERY && v != null && v <= LOW_BATTERY) {
-                low = true;
-            }
-        }
-        _slowDue = false;
+        var low = _data.update();
         if (low != _battLow) {
             _battLow = low;
             _layerDirty = true;   // the battery label is in the static layer
@@ -1693,297 +1537,6 @@ class MeridianView extends WatchUi.WatchFace {
             _notifyCount = count;
             _layerDirty = true;
         }
-    }
-
-    // Counters read from ActivityMonitor.Info
-    private function activityMetric(m as Number) as Boolean {
-        return m == Meridian.M_STEPS || m == Meridian.M_FLOORS || m == Meridian.M_INTENSITY
-            || m == Meridian.M_CALORIES || m == Meridian.M_RESPIRATION
-            || m == Meridian.M_DISTANCE || m == Meridian.M_ACTIVE_CAL || m == Meridian.M_RECOVERY;
-    }
-
-    private function readMetric(m as Number, info as ActivityMonitor.Info?) as Number? {
-        if (m == Meridian.M_BATTERY) {
-            return batteryPercent();
-        }
-        if (m == Meridian.M_HEART_RATE) {
-            var hr = liveHeartRate();
-            return (hr != null) ? hr : history(m);
-        }
-        if (m >= Meridian.M_DISTANCE) {
-            return unitMetric(m, info);
-        }
-        if (info != null) {
-            var a = activityValue(m, info);
-            if (a != null && a >= 0) {
-                return a;
-            }
-        }
-        var live = inRange(m, _live[m]);
-        return (live != null) ? live : history(m);
-    }
-
-    // Metrics 11 and up. Distance, active calories and the sensors are in the
-    // watch's units: distance in tenths of a km or mi, pressure in hPa or
-    // hundredths of an inHg, temperature in whole degrees. Then the metrics
-    // from the Complications API, each "--" where the watch doesn't publish it.
-    private function unitMetric(m as Number, info as ActivityMonitor.Info?) as Number? {
-        if (m == Meridian.M_DISTANCE) {
-            var cm = (info != null) ? info.distance : null;
-            // Truncated, so "5.0" means 5 km are done
-            return (cm != null && cm >= 0) ? (cm * 10 / (_statuteDist ? CM_PER_MI : 100000.0)).toNumber() : null;
-        }
-        if (m == Meridian.M_ACTIVE_CAL) {
-            return activeCalories(info);
-        }
-        if (m == Meridian.M_ALTITUDE) {
-            var alt = altitudeMeters();
-            return (alt != null) ? round(_statuteElev ? alt * FEET_PER_M : alt) : null;
-        }
-        if (m == Meridian.M_PRESSURE) {
-            var pa = seaLevelPressure();
-            if (pa == null) {
-                return null;
-            }
-            return round(_statuteTemp ? pa * 100.0 / PA_PER_INHG : pa / 100.0);
-        }
-        if (m == Meridian.M_TEMPERATURE) {
-            var tenths = history(m);      // weather, °C x10
-            if (tenths == null) {
-                return null;
-            }
-            return round(_statuteTemp ? tenths * 0.18 + 32.0 : tenths / 10.0);
-        }
-        if (m == Meridian.M_VO2MAX) {
-            var vo2 = _live[m];
-            if (vo2 == null) {                    // profile value, updated after runs
-                var p = UserProfile.getProfile();
-                vo2 = (p has :vo2maxRunning) ? p.vo2maxRunning : null;
-            }
-            return (vo2 != null && vo2 >= 10 && vo2 <= 100) ? vo2 : null;
-        }
-        if (m == Meridian.M_RECOVERY) {
-            if (info != null && (info has :timeToRecovery)) {
-                var h = info.timeToRecovery;      // hours
-                if (h != null && h >= 0) {
-                    return h;
-                }
-            }
-            var min = _live[m];                   // complication: minutes
-            return (min != null && min >= 0) ? (min + 59) / 60 : null;
-        }
-        if (m == Meridian.M_SOLAR) {
-            var stats = System.getSystemStats();
-            if (stats has :solarIntensity) {
-                var si = stats.solarIntensity;
-                if (si != null && si >= 0 && si <= 100) {
-                    return si;
-                }
-            }
-        }
-        // Solar intensity on firmware without the system value: the
-        // complication; "--" on watches without a solar lens
-        var c = _live[m];
-        return (c != null && c >= 0 && c <= 100) ? c : null;
-    }
-
-    // Garmin counts resting calories through the day and adds active ones on
-    // top; the API only has the total, so this takes off the resting share so
-    // far (basal rate from the user profile, Mifflin-St Jeor). An estimate:
-    // it can differ from Garmin Connect's active calories by a few percent of
-    // the basal rate.
-    private function activeCalories(info as ActivityMonitor.Info?) as Number? {
-        var total = (info != null) ? info.calories : null;
-        var bmr = history(Meridian.M_ACTIVE_CAL);   // kcal a day, re-read once a minute
-        if (total == null || bmr == null) {
-            return null;
-        }
-        var clock = System.getClockTime();
-        var dayShare = (clock.hour * 60 + clock.min) / 1440.0;
-        var active = round(total - bmr * dayShare);
-        return (active > 0) ? active : 0;
-    }
-
-    private function restingKcalPerDay() as Number? {
-        var p = UserProfile.getProfile();
-        var w = p.weight;        // g
-        var h = p.height;        // cm
-        var born = p.birthYear;
-        if (w == null || h == null || born == null || w <= 0 || h <= 0) {
-            return null;
-        }
-        var year = Gregorian.info(Time.now(), Time.FORMAT_SHORT).year as Number;
-        var sex = p.gender;
-        var offset = (sex == UserProfile.GENDER_MALE) ? 5.0
-            : ((sex == UserProfile.GENDER_FEMALE) ? -161.0 : -78.0);
-        return round(w / 100.0 + 6.25 * h - 5.0 * (year - born) + offset);
-    }
-
-    // Barometric altitude: live while the barometer runs, else the newest
-    // elevation sample
-    private function altitudeMeters() as Float? {
-        var ai = Activity.getActivityInfo();
-        if (ai != null) {
-            var a = ai.altitude;
-            if (a != null) {
-                return a.toFloat();
-            }
-        }
-        var h = history(Meridian.M_ALTITUDE);
-        return (h != null) ? h.toFloat() : null;
-    }
-
-    // Sea-level pressure in Pa, as weather maps and the Barometer glance's
-    // sea-level view give it: the watch's own when it has one, else reduced
-    // from the ambient (station) pressure and altitude, standard atmosphere.
-    // A value outside 870-1085 hPa (the recorded extremes) is no reading.
-    private function seaLevelPressure() as Float? {
-        var ai = Activity.getActivityInfo();
-        if (ai != null) {
-            var slp = ai.meanSeaLevelPressure;
-            if (slp != null && slp > 0) {
-                return plausiblePressure(slp.toFloat());
-            }
-        }
-        var amb = ambientPressure(ai);
-        var alt = altitudeMeters();
-        if (amb == null || alt == null) {
-            return null;
-        }
-        return plausiblePressure((amb / Math.pow(1.0 - 2.25577e-5 * alt, 5.25588)).toFloat());
-    }
-
-    // Station pressure in Pa: live, else the newest barometer sample
-    private function ambientPressure(ai as Activity.Info?) as Float? {
-        if (ai != null) {
-            var ap = ai.ambientPressure;
-            if (ap != null && ap > 0) {
-                return ap.toFloat();
-            }
-        }
-        var hp = history(Meridian.M_PRESSURE);
-        return (hp != null && hp > 0) ? hp.toFloat() : null;
-    }
-
-    private function plausiblePressure(pa as Float) as Float? {
-        return (pa >= 87000.0 && pa <= 108500.0) ? pa : null;
-    }
-
-    // Outdoor temperature from the phone's weather, in tenths of a °C. The
-    // wrist sensor is not used: on the wrist it reads body heat, several
-    // degrees above the air.
-    private function weatherTemperature() as Number? {
-        if (!(Toybox has :Weather)) {
-            return null;
-        }
-        var cc = Weather.getCurrentConditions();
-        if (cc == null) {
-            return null;
-        }
-        var t = cc.temperature;
-        if (t == null) {
-            return null;
-        }
-        var when = cc.observationTime;
-        if (when != null && Time.now().value() - when.value() > WEATHER_MAX_AGE) {
-            return null;
-        }
-        return round(t * 10.0);
-    }
-
-    private function round(v as Numeric) as Number {
-        return Math.round(v).toNumber();
-    }
-
-    // A complication or history value outside the metric's range (a
-    // "couldn't measure" code such as -1, or a glitch) counts as no reading
-    private function inRange(m as Number, v as Number?) as Number? {
-        if (v == null) {
-            return null;
-        }
-        var lo = (m == Meridian.M_PULSE_OX) ? 50 : 0;
-        var hi = (m == Meridian.M_RESPIRATION) ? 60 : 100;
-        return (v >= lo && v <= hi) ? v : null;
-    }
-
-    // Today's counters (intensity minutes: this week), and the goal each
-    // gauge fills towards
-    private function activityValue(m as Number, info as ActivityMonitor.Info) as Number? {
-        if (m == Meridian.M_STEPS) {
-            _goal[m] = info.stepGoal;
-            return info.steps;
-        }
-        if (m == Meridian.M_FLOORS && (info has :floorsClimbed)) {
-            _goal[m] = info.floorsClimbedGoal;
-            return info.floorsClimbed;
-        }
-        if (m == Meridian.M_INTENSITY && (info has :activeMinutesWeek)) {
-            _goal[m] = info.activeMinutesWeekGoal;
-            var week = info.activeMinutesWeek;
-            return (week != null) ? week.total : null;
-        }
-        if (m == Meridian.M_CALORIES) {
-            return info.calories;
-        }
-        if (m == Meridian.M_RESPIRATION && (info has :respirationRate)) {
-            var r = info.respirationRate;
-            return (r != null && r > 0) ? r.toNumber() : null;
-        }
-        return null;
-    }
-
-    // Latest history sample, re-read at most once a minute
-    private function history(m as Number) as Number? {
-        var bit = 1 << m;
-        if ((_stale & bit) != 0) {
-            _stale &= ~bit;
-            _hist[m] = readHistory(m);
-        }
-        return _hist[m];
-    }
-
-    private function readHistory(m as Number) as Number? {
-        if (m == Meridian.M_HEART_RATE) {
-            return historyHeartRate();
-        }
-        if (m == Meridian.M_ACTIVE_CAL) {
-            return restingKcalPerDay();
-        }
-        if (m == Meridian.M_TEMPERATURE) {
-            return weatherTemperature();
-        }
-        if (!(Toybox has :SensorHistory)) {
-            return null;
-        }
-        var opts = { :period => 1, :order => SensorHistory.ORDER_NEWEST_FIRST };
-        var v = null as Number?;
-        if (m == Meridian.M_BODY_BATTERY && (SensorHistory has :getBodyBatteryHistory)) {
-            v = newestSample(SensorHistory.getBodyBatteryHistory(opts), HISTORY_MAX_AGE);
-        } else if (m == Meridian.M_STRESS && (SensorHistory has :getStressHistory)) {
-            v = newestSample(SensorHistory.getStressHistory(opts), HISTORY_MAX_AGE);
-        } else if (m == Meridian.M_PULSE_OX && (SensorHistory has :getOxygenSaturationHistory)) {
-            v = newestSample(SensorHistory.getOxygenSaturationHistory(opts), PULSE_OX_MAX_AGE);
-        } else if (m == Meridian.M_ALTITUDE && (SensorHistory has :getElevationHistory)) {
-            return newestSample(SensorHistory.getElevationHistory(opts), HISTORY_MAX_AGE);     // m
-        } else if (m == Meridian.M_PRESSURE && (SensorHistory has :getPressureHistory)) {
-            return newestSample(SensorHistory.getPressureHistory(opts), HISTORY_MAX_AGE);      // Pa, ambient
-        }
-        return inRange(m, v);
-    }
-
-    // The newest sample's value, or null when there is none or it is older
-    // than maxAge seconds (so an old reading never passes for a current one)
-    private function newestSample(it as SensorHistory.SensorHistoryIterator, maxAge as Number) as Number? {
-        var sample = it.next();
-        if (sample == null) {
-            return null;
-        }
-        var when = sample.when;
-        if (when != null && Time.now().value() - when.value() > maxAge) {
-            return null;
-        }
-        var d = sample.data;
-        return (d != null) ? d.toNumber() : null;
     }
 
     // The date window's text, re-made once a minute and when the calendar
@@ -2046,7 +1599,7 @@ class MeridianView extends WatchUi.WatchFace {
     // A value as precise as fits in maxW px: "8432", else "8.4k", else "8k";
     // 10,000 and up "12.3k", else "12k". "--" when there is no reading.
     private function valueText(dc as Dc, m as Number, font as Meridian.Font, maxW as Float) as String {
-        var v = _val[m];
+        var v = _data.value(m);
         if (v == null) {
             return "--";
         }
@@ -2061,7 +1614,7 @@ class MeridianView extends WatchUi.WatchFace {
             return v.toString() + "h";
         }
         if (m == Meridian.M_PRESSURE) {           // "1013" hPa, "29.92" inHg (else "29.9")
-            if (!_statuteTemp) {
+            if (!_data.statuteTemp) {
                 return v.toString();
             }
             var whole = (v / 100).toString() + _decimalSep;
@@ -2083,40 +1636,6 @@ class MeridianView extends WatchUi.WatchFace {
         return options[last];
     }
 
-    // Rounded once, so the number shown and the low-battery cues agree
-    private function batteryPercent() as Number {
-        var p = (System.getSystemStats().battery + 0.5).toNumber();
-        return (p < 0) ? 0 : ((p > 100) ? 100 : p);
-    }
-
-    private function liveHeartRate() as Number? {
-        var info = Activity.getActivityInfo();
-        if (info != null) {
-            var hr = info.currentHeartRate;
-            if (hr != null && hr > 0) {
-                return hr;
-            }
-        }
-        return null;
-    }
-
-    // Newest heart rate sample, unless it is older than HISTORY_MAX_AGE
-    // (watch off the wrist): an old reading never passes for a current one
-    private function historyHeartRate() as Number? {
-        var sample = ActivityMonitor.getHeartRateHistory(1, true).next();
-        if (sample != null) {
-            var when = sample.when;
-            if (when != null && Time.now().value() - when.value() > HISTORY_MAX_AGE) {
-                return null;
-            }
-            var hr = sample.heartRate;
-            if (hr != null && hr != ActivityMonitor.INVALID_HR_SAMPLE && hr > 0) {
-                return hr;
-            }
-        }
-        return null;
-    }
-
     // A complication's value as text (the calendar's next event), or null
     private function complicationText(id as Complications.Id) as String? {
         try {
@@ -2131,15 +1650,4 @@ class MeridianView extends WatchUi.WatchFace {
         return null;
     }
 
-    private function complicationNumber(id as Complications.Id) as Number? {
-        try {
-            var v = Complications.getComplication(id).value;
-            if (v != null && !(v instanceof String)) {
-                return (v as Numeric).toNumber();
-            }
-        } catch (e) {
-            // complication unavailable on this device/firmware
-        }
-        return null;
-    }
 }

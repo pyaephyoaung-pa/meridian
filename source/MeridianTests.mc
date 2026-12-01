@@ -1,7 +1,9 @@
 import Toybox.Lang;
 import Toybox.Test;
+import Toybox.UserProfile;
 
-// Unit tests: pure helpers and the per-metric tables. Built only with
+// Unit tests: pure helpers, the per-metric tables and MeridianData's
+// arithmetic (gauge fractions, calories, recovery). Built only with
 // --unit-test (CI type-checks them); run them in the simulator, see README.
 
 (:test)
@@ -72,7 +74,76 @@ function testMetricTables(logger as Logger) as Boolean {
     }
     // Accent setting has 8 entries; AMOLED and MIP tables must match it
     Test.assert(sizes[4] == 8 && sizes[5] == 8);
-    // _stale keeps one bit per metric in a 32-bit Number
+    // MeridianData's _stale keeps one bit per metric in a 32-bit Number
     Test.assert(n <= 31);
+    return true;
+}
+
+function near(a as Float, b as Float) as Boolean {
+    var d = a - b;
+    return d > -0.005 && d < 0.005;
+}
+
+// Each metric at the middle of its gauge, in metric and statute units
+(:test)
+function testGaugeFractions(logger as Logger) as Boolean {
+    var d = new MeridianData();
+    var mid = [
+        [Meridian.M_HEART_RATE, 120], [Meridian.M_BODY_BATTERY, 50], [Meridian.M_BATTERY, 50],
+        [Meridian.M_STRESS, 50], [Meridian.M_CALORIES, 1500], [Meridian.M_PULSE_OX, 85],
+        [Meridian.M_RESPIRATION, 15], [Meridian.M_SLEEP, 50], [Meridian.M_DISTANCE, 50],
+        [Meridian.M_ACTIVE_CAL, 500], [Meridian.M_ALTITUDE, 1500], [Meridian.M_PRESSURE, 1000],
+        [Meridian.M_TEMPERATURE, 10], [Meridian.M_VO2MAX, 45], [Meridian.M_RECOVERY, 48],
+        [Meridian.M_SOLAR, 50]
+    ] as Array<[Number, Number]>;
+    for (var i = 0; i < mid.size(); i++) {
+        var m = mid[i][0];
+        d.setForTest(m, mid[i][1], null, false);
+        logger.debug("metric " + m + ": " + d.fraction(m));
+        Test.assert(near(d.fraction(m), 0.5));
+    }
+    // Statute: 3.0 mi, 5000 ft, 29.53 inHg, 50 °F
+    d.setForTest(Meridian.M_DISTANCE, 30, null, true);
+    Test.assert(near(d.fraction(Meridian.M_DISTANCE), 0.5));
+    d.setForTest(Meridian.M_ALTITUDE, 5000, null, true);
+    Test.assert(near(d.fraction(Meridian.M_ALTITUDE), 0.5));
+    d.setForTest(Meridian.M_PRESSURE, 2953, null, true);
+    Test.assert(near(d.fraction(Meridian.M_PRESSURE), 0.5));
+    d.setForTest(Meridian.M_TEMPERATURE, 50, null, true);
+    Test.assert(near(d.fraction(Meridian.M_TEMPERATURE), 0.5));
+    // Goal metrics fill towards the goal; no goal or no reading: empty
+    d.setForTest(Meridian.M_STEPS, 5000, 10000, false);
+    Test.assert(near(d.fraction(Meridian.M_STEPS), 0.5));
+    d.setForTest(Meridian.M_STEPS, 5000, null, false);
+    Test.assert(d.fraction(Meridian.M_STEPS) == 0.0);
+    d.setForTest(Meridian.M_FLOORS, 5, 0, false);
+    Test.assert(d.fraction(Meridian.M_FLOORS) == 0.0);
+    d.setForTest(Meridian.M_HEART_RATE, null, null, false);
+    Test.assert(d.fraction(Meridian.M_HEART_RATE) == 0.0);
+    return true;
+}
+
+(:test)
+function testCalories(logger as Logger) as Boolean {
+    var d = new MeridianData();
+    // Mifflin-St Jeor: 10 x kg + 6.25 x cm - 5 x age, +5 men, -161 women
+    Test.assert(d.restingKcal(70000, 175, 30, UserProfile.GENDER_MALE) == 1649);
+    Test.assert(d.restingKcal(60000, 165, 40, UserProfile.GENDER_FEMALE) == 1270);
+    Test.assert(d.restingKcal(70000, 175, 30, null) == 1566);
+    // Total minus the resting share so far; never below 0
+    Test.assert(d.activeKcal(2000, 1440, 720) == 1280);
+    Test.assert(d.activeKcal(2000, 1440, 0) == 2000);
+    Test.assert(d.activeKcal(500, 1440, 720) == 0);
+    return true;
+}
+
+(:test)
+function testRecoveryHours(logger as Logger) as Boolean {
+    var d = new MeridianData();
+    Test.assert(d.recoveryHours(0) == 0);
+    Test.assert(d.recoveryHours(1) == 1);
+    Test.assert(d.recoveryHours(60) == 1);
+    Test.assert(d.recoveryHours(61) == 2);
+    Test.assert(d.recoveryHours(96 * 60) == 96);
     return true;
 }

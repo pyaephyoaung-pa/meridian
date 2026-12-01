@@ -103,7 +103,7 @@ Edit in the Connect IQ app or Garmin Connect (or in the simulator: File → Edit
 
 The same metric can sit in more than one register. Which metrics a watch offers depends on its sensors and firmware; one it doesn't offer shows `--`, and press-and-hold does nothing there.
 
-Body Battery is the exception, since it is the right register's default: on a watch that doesn't offer the Body Battery complication, a register set to Body Battery shows steps instead, or, if steps are already on the face, the first of calories, intensity minutes and floors that isn't (`Meridian.slotMetrics`). Press-and-hold then opens that metric's glance. The check runs on the watch, so it needs no device list; none of the watches supported today is known to lack Body Battery. The setting values are the `Meridian.M_*` constants in `MeridianView.mc`, so new metrics must be added at the end of the list.
+Body Battery is the exception, since it is the right register's default: on a watch that doesn't offer the Body Battery complication, a register set to Body Battery shows steps instead, or, if steps are already on the face, the first of calories, intensity minutes and floors that isn't (`Meridian.slotMetrics`). Press-and-hold then opens that metric's glance. The check runs on the watch, so it needs no device list; none of the watches supported today is known to lack Body Battery. The setting values are the `Meridian.M_*` constants in `MeridianView.mc`, so new metrics must be added at the end of the list. A new metric needs an entry in each per-metric table (`Meridian.COMPLICATIONS`, `METRIC_COLORS`, `MIP_METRIC_COLORS`, `ICONS`, the labels in `MeridianView.initialize`), a higher `METRIC_COUNT`, a reading in `MeridianData` and the same new entry in all three lists in `settings.xml`. The unit tests check the tables against `METRIC_COUNT`, and `tools/check_resources.py` the settings lists.
 
 The "Appearance" group's description explains the status icons.
 
@@ -163,7 +163,7 @@ Copy for the Connect IQ Store listing, which covers what the face itself can't e
 
 ## Data sources
 
-Only the metrics on the face are read or subscribed to. Complication and history values outside a metric's range (0–100; Pulse Ox 50–100; respiration up to 60) count as no reading, so a "couldn't measure" code never shows as a number.
+Only the metrics on the face are read or subscribed to (`MeridianData.mc`). Heart rate, battery and the `ActivityMonitor` counters are read every frame; altitude and the metrics after it in the table once a minute, or right away when their complication pushes a new value. Complication and history values outside a metric's range (0–100; Pulse Ox 50–100; respiration up to 60) count as no reading, so a "couldn't measure" code never shows as a number.
 
 | Value | API |
 |---|---|
@@ -179,9 +179,9 @@ Only the metrics on the face are read or subscribed to. Complication and history
 | Barometric pressure | `Activity.getActivityInfo().meanSeaLevelPressure`; otherwise the ambient pressure (live, or the newest `SensorHistory` pressure sample) reduced to sea level with the altitude above, standard atmosphere. Outside 870–1,085 hPa it shows `--` |
 | Temperature | `Weather.getCurrentConditions().temperature` (the phone's weather, 3 hours old at most). The wrist sensor's `SensorHistory` temperature is not used: worn on the wrist it reads body heat, several degrees above the air |
 | VO2 max | VO2 max (run) complication, falling back to `UserProfile.vo2maxRunning` |
-| Recovery time | `ActivityMonitor.getInfo().timeToRecovery` (hours), falling back to the recovery-time complication |
+| Recovery time | The recovery-time complication (minutes remaining, shown as whole hours rounded up), falling back to `ActivityMonitor.getInfo().timeToRecovery` (hours). The complication comes first because the SDK documents it as the time remaining, the same figure as the Recovery glance, and `timeToRecovery` only as the time to recovery from the last activity |
 | Solar intensity | `System.getSystemStats().solarIntensity`, falling back to the solar input complication. Watches without a solar lens show `--` |
-| Status icons | `System.getDeviceSettings()`: `phoneConnected`, `notificationCount`, `doNotDisturb` (checked with `has`), `alarmCount`. Read every frame; the icons sit in the static layer, so only a change redraws it |
+| Status icons | `System.getDeviceSettings()`: `phoneConnected`, `notificationCount`, `doNotDisturb` (checked with `has`), `alarmCount`. Read every 5 seconds and when the wrist is raised; the icons sit in the static layer, so only a change redraws it |
 
 Press-and-hold opens each metric's complication with `Complications.exitTo`.
 
@@ -195,8 +195,9 @@ monkey.jungle                    bundled label fonts for the Forerunner 255 fami
 source/
   MeridianApp.mc                 app entry, settings reload
   MeridianView.mc                drawing: dial, registers, hands, always-on
+  MeridianData.mc                the registers' metrics: reading, units, gauge fractions
   MeridianDelegate.mc            press and hold a register -> open the Garmin glance
-  MeridianTests.mc               unit tests: text helpers, per-metric tables
+  MeridianTests.mc               unit tests: text helpers, per-metric tables, gauge and calorie arithmetic
 resources/
   settings/                      register metrics, accent color, seconds hand, status icons; help text
   strings/strings.xml            English strings (labels, settings)
@@ -207,6 +208,7 @@ resources-venu445mm/drawables/   65×65 icon for the 45mm
 resources-labels-218/fonts/      Roboto Condensed label fonts, Forerunner 255S/255S Music
 resources-labels-260/fonts/      the same for the Forerunner 255/255 Music
 tools/bmfont.swift               renders a TTF to a BMFont (.fnt + .png) for those
+tools/check_resources.py         checks settings lists, translations and label glyphs (CI)
 ```
 
 To regenerate the label fonts (Roboto Condensed comes with the SDK Manager's device fonts):
@@ -252,7 +254,7 @@ To sideload to a watch, copy the `.prg` to `GARMIN/APPS/` over USB.
 
 ### Unit tests
 
-`source/MeridianTests.mc` tests the text helpers (time zone names, "12.3k", trimming, which font a script needs) and checks that every per-metric table has one entry per metric. Run them in the simulator:
+`source/MeridianTests.mc` tests the text helpers (time zone names, "12.3k", trimming, which font a script needs), `MeridianData`'s arithmetic (every metric's gauge fraction in metric and statute units, the resting and active calorie estimate, recovery hours) and checks that every per-metric table has one entry per metric. Run them in the simulator:
 
 ```bash
 monkeyc -d venu445mm -f monkey.jungle -o bin/Meridian-test.prg -y developer_key.der -l 3 --unit-test
@@ -262,7 +264,9 @@ monkeydo bin/Meridian-test.prg venu445mm -t
 
 ### CI
 
-`.github/workflows/build.yml` builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts). It also compiles the unit tests. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, and signs with a throwaway key. Pull requests from forks are skipped, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
+`.github/workflows/build.yml` first runs `tools/check_resources.py`: the three register settings must offer the same list with one entry per metric, translations may only use string ids the English strings have, and every register label that Roboto would draw, in every language, must use only characters the bundled bitmap label fonts have. This job needs no secrets, so it also runs on pull requests from forks. Run it locally with `python3 tools/check_resources.py`.
+
+It then builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts). It also compiles the unit tests. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, deletes the login token from the runner, and signs with a throwaway key. Pull requests from forks skip the build, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lindell/connect-iq-sdk-manager-cli/master/install.sh | sh -s -- -b ~/.local/bin
