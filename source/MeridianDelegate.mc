@@ -4,8 +4,8 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // Press and hold a subdial to open the native glance/widget of the metric
-// it shows (chosen in settings), or the date window to open the calendar
-// when it shows the next event.
+// it shows (chosen in settings), or the date to open the calendar when
+// the line under it shows the next event.
 // onPress is the touch-and-hold event; a running watch face gets no plain
 // taps (WatchFaceDelegate.onTap only fires in watch face config mode).
 class MeridianDelegate extends WatchUi.WatchFaceDelegate {
@@ -28,14 +28,13 @@ class MeridianDelegate extends WatchUi.WatchFaceDelegate {
             }
         }
 
-        // The date window, when it shows the next calendar event: the
-        // calendar glance. Hit area: the widest window plus a margin; the
-        // window grows taller with Font Scale above 1, so the area does too.
-        var fs = Meridian.fontScale();
-        var dateH = Meridian.DATE_H * ((fs > 1.0) ? fs : 1.0);
+        // The date window and the line under it, when that shows the next
+        // calendar event: the calendar glance. Hit area: from the window's
+        // top to below the line at the largest text size.
         if (type == null && Meridian.dateSlot() == Meridian.D_EVENT
-                && (xy[0] - Meridian.C * k).abs() <= 116 * k
-                && (xy[1] - Meridian.DATE_Y * k).abs() <= (dateH / 2 + 14) * k) {
+                && (xy[0] - Meridian.C * k).abs() <= 100 * k
+                && xy[1] >= (Meridian.DATE_Y - Meridian.DATE_H / 2 - 6) * k
+                && xy[1] <= (Meridian.DATE_Y + Meridian.DATE_H * 0.7 + 2 * Meridian.LINE_PX) * k) {
             type = Complications.COMPLICATION_TYPE_CALENDAR_EVENTS;
         }
 
