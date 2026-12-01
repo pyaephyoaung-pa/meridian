@@ -103,7 +103,7 @@ Edit in the Connect IQ app or Garmin Connect (or in the simulator: File → Edit
 
 The same metric can sit in more than one register. Which metrics a watch offers depends on its sensors and firmware; one it doesn't offer shows `--`, and press-and-hold does nothing there.
 
-Body Battery is the exception, since it is the right register's default: on a watch that doesn't offer the Body Battery complication, a register set to Body Battery shows steps instead, or, if steps are already on the face, the first of calories, intensity minutes and floors that isn't (`Meridian.slotMetrics`). Press-and-hold then opens that metric's glance. The check runs on the watch, so it needs no device list; none of the watches supported today is known to lack Body Battery. The setting values are the `Meridian.M_*` constants in `MeridianView.mc`, so new metrics must be added at the end of the list. A new metric needs an entry in each per-metric table (`Meridian.COMPLICATIONS`, `METRIC_COLORS`, `MIP_METRIC_COLORS`, `ICONS`, the labels in `MeridianView.initialize`), a higher `METRIC_COUNT`, a reading in `MeridianData` and the same new entry in all three lists in `settings.xml`. The unit tests check the tables against `METRIC_COUNT`, and `tools/check_resources.py` the settings lists.
+Body Battery is the exception, since it is the right register's default: on a watch that doesn't offer the Body Battery complication, a register set to Body Battery shows steps instead, or, if steps are already on the face, the first of calories, intensity minutes and floors that isn't (`Meridian.withStandIns`). Press-and-hold then opens that metric's glance. The check runs on the watch, so it needs no device list; none of the watches supported today is known to lack Body Battery. The setting values are the `Meridian.M_*` constants in `MeridianView.mc`, so new metrics must be added at the end of the list. A new metric needs an entry in each per-metric table (`Meridian.COMPLICATIONS`, `METRIC_COLORS`, `MIP_METRIC_COLORS`, `ICONS`, the labels in `MeridianView.initialize`), a higher `METRIC_COUNT`, a reading in `MeridianData` and the same new entry in all three lists in `settings.xml`. The unit tests check the tables against `METRIC_COUNT`, and `tools/check_resources.py` the settings lists.
 
 The "Appearance" group's description explains the status icons.
 
@@ -128,7 +128,7 @@ The window at 12 always shows the weekday, day and short month. The **Date windo
 
 - The times come from `Gregorian.info`, or `Gregorian.utcInfo` plus the offset; 12/24 hours from `System.getDeviceSettings().is24Hour`.
 - The second time zone is a fixed offset from UTC: Connect IQ has no time zone database, so it doesn't follow daylight saving there.
-- The calendar complication is subscribed only while the line shows it. It shows `--` when there's no upcoming event, or on a watch or firmware without the complication. On touchscreen watches, press and hold the date or the line to open the calendar glance.
+- The calendar complication is subscribed only while the line shows it. It shows `--` when there's no upcoming event, or on a watch or firmware without the complication. On touchscreen watches, press and hold the date or the line to open the calendar glance. The date's press area reaches down to the tops of the 9 and 3 o'clock registers; where they overlap, the register wins, even when it shows distance, which has no glance of its own.
 - Window and line are in the static layer. With a time shown, the layer is redrawn once a minute to update it (instead of once a day).
 - The window doesn't move, so the status icons above it stay clear. The line sits 6 px under the window (which grows with Font Scale above 1.0), at most 120 px wide, between the 9 and 3 o'clock registers. On watches without vector fonts its height is measured from the system font.
 
@@ -197,7 +197,8 @@ source/
   MeridianView.mc                drawing: dial, registers, hands, always-on
   MeridianData.mc                the registers' metrics: reading, units, gauge fractions
   MeridianDelegate.mc            press and hold a register -> open the Garmin glance
-  MeridianTests.mc               unit tests: text helpers, per-metric tables, gauge and calorie arithmetic
+  MeridianTests.mc               unit tests: text and value helpers, press areas, Body Battery
+                                 stand-ins, per-metric tables, gauge and calorie arithmetic
 resources/
   settings/                      register metrics, accent color, seconds hand, status icons; help text
   strings/strings.xml            English strings (labels, settings)
@@ -209,6 +210,7 @@ resources-labels-218/fonts/      Roboto Condensed label fonts, Forerunner 255S/2
 resources-labels-260/fonts/      the same for the Forerunner 255/255 Music
 tools/bmfont.swift               renders a TTF to a BMFont (.fnt + .png) for those
 tools/check_resources.py         checks settings lists, translations and label glyphs (CI)
+tools/run_tests.sh               builds and runs the unit tests in the simulator; exit 1 on a failure
 ```
 
 To regenerate the label fonts (Roboto Condensed comes with the SDK Manager's device fonts):
@@ -254,7 +256,15 @@ To sideload to a watch, copy the `.prg` to `GARMIN/APPS/` over USB.
 
 ### Unit tests
 
-`source/MeridianTests.mc` tests the text helpers (time zone names, "12.3k", trimming, which font a script needs), `MeridianData`'s arithmetic (every metric's gauge fraction in metric and statute units, the resting and active calorie estimate, recovery hours) and checks that every per-metric table has one entry per metric. Run them in the simulator:
+`source/MeridianTests.mc` tests the text and value helpers (time zone names, "12.3k", distance tenths, inHg, 12/24-hour time, the date in each language order, trimming, which font a script needs), the press areas (each register, the date, and their overlap, which the registers win), the Body Battery stand-ins, `MeridianData`'s arithmetic (every metric's gauge fraction in metric and statute units, the resting and active calorie estimate, recovery hours) and checks that every per-metric table has one entry per metric. Formatting and hit-testing live in the `Meridian` module as plain functions so they can be tested without a screen or a press.
+
+Run them with:
+
+```bash
+tools/run_tests.sh            # or: tools/run_tests.sh fenix7
+```
+
+It builds the test `.prg`, starts the simulator if it isn't running, runs the tests, prints the results table and exits 1 if any test failed (`monkeydo -t` on its own only prints them). The full output is in `bin/test-results.txt`. By hand:
 
 ```bash
 monkeyc -d venu445mm -f monkey.jungle -o bin/Meridian-test.prg -y developer_key.der -l 3 --unit-test
@@ -266,7 +276,7 @@ monkeydo bin/Meridian-test.prg venu445mm -t
 
 `.github/workflows/build.yml` first runs `tools/check_resources.py`: the three register settings must offer the same list with one entry per metric, translations may only use string ids the English strings have, and every register label that Roboto would draw, in every language, must use only characters the bundled bitmap label fonts have. This job needs no secrets, so it also runs on pull requests from forks. Run it locally with `python3 tools/check_resources.py`.
 
-It then builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts). It also compiles the unit tests. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, deletes the login token from the runner, and signs with a throwaway key. Pull requests from forks skip the build, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
+It then builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts). It also compiles the unit tests (it doesn't run them: that needs the simulator, see `tools/run_tests.sh`), and then builds the Store package for every watch in the manifest (`monkeyc -e -r`), as the upload does: a Complications type or other API that one model's SDK lacks fails only on that model, as sleep score once did on the Forerunner 265S. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, deletes the login token from the runner, and signs with a throwaway key. Pull requests from forks skip the build, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lindell/connect-iq-sdk-manager-cli/master/install.sh | sh -s -- -b ~/.local/bin

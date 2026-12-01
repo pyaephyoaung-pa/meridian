@@ -1,10 +1,109 @@
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.Test;
 import Toybox.UserProfile;
 
-// Unit tests: pure helpers, the per-metric tables and MeridianData's
-// arithmetic (gauge fractions, calories, recovery). Built only with
-// --unit-test (CI type-checks them); run them in the simulator, see README.
+// Unit tests: pure helpers (text, values, press areas, Body Battery
+// stand-ins), the per-metric tables and MeridianData's arithmetic (gauge
+// fractions, calories, recovery). Built only with --unit-test (CI
+// type-checks them); run them with tools/run_tests.sh, see README.
+
+function sameStrings(a as Array<String>, b as Array<String>) as Boolean {
+    if (a.size() != b.size()) {
+        return false;
+    }
+    for (var i = 0; i < a.size(); i++) {
+        if (!a[i].equals(b[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function sameNumbers(a as Array<Number>, b as Array<Number>) as Boolean {
+    if (a.size() != b.size()) {
+        return false;
+    }
+    for (var i = 0; i < a.size(); i++) {
+        if (a[i] != b[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+(:test)
+function testValueText(logger as Logger) as Boolean {
+    // Counts: whole under 1000, then as precise as fits
+    Test.assert(sameStrings(Meridian.valueOptions(999, "."), ["999"]));
+    Test.assert(sameStrings(Meridian.valueOptions(-430, "."), ["-430"]));
+    Test.assert(sameStrings(Meridian.valueOptions(8432, "."), ["8432", "8.4k", "8k"]));
+    Test.assert(sameStrings(Meridian.valueOptions(12345, ","), ["12,3k", "12k"]));
+    // Distance in tenths
+    Test.assert(Meridian.tenthsText(52, ".").equals("5.2"));
+    Test.assert(Meridian.tenthsText(5, ",").equals("0,5"));
+    Test.assert(Meridian.tenthsText(999, ".").equals("99.9"));
+    Test.assert(Meridian.tenthsText(1234, ".").equals("123"));
+    // Pressure in hundredths of an inHg
+    Test.assert(Meridian.hundredthsText(2992, ".", true).equals("29.92"));
+    Test.assert(Meridian.hundredthsText(2992, ".", false).equals("29.9"));
+    Test.assert(Meridian.hundredthsText(3005, ",", true).equals("30,05"));
+    Test.assert(Meridian.hundredthsText(3005, ".", false).equals("30.0"));
+    return true;
+}
+
+(:test)
+function testTimeAndDate(logger as Logger) as Boolean {
+    Test.assert(Meridian.timeText(14, 5, true).equals("14:05"));
+    Test.assert(Meridian.timeText(0, 7, true).equals("00:07"));
+    Test.assert(Meridian.timeText(14, 5, false).equals("2:05"));
+    Test.assert(Meridian.timeText(0, 0, false).equals("12:00"));
+    Test.assert(Meridian.timeText(12, 30, false).equals("12:30"));
+    Test.assert(Meridian.dateText(1, "Dec", System.LANGUAGE_ENG).equals("1 Dec"));
+    Test.assert(Meridian.dateText(1, "12月", System.LANGUAGE_JPN).equals("12月1日"));
+    Test.assert(Meridian.dateText(1, "12月", System.LANGUAGE_CHT).equals("12月1日"));
+    Test.assert(Meridian.dateText(1, "12월", System.LANGUAGE_KOR).equals("12월 1일"));
+    return true;
+}
+
+(:test)
+function testStandIns(logger as Logger) as Boolean {
+    var hr = Meridian.M_HEART_RATE;
+    var bb = Meridian.M_BODY_BATTERY;
+    var batt = Meridian.M_BATTERY;
+    var steps = Meridian.M_STEPS;
+    var kcal = Meridian.M_CALORIES;
+    var im = Meridian.M_INTENSITY;
+    // Watch with Body Battery: unchanged
+    Test.assert(sameNumbers(Meridian.withStandIns([hr, bb, batt], true), [hr, bb, batt]));
+    // Without: steps, or the next stand-in no other slot shows
+    Test.assert(sameNumbers(Meridian.withStandIns([hr, bb, batt], false), [hr, steps, batt]));
+    Test.assert(sameNumbers(Meridian.withStandIns([steps, bb, bb], false), [steps, kcal, im]));
+    Test.assert(sameNumbers(Meridian.withStandIns([steps, bb, kcal], false), [steps, im, kcal]));
+    Test.assert(sameNumbers(Meridian.withStandIns([bb, bb, bb], false), [steps, kcal, im]));
+    return true;
+}
+
+// Press areas in design px (k = 1): each register, the date, and the date
+// area's overlap with the side registers, which the registers win
+(:test)
+function testPressAreas(logger as Logger) as Boolean {
+    Test.assert(Meridian.pressedRegister(119, 227, 1.0) == 0);
+    Test.assert(Meridian.pressedRegister(335, 227, 1.0) == 1);
+    Test.assert(Meridian.pressedRegister(227, 335, 1.0) == 2);
+    Test.assert(Meridian.pressedRegister(227, 227, 1.0) == -1);     // center
+    Test.assert(Meridian.pressedRegister(227, 119, 1.0) == -1);     // date
+    Test.assert(Meridian.inDateArea(227, 119, 1.0));
+    Test.assert(!Meridian.inDateArea(227, 300, 1.0));
+    // Top of the left register, inside the date area too
+    Test.assert(Meridian.pressedRegister(150, 190, 1.0) == 0);
+    Test.assert(Meridian.inDateArea(150, 190, 1.0));
+    // Scaled to a 260 px screen
+    var k = 260 / Meridian.SIZE;
+    Test.assert(Meridian.pressedRegister(119 * k, 227 * k, k) == 0);
+    Test.assert(Meridian.inDateArea(227 * k, 119 * k, k));
+    return true;
+}
 
 (:test)
 function testUtcText(logger as Logger) as Boolean {
