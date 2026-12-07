@@ -7,10 +7,12 @@
    the same list, with one entry per metric: values 0 .. METRIC_COUNT-1,
    METRIC_COUNT read from source/MeridianView.mc.
 2. Every translation only has string ids that the English strings have.
-3. The Forerunner 255 family draws register labels with bundled bitmap
-   fonts (resources-labels-*), which have only some characters: every
-   register label that Roboto would draw, in every language, must use only
-   characters those fonts have. A missing glyph draws as nothing.
+3. The Forerunner 255 family draws labels (the registers', and the date
+   line's "NEXT" and second time zone name) with bundled bitmap fonts
+   (resources-labels-*), which have only some characters: every label that
+   Roboto would draw, in every language, and every character of a default
+   time zone name ("UTC+5:30"), must be in those fonts. A missing glyph
+   draws as nothing.
 
 Runs in CI before the build; exits 1 with a list of problems.
 """
@@ -22,9 +24,12 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 GAUGES = ["GaugeLeft", "GaugeRight", "GaugeBottom"]
-# Label* strings that are not register labels: the date window's "NEXT" is
-# drawn in the system font, which has every character
-NOT_REGISTER_LABELS = {"LabelNext"}
+# Label* strings that are not drawn in the label fonts (none at present)
+NOT_REGISTER_LABELS = set()
+# Drawn in the label font besides the labels: a second time zone's offset
+# when it has no name (Meridian.utcText), a time in the line under the date
+# window when space is short, and "…" where a label is cut to fit
+ZONE_NAME_CHARS = "UTC+-:0123456789…"
 
 
 def path(*parts):
@@ -85,6 +90,11 @@ def main():
               for f in fonts}
     if not fonts:
         problems.append("no bitmap label fonts in resources-labels-*/fonts")
+    for font, have in glyphs.items():
+        missing = sorted({c for c in ZONE_NAME_CHARS if ord(c) not in have})
+        if missing:
+            problems.append(f"{os.path.relpath(font, ROOT)}: no glyphs for {missing}, "
+                            f"used by time zone names such as \"UTC+5:30\", times and cut labels")
     for file in [path("resources", "strings", "strings.xml")] + translations:
         for sid, text in strings(file).items():
             if not sid.startswith("Label") or sid in NOT_REGISTER_LABELS or not roboto_text(text):

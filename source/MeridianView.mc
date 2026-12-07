@@ -98,6 +98,10 @@ module Meridian {
     // at the default text size). Its center is lineY() below.
     const LINE_GAP = 6.0;
     const LINE_PX  = 30.0;
+    // The line's widest, where the gauges leave it room (small text sits
+    // high, above them); and the room kept between it and a gauge ring
+    const LINE_W_MAX  = 180.0;
+    const LINE_MARGIN = 4.0;
 
     var _bbChecked as Boolean = false;
     var _bbOffered as Boolean = true;
@@ -147,6 +151,34 @@ module Meridian {
     function lineY(scale as Float, lineH as Float) as Float {
         var grow = (scale > 1.0) ? scale : 1.0;
         return DATE_Y + DATE_H * grow / 2 + LINE_GAP + lineH / 2;
+    }
+
+    // Width in design px the line under the window may take when its text
+    // reaches down to design y: the gap between the 9 and 3 o'clock gauge
+    // rings (radius SUB_R plus half the gauge pen) at that height, less
+    // LINE_MARGIN on each side, at most LINE_W_MAX. The lower the line (the
+    // larger the text), the narrower.
+    function lineRoom(y as Float) as Float {
+        var r = SUB_R + 2 + LINE_MARGIN;
+        var dy = (SLOT_Y[0] as Float) - y;
+        if (dy >= r) {
+            return LINE_W_MAX;
+        }
+        var w = 2 * (C - (SLOT_X[0] as Float) - Math.sqrt(r * r - dy * dy));
+        return (w < 0.0) ? 0.0 : ((w > LINE_W_MAX) ? LINE_W_MAX : w.toFloat());
+    }
+
+    // A time as the line under the window shows it ("22:08", "9:41"):
+    // digits and colons only, so any font with digits can draw it
+    function isTimeText(s as String) as Boolean {
+        var chars = s.toCharArray();
+        for (var i = 0; i < chars.size(); i++) {
+            var cp = chars[i].toNumber();
+            if (!((cp >= 0x30 && cp <= 0x39) || cp == 0x3A)) {
+                return false;
+            }
+        }
+        return chars.size() > 0;
     }
 
     function dateSlot() as Number {
@@ -526,9 +558,10 @@ class MeridianView extends WatchUi.WatchFace {
     private const DATE_H      = Meridian.DATE_H;
     private const DATE_PAD    = 12.0;
     private const DATE_GAP    = 8.0;
-    // Widest line under the window (an event's text is cut to fit): clear
-    // of the 9 and 3 o'clock registers' gauges even at 1.4x text
-    private const LINE_MAX_W  = 120.0;
+    // Where the line under the window has its lowest ink, below its center,
+    // as a share of its font's height (digits and capitals, no descenders):
+    // the line's room is measured there (Meridian.lineRoom)
+    private const LINE_INK    = 0.3;
     // Second time zone offsets the setting offers, minutes from UTC
     private const ZONE_MIN    = -720;
     private const ZONE_MAX    = 840;
@@ -1123,7 +1156,8 @@ class MeridianView extends WatchUi.WatchFace {
 
     // Date window at 12: "TUE" (ash, tracked) + "1 Dec" (accent), sized to the text
     private function drawDateWindow(dc as Dc) as Void {
-        drawLine(dc, _lineFont, _cIvory);
+        drawLine(dc, [_lineFont, _dayFont] as Array<Meridian.Font>,
+            [Meridian.LINE_PX * _fontScale, DAY_PX * _fontScale] as Array<Float>, _cIvory);
         var w = drawDateText(dc, DATE_Y, _dateFont, _accent);
         var bw = w + 2 * DATE_PAD * _k;
         var bh = DATE_H * _k * ((_fontScale > 1.0) ? _fontScale : 1.0);
@@ -1135,37 +1169,98 @@ class MeridianView extends WatchUi.WatchFace {
     // The window's text centered at design y: the weekday tracked in ash,
     // then the day and month ("1 Dec") in numColor. Returns the total width.
     private function drawDateText(dc as Dc, dy as Float, numFont as Meridian.Font, numColor as Number) as Float {
-        return drawPair(dc, dy, _dayText, _numText, numFont, numColor, 0.0);
+        return drawPair(dc, dy, _dayText, _dayFont, _cjkDayFont, DAY_PX * 0.18 * _k, _numText, numFont, numColor);
     }
 
     // The line under the window (setting DateSlot), no frame: the digital
-    // time, or a label in ash (zone name, "NEXT") and the time or event
-    private function drawLine(dc as Dc, font as Meridian.Font, color as Number) as Void {
-        if (_lineText.length() == 0) {
+    // time, or a label in ash (zone name, "NEXT") and the time or event.
+    // It sits between the 9 and 3 o'clock gauges, whose rings leave less
+    // room the lower (the larger) the text. The value stays whole and the
+    // label gives way: first its letter-spacing, then the smaller label
+    // font; then the value takes the next, smaller font in fonts, and a time
+    // also the label font. The label never goes unannounced (a time alone
+    // would read as the local time): if nothing fits, the time stays whole
+    // and the label is cut ("UTC+…"). Only an event too long for all of
+    // that is cut instead, after the label.
+    // fonts: the value's fonts, largest first, with their size in design px
+    // in px (for vector fonts; system fonts are measured).
+    private function drawLine(dc as Dc, fonts as Array<Meridian.Font>, px as Array<Float>,
+                              color as Number) as Void {
+        var text = _lineText;
+        if (text.length() == 0) {
             return;
         }
-        // Vector fonts are sized in design px; the system fonts of watches
-        // without them (Venu 2, Forerunner 255...) are measured
-        var h = Meridian.LINE_PX * _fontScale;
+        if (!Meridian.isRobotoText(text)) {
+            // An event's text can be in any script
+            fonts = [scriptFont(text, _cjkDayFont)] as Array<Meridian.Font>;
+            px = [DAY_PX * _fontScale] as Array<Float>;
+        } else if (Meridian.isTimeText(text)) {
+            // Digits and a colon: the label font has them (the Forerunner
+            // 255's bundled one only has capitals, digits and some marks)
+            fonts = fonts.add(_labelFont);
+            px = px.add(LABEL_PX * labelScale());
+        }
+        var label = _lineLabel;
+        var labelFonts = [_labelFont, _labelFont, _labelFontSmall] as Array<Meridian.Font>;
+        var tracks = [LABEL_PX * 0.05 * _k, 0.0, 0.0] as Array<Float>;
+        var gap = DATE_GAP * _k;
+        for (var i = 0; i < fonts.size(); i++) {
+            var fit = lineFit(dc, fonts[i], px[i]);
+            var w = dc.getTextWidthInPixels(text, fonts[i]);
+            for (var j = 0; j < 3; j++) {
+                var lw = (label.length() > 0)
+                    ? trackedWidth(dc, labelFonts[j], _cjkLabelFont, label, tracks[j]) + gap : 0.0;
+                if (lw + w <= fit[1]) {
+                    drawPair(dc, fit[0], label, labelFonts[j], _cjkLabelFont, tracks[j], text, fonts[i], color);
+                    return;
+                }
+            }
+        }
+        // Nothing fits whole. In the smallest font: a value that fits keeps
+        // all of it and the label is cut to the rest; an event too long even
+        // alone is cut after the label in its smallest font.
+        var last = fonts.size() - 1;
+        var fit = lineFit(dc, fonts[last], px[last]);
+        var w = dc.getTextWidthInPixels(text, fonts[last]);
+        if (label.length() > 0 && w + gap < fit[1]) {
+            drawPair(dc, fit[0], fitText(dc, label, _labelFontSmall, fit[1] - w - gap),
+                _labelFontSmall, _cjkLabelFont, 0.0, text, fonts[last], color);
+            return;
+        }
+        var lw = (label.length() > 0)
+            ? trackedWidth(dc, _labelFontSmall, _cjkLabelFont, label, 0.0) + gap : 0.0;
+        drawPair(dc, fit[0], label, _labelFontSmall, _cjkLabelFont, 0.0,
+            fitText(dc, text, fonts[last], fit[1] - lw), fonts[last], color);
+    }
+
+    // Font Scale for labels, which only grow up to LABEL_SCALE_MAX
+    private function labelScale() as Float {
+        return (_fontScale > LABEL_SCALE_MAX) ? LABEL_SCALE_MAX : _fontScale;
+    }
+
+    // Where the line goes with this value font: its center (design y, below
+    // the window) and its room in px at its lowest ink. Vector fonts are
+    // sized in design px (designPx, Font Scale included); the system fonts
+    // of watches without them (Venu 2, Forerunner 255...) are measured.
+    private function lineFit(dc as Dc, font as Meridian.Font, designPx as Float) as [Float, Float] {
+        var h = designPx;
         if (!((Graphics has :VectorFont) && font instanceof Graphics.VectorFont)) {
             h = dc.getFontHeight(font as Graphics.FontType) / _k;
         }
-        drawPair(dc, Meridian.lineY(_fontScale, h), _lineLabel, _lineText, font, color, LINE_MAX_W * _k);
+        var y = Meridian.lineY(_fontScale, h);
+        return [y, Meridian.lineRoom(y + LINE_INK * h) * _k];
     }
 
-    // An ash, tracked label (may be empty) and a text after it, centered as
-    // a pair at design y. maxW > 0 cuts the text to fit. Returns the width.
-    private function drawPair(dc as Dc, dy as Float, label as String, text as String,
-                              font as Meridian.Font, color as Number, maxW as Float) as Float {
-        var track = DAY_PX * 0.18 * _k;
-        var labelW = (label.length() > 0) ? trackedWidth(dc, _dayFont, _cjkDayFont, label, track) : 0.0;
+    // An ash label (may be empty, letter-spaced by track) and a text after
+    // it, centered as a pair at design y. Returns the width.
+    private function drawPair(dc as Dc, dy as Float, label as String, labelFont as Meridian.Font,
+                              cjkLabelFont as Graphics.VectorFont?, track as Float,
+                              text as String, font as Meridian.Font, color as Number) as Float {
+        var labelW = (label.length() > 0) ? trackedWidth(dc, labelFont, cjkLabelFont, label, track) : 0.0;
         var gap = (label.length() > 0) ? DATE_GAP * _k : 0.0;
-        // An event's text can be in any script, and long
+        // Text in another script (the date in CJK languages, an event)
         if (!Meridian.isRobotoText(text)) {
             font = scriptFont(text, _cjkDayFont);
-        }
-        if (maxW > 0.0) {
-            text = fitText(dc, text, font, maxW - labelW - gap);
         }
         var total = labelW + gap + dc.getTextWidthInPixels(text, font);
         var left = X(Meridian.C) - total / 2;
@@ -1173,7 +1268,7 @@ class MeridianView extends WatchUi.WatchFace {
 
         if (labelW > 0.0) {
             dc.setColor(_cAsh, Graphics.COLOR_TRANSPARENT);
-            drawTracked(dc, left + labelW / 2, cy, _dayFont, _cjkDayFont, label, track);
+            drawTracked(dc, left + labelW / 2, cy, labelFont, cjkLabelFont, label, track);
         }
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         drawStr(dc, left + labelW + gap, cy, font, text,
@@ -1287,7 +1382,7 @@ class MeridianView extends WatchUi.WatchFace {
 
         // Date, no window, and the line under it
         drawDateText(dc, DATE_Y, _aodFont, C_AOD_LINE);
-        drawLine(dc, _aodFont, C_AOD_LINE);
+        drawLine(dc, [_aodFont] as Array<Meridian.Font>, [AOD_PX * _fontScale] as Array<Float>, C_AOD_LINE);
         drawStatusIcons(dc, false, C_ASH, C_ASH);
 
         // Metrics row, in the registers' order (left, right, bottom)
