@@ -192,6 +192,7 @@ Permissions: `ComplicationSubscriber` (complication values and press-to-open), `
 ## Project layout
 
 ```
+RELEASE.md                       how to build, upload, tag and release a Store version
 manifest.xml                     app id, the 69 round AMOLED and MIP targets, permissions
 monkey.jungle                    bundled label fonts for the Forerunner 255 family
 source/
@@ -257,6 +258,8 @@ Use `-d venu441mm` for the 41mm, or any id from `manifest.xml` (for example `fen
 
 To sideload to a watch, copy the `.prg` to `GARMIN/APPS/` over USB.
 
+To build, upload, tag and release a Store version, follow [RELEASE.md](RELEASE.md).
+
 ### Unit tests
 
 `source/MeridianTests.mc` tests the text and value helpers (time zone names, "12.3k", distance tenths, inHg, 12/24-hour time, the date in each language order, trimming, which font a script needs), the press areas (each register, the date, and their overlap, which the registers win), the date line's room between the gauges and which of its texts are times, the Body Battery stand-ins, `MeridianData`'s arithmetic (every metric's gauge fraction in metric and statute units, the resting and active calorie estimate, recovery hours) and checks that every per-metric table has one entry per metric. Formatting and hit-testing live in the `Meridian` module as plain functions so they can be tested without a screen or a press.
@@ -275,7 +278,7 @@ connectiq &
 monkeydo bin/Meridian-test.prg venu445mm -t
 ```
 
-Read the result from the summary at the end (`PASSED (passed=13, failed=0, errors=0)` or `FAILED (...)`), not from `monkeydo`'s exit code: in SDK 9.3 it exits 1 whether the tests pass or fail. CI runs them too (`tools/ci_unit_tests.sh`, see below).
+Read the result from the summary at the end (`PASSED (passed=15, failed=0, errors=0)` or `FAILED (...)`), not from `monkeydo`'s exit code: in SDK 9.3 it exits 1 whether the tests pass or fail. CI runs them too (`tools/ci_unit_tests.sh`, see below).
 
 ### CI
 
