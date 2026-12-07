@@ -1,0 +1,84 @@
+# Releasing a Store version
+
+A release is three things that must match: a version on the [Connect IQ Store](https://apps.garmin.com/apps/485b5a8d-e38a-40b5-83d1-bbfab4cd84c4), an annotated git tag `vX.Y.Z` on the commit the uploaded package was built from, and a GitHub release for that tag.
+
+1.4.0 and 1.5.0 went to the Store without a tag. Rebuilding nearby commits doesn't reproduce their packages byte for byte, so which commit each came from can't be proved. The steps below keep that from happening again: build only from a clean, pushed `main`, write down the commit, and tag that commit.
+
+## Before you start
+
+- **Signing key:** every Store version is signed with `developer_key.der`, and an update has to be signed with the same key as the versions before it. The key is git-ignored, so GitHub has no copy: keep a backup outside this folder. Never commit it.
+- **Version number:** typed on the Store's upload page; `manifest.xml` has none. Use `X.Y.0` for new features and `X.Y.Z` for fix-only releases. The upload page shows the latest version, to count up from.
+- **SDK:** the Connect IQ SDK and the device files for every watch in `manifest.xml`, from SDK Manager.
+
+## 1. Prepare `main`
+
+Everything in the release is merged into `main` through pull requests, and CI passes on `main`'s latest commit. If the release changes what the Store listing should say, update the README's [Store description](README.md#store-description) in the same pull requests; it is the source for the listing.
+
+```bash
+git switch main && git pull --ff-only
+git status --short --untracked-files=no   # must print nothing
+```
+
+## 2. Check and build
+
+```bash
+SDK="$(cat ~/Library/Application\ Support/Garmin/ConnectIQ/current-sdk.cfg)"
+python3 tools/check_resources.py
+tools/run_tests.sh
+"$SDK/bin/monkeyc" -f monkey.jungle -e -r -w -l 3 -o bin/Meridian.iq -y developer_key.der
+git rev-parse --short HEAD                 # the commit to tag in step 5
+```
+
+`-e` exports the Store package for every watch in the manifest and `-r` makes a release build (no debug information). This is the same build CI runs, so it should pass if CI did. Ignore the warning about the launcher icon being resized.
+
+## 3. Try it
+
+- **Simulator:** run what changed on a few watches that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled label fonts). Try the largest text size and always-on too, if the change touches text or layout. To set the settings, use File → Edit Persistent Storage.
+- **Real watch:** sideload a `.prg` for your own watch (see [Build and run](README.md#build-and-run)). A sideloaded copy only runs with the default settings, so changes behind a setting can only be tried on the watch once the Store version is out.
+
+## 4. Upload to the Store
+
+On the Store, signed in as the developer, open Meridian → **Manage Your App → Upload New Version**.
+
+1. **Step 1, Attach File:** choose `bin/Meridian.iq` and type the version in **App Version**. **Upload and publish** only checks the file; nothing is published yet. Keep the page open until it's done.
+2. **Step 2, Edit Details:**
+   - **Description:** paste the README's Store description, if it changed.
+   - **What's New:** plain text, one `- ` item per change, with a blank line between items. Say what a user will notice, not how it was done.
+   - **Screen images:** up to 5, each JPG, PNG or GIF under 150 KB. Choosing a file for a slot replaces that slot's image. See [Store images](#store-images).
+3. **Submit** publishes the version. The new text shows on the Store at once. The version number on the public page changes only after Garmin has processed the package, which can take a while. To confirm the upload, check **Latest app version** on the Upload New Version page.
+
+## 5. Tag and release on GitHub
+
+Tag the commit from step 2, even if `main` has moved on since:
+
+```bash
+V=1.6.1 PREV=1.6.0 C=e59a16a             # this release, the one before, the built commit
+git tag -a "v$V" "$C" -m "Meridian $V" -m "Submitted to the Connect IQ Store on $(date +%F) (follows $PREV)."
+git push origin "v$V"
+gh release create "v$V" --verify-tag --latest --title "Meridian $V" --notes-file notes.md
+```
+
+Lay out `notes.md` like the [earlier releases](https://github.com/pyaephyoaung-pa/meridian/releases):
+
+- A first line: "Submitted to the Connect IQ Store on *date*, following *previous version*." Add "A fix release." if it is one.
+- **What's new** or **Fixed**: what changed for the user, with the reason for a fix.
+- **Also** or **Under the hood**: tests, CI, Store images, other changes a user won't see.
+- **Testing:** where it was checked (simulator watches, text sizes, CI). Say plainly if it hasn't been tried on a real watch.
+- **Changes:** links to the pull requests, and the compare link `vPREV...vV`.
+
+## Store images
+
+The Store images are 500×500 JPG of the face alone on black, at 10:08:37 on "SUN 22 Nov", committed under `store/` (for example `store/screen-v16-1-champagne.jpg`).
+
+1. Make a throwaway copy of the project, outside the repository, with fixed values:
+   - the registers (`Meridian.settingMetric`), the date line (`dateSlot`), text size 1.0 and the accent color;
+   - the seconds hand on, the status icons (`refreshStatus`) and the date strings (`refreshDate`);
+   - the clock in `onUpdate`, and the metric values and goals in `MeridianData.update`, in metric units.
+
+   Build it with `-l 0`, since the patches don't need to type-check.
+2. Run it in the simulator and use **File → Save Screen Capture**. It saves the exact screen pixels (454 px on the Venu 4, 260 px on the fēnix 7) to a file you choose, which is much cleaner than a window screenshot.
+3. Scale and convert the capture. This gives about 55 KB, well under the Store's 150 KB:
+
+   ```bash
+   sips -z 500 500 -s format jpeg -s formatOptions 92 capture.png --out store/screen-vXY-1-name.jpg
+   ```
