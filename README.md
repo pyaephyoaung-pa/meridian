@@ -124,13 +124,15 @@ The window at 12 always shows the weekday, day and short month. The **Date windo
 | Nothing | (none) |
 | Digital time | The time, in the watch's 12/24-hour setting (no AM/PM), e.g. `14:05` |
 | Second time zone | The zone's name (or its offset) and the time there, e.g. `NYC 9:05`, `UTC+5:30 18:35` |
-| Next calendar event | "NEXT" and the value of Garmin's calendar events complication (`COMPLICATION_TYPE_CALENDAR_EVENTS`), as Garmin formats it, cut with "…" when too wide, e.g. `NEXT 15:30` |
+| Next calendar event | "NEXT" and the value of Garmin's calendar events complication (`COMPLICATION_TYPE_CALENDAR_EVENTS`), as Garmin formats it, e.g. `NEXT 15:30`; a title too long for the line is cut with "…" |
 
 - The times come from `Gregorian.info`, or `Gregorian.utcInfo` plus the offset; 12/24 hours from `System.getDeviceSettings().is24Hour`.
 - The second time zone is a fixed offset from UTC: Connect IQ has no time zone database, so it doesn't follow daylight saving there.
 - The calendar complication is subscribed only while the line shows it. It shows `--` when there's no upcoming event, or on a watch or firmware without the complication. On touchscreen watches, press and hold the date or the line to open the calendar glance. The date's press area reaches down to the tops of the 9 and 3 o'clock registers; where they overlap, the register wins, even when it shows distance, which has no glance of its own.
 - Window and line are in the static layer. With a time shown, the layer is redrawn once a minute to update it (instead of once a day).
-- The window doesn't move, so the status icons above it stay clear. The line sits 6 px under the window (which grows with Font Scale above 1.0), at most 120 px wide, between the 9 and 3 o'clock registers. On watches without vector fonts its height is measured from the system font.
+- The window doesn't move, so the status icons above it stay clear. The line sits 6 px under the window (which grows with Font Scale above 1.0), between the tops of the 9 and 3 o'clock gauges. Its room is the gap between the two gauge rings at the height of its lowest ink, less 4 px each side (`Meridian.lineRoom`): about 154 px at the default text size on the 454 px design, 112 px at 1.4×, at most 180. On watches without vector fonts its height is measured from the system font.
+- The label is in the register labels' condensed font. The time or event stays whole and the label gives way, in this order: its letter-spacing, then the smaller label font; then the value takes a smaller font (the weekday's, and for a time also the label font). If that still doesn't fit, the time stays whole and the label is cut ("UTC+…"); the label is never dropped, since a time alone would read as the local time. Only an event title too long for all of that is cut with "…".
+- 1.6.0 measured the label in the weekday's wide, letter-spaced font against a fixed 120 px, which cut the time at the default text size ("NYC 22:…", "NEXT 1…"); 1.6.1 fixes it.
 
 ## Accessibility
 
@@ -218,7 +220,7 @@ To regenerate the label fonts (Roboto Condensed comes with the SDK Manager's dev
 
 ```bash
 TTF="$HOME/Library/Application Support/Garmin/ConnectIQ/Fonts/RobotoCondensed-Regular.ttf"
-CH=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝ"
+CH=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝ+-:.…"
 swift tools/bmfont.swift "$TTF" 12 "$CH" resources-labels-218/fonts label
 swift tools/bmfont.swift "$TTF" 9 "$CH" resources-labels-218/fonts label_small
 swift tools/bmfont.swift "$TTF" 14 "$CH" resources-labels-260/fonts label
@@ -227,7 +229,7 @@ swift tools/bmfont.swift "$TTF" 11 "$CH" resources-labels-260/fonts label_small
 
 The sizes match what `Graphics.getVectorFont` gets on other watches: `LABEL_PX` (24) times the screen scale, and 0.82× that.
 
-These fonts have only the characters in `CH`. A Latin-script register label (`Label*` strings, in any language) must use only those characters, or add the missing ones to `CH` and regenerate: a character without a glyph draws as nothing on the Forerunner 255 family. CJK labels are not affected (they use the system font there).
+These fonts have only the characters in `CH`. They draw the register labels and, in the line under the date window, its label ("NEXT", a time zone name or offset such as "UTC+5:30"), sometimes a time, and "…" where a label is cut; hence `+ - : . …` (also the period in "SUIV.", "PROSS.", "PRÓX."). A Latin-script label (`Label*` strings, in any language) must use only those characters, or add the missing ones to `CH` and regenerate: a character without a glyph draws as nothing on the Forerunner 255 family. CJK labels are not affected (they use the system font there).
 
 All geometry in `MeridianView.mc` is written in a 454 px design space (the 45mm screen) and scaled at draw time, so the 41mm (390 px) gets the same layout. Text sizes are set for the watch's 326 ppi screen (about 13 px per mm), not copied from the design's px: the simulator shows pixels 1:1 on a monitor, so text that looks fine there can be under a millimetre tall on the wrist.
 
@@ -257,7 +259,7 @@ To sideload to a watch, copy the `.prg` to `GARMIN/APPS/` over USB.
 
 ### Unit tests
 
-`source/MeridianTests.mc` tests the text and value helpers (time zone names, "12.3k", distance tenths, inHg, 12/24-hour time, the date in each language order, trimming, which font a script needs), the press areas (each register, the date, and their overlap, which the registers win), the Body Battery stand-ins, `MeridianData`'s arithmetic (every metric's gauge fraction in metric and statute units, the resting and active calorie estimate, recovery hours) and checks that every per-metric table has one entry per metric. Formatting and hit-testing live in the `Meridian` module as plain functions so they can be tested without a screen or a press.
+`source/MeridianTests.mc` tests the text and value helpers (time zone names, "12.3k", distance tenths, inHg, 12/24-hour time, the date in each language order, trimming, which font a script needs), the press areas (each register, the date, and their overlap, which the registers win), the date line's room between the gauges and which of its texts are times, the Body Battery stand-ins, `MeridianData`'s arithmetic (every metric's gauge fraction in metric and statute units, the resting and active calorie estimate, recovery hours) and checks that every per-metric table has one entry per metric. Formatting and hit-testing live in the `Meridian` module as plain functions so they can be tested without a screen or a press.
 
 Run them with:
 
@@ -277,7 +279,7 @@ Read the result from the summary at the end (`PASSED (passed=13, failed=0, error
 
 ### CI
 
-`.github/workflows/build.yml` first runs `tools/check_resources.py`: the three register settings must offer the same list with one entry per metric, translations may only use string ids the English strings have, and every register label that Roboto would draw, in every language, must use only characters the bundled bitmap label fonts have. This job needs no secrets, so it also runs on pull requests from forks. Run it locally with `python3 tools/check_resources.py`.
+`.github/workflows/build.yml` first runs `tools/check_resources.py`: the three register settings must offer the same list with one entry per metric, translations may only use string ids the English strings have, and every label that Roboto would draw (the registers' and the date line's "NEXT"), in every language, must use only characters the bundled bitmap label fonts have, as must default time zone names, times and the "…" of a cut label. This job needs no secrets, so it also runs on pull requests from forks. Run it locally with `python3 tools/check_resources.py`.
 
 It then builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts), and then the Store package for every watch in the manifest (`monkeyc -e -r`), as the upload does: a Complications type or other API that one model's SDK lacks fails only on that model, as sleep score once did on the Forerunner 265S. It also compiles the unit tests and runs them on `venu445mm` in the simulator, on a virtual display (Xvfb), with `tools/ci_unit_tests.sh`. That runs in an Ubuntu 22.04 container pinned by digest (`TEST_IMAGE`), because the Linux simulator links `libwebkit2gtk-4.0`, which the runner's newer Ubuntu no longer ships. The step fails unless the summary says every test ran and passed, so a failing test, a crash, a hang or a run with no tests all fail the build. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, deletes the login token from the runner (the simulator doesn't need it), and signs with a throwaway key. Pull requests from forks skip the build, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
 

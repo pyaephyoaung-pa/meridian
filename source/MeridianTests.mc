@@ -84,6 +84,38 @@ function testStandIns(logger as Logger) as Boolean {
     return true;
 }
 
+// Times the line under the date window may draw in the label font
+(:test)
+function testIsTimeText(logger as Logger) as Boolean {
+    Test.assert(Meridian.isTimeText("22:08"));
+    Test.assert(Meridian.isTimeText("9:41"));
+    Test.assert(!Meridian.isTimeText("15:30 Lunch"));
+    Test.assert(!Meridian.isTimeText("3:30 PM"));
+    Test.assert(!Meridian.isTimeText("--"));
+    Test.assert(!Meridian.isTimeText(""));
+    return true;
+}
+
+// Room for the line under the date window, design px, by how low its text
+// reaches: between the 9 and 3 o'clock gauge rings (outer radius 60) with a
+// 4 px margin each side
+(:test)
+function testLineRoom(logger as Logger) as Boolean {
+    // Above the gauges: the widest
+    Test.assert(Meridian.lineRoom(150.0) == Meridian.LINE_W_MAX);
+    // Default text size on the 454 px design (ink down to y 171)
+    var r1 = Meridian.lineRoom(171.0);
+    logger.debug("room at 171: " + r1);
+    Test.assert(near(r1, 154.0) || (r1 > 153.9 && r1 < 154.1));
+    // 1.4x text sits lower: narrower, still room for a time (90 px there)
+    var r2 = Meridian.lineRoom(189.4);
+    logger.debug("room at 189.4: " + r2);
+    Test.assert(r2 < r1 && r2 > 110.0);
+    // At the gauges' center height: the 88 px between the rings, less margins
+    Test.assert(Meridian.lineRoom(227.0) > 87.9 && Meridian.lineRoom(227.0) < 88.1);
+    return true;
+}
+
 // Press areas in design px (k = 1): each register, the date, and the date
 // area's overlap with the side registers, which the registers win
 (:test)
