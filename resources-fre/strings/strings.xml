@@ -16,6 +16,8 @@
     <string id="AccentSilver">Argent</string>
     <string id="ShowSecondsTitle">Trotteuse</string>
     <string id="StatusIconsTitle">Icônes d'état</string>
+    <string id="WristDownTitle">Poignet baissé</string>
+    <string id="WristDownHelp">Quand vous baissez le poignet, la montre ne redessine le cadran qu'une fois par minute et la trotteuse disparaît. Activez cette option pour qu'elle continue d'avancer chaque seconde. Elle consomme plus de batterie et nécessite que la trotteuse soit activée dans « Apparence ». Si la montre estime qu'elle consomme trop d'énergie, elle masque à nouveau la trotteuse.</string>
     <string id="LabelBattery">BATTERIE</string>
     <string id="LabelBatteryLow">FAIBLE</string>
 

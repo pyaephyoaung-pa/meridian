@@ -1,0 +1,11 @@
+<settings>
+    <!-- Round MIP watches only (monkey.jungle adds resources-mip to their
+         resource path). This group is added after the ones in
+         resources/settings/settings.xml; AMOLED watches show a separate
+         always-on face instead, so they don't get it. -->
+    <group id="wristDown" title="@Strings.WristDownTitle" description="@Strings.WristDownHelp">
+        <setting propertyKey="@Properties.LowPowerSeconds" title="@Strings.ShowSecondsTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+    </group>
+</settings>

@@ -10,8 +10,17 @@ import Toybox.WatchUi;
 // taps (WatchFaceDelegate.onTap only fires in watch face config mode).
 class MeridianDelegate extends WatchUi.WatchFaceDelegate {
 
-    function initialize() {
+    private var _view as MeridianView;
+
+    function initialize(view as MeridianView) {
         WatchFaceDelegate.initialize();
+        _view = view;
+    }
+
+    // MIP low power with the seconds hand: the partial updates took more
+    // than the watch allows, so it stops them; the view drops the hand
+    function onPowerBudgetExceeded(powerInfo as WatchUi.WatchFacePowerInfo) as Void {
+        _view.onPowerBudgetExceeded();
     }
 
     function onPress(evt as WatchUi.ClickEvent) as Boolean {

@@ -103,8 +103,41 @@ module Meridian {
     const LINE_W_MAX  = 180.0;
     const LINE_MARGIN = 4.0;
 
+    // Seconds hand, design y with the hand at 12: tip, tail (past the
+    // center) and the counterweight ring's center; ring and center cap radii
+    const SEC_TIP    = 27.0;
+    const SEC_TAIL   = 275.0;
+    const SEC_RING   = 258.0;
+    const SEC_RING_R = 7.0;
+    const CAP_R      = 9.0;
+
     var _bbChecked as Boolean = false;
     var _bbOffered as Boolean = true;
+
+    // Screen box [x0, y0, x1, y1] (x1, y1 exclusive) that holds everything
+    // the seconds hand draws at second s on a screen scaled by k: the line
+    // from tail to tip, the counterweight ring and the center cap over it.
+    // MIP low power redraws only this box each second (onPartialUpdate).
+    function secondsBox(s as Number, k as Float) as Array<Number> {
+        var a = Math.toRadians(s * 6.0);
+        var sn = Math.sin(a);
+        var cs = Math.cos(a);
+        var tip = C - SEC_TIP;
+        var tail = SEC_TAIL - C;
+        var ax = C + tip * sn;
+        var bx = C - tail * sn;
+        var ay = C - tip * cs;
+        var by = C + tail * cs;
+        // The cap is the widest part; 2 px more for the line's pen and
+        // anti-aliasing
+        var m = CAP_R * k + 2;
+        return [
+            Math.floor(((ax < bx) ? ax : bx) * k - m).toNumber(),
+            Math.floor(((ay < by) ? ay : by) * k - m).toNumber(),
+            Math.ceil(((ax > bx) ? ax : bx) * k + m).toNumber() + 1,
+            Math.ceil(((ay > by) ? ay : by) * k + m).toNumber() + 1
+        ] as Array<Number>;
+    }
 
     // Metric shown in a slot, from settings
     function slotMetric(slot as Number) as Number {
@@ -657,6 +690,18 @@ class MeridianView extends WatchUi.WatchFace {
     private var _layer as Graphics.BufferedBitmap? = null;
     private var _layerDirty as Boolean = true;
 
+    // MIP low power with the seconds hand (setting LowPowerSeconds, offered
+    // on MIP watches only: resources-mip). onUpdate draws the face without
+    // it into _frame once a minute; onPartialUpdate then redraws, each
+    // second, only the box around the old and new hand from _frame.
+    private var _lowSeconds as Boolean = false;
+    // Cleared for good when the watch says the partial updates use too
+    // much power (it stops calling them), or no frame can be made
+    private var _lowSecondsOk as Boolean = true;
+    private var _frame as Graphics.BufferedBitmap? = null;
+    private var _frameValid as Boolean = false;   // the screen shows _frame and a hand
+    private var _secBox as Array<Number> = [0, 0, 0, 0] as Array<Number>;
+
     // The metrics on the face, their units and gauge fractions
     private var _data as MeridianData;
     // The status icons are read every 5 seconds and when the wrist is
@@ -779,6 +824,12 @@ class MeridianView extends WatchUi.WatchFace {
         _handAccent = (idx == ACCENT_IVORY) ? _cChampagne : _accent;
         var secs = Application.Properties.getValue("ShowSeconds");
         _showSeconds = !(secs instanceof Boolean) || secs;
+        var lowSecs = Application.Properties.getValue("LowPowerSeconds");
+        _lowSeconds = _mip && _showSeconds && (lowSecs instanceof Boolean) && lowSecs;
+        if (!_lowSeconds) {
+            _frame = null;    // give the memory back
+        }
+        _frameValid = false;
         var status = Application.Properties.getValue("ShowStatusIcons");
         _showStatus = !(status instanceof Boolean) || status;
         _status = 0;
@@ -846,6 +897,8 @@ class MeridianView extends WatchUi.WatchFace {
             }
         }
         _layerDirty = true;
+        _frame = null;
+        _frameValid = false;
     }
 
     function onShow() as Void {
@@ -935,6 +988,7 @@ class MeridianView extends WatchUi.WatchFace {
 
     function onExitSleep() as Void {
         _lowPower = false;
+        _frameValid = false;
         _statusDue = true;    // wrist raised: show new notifications right away
         WatchUi.requestUpdate();
     }
@@ -966,7 +1020,8 @@ class MeridianView extends WatchUi.WatchFace {
         updateData(clock);
 
         // A MIP screen stays on and can't burn in, so in low power it keeps
-        // the full face; it is only redrawn once a minute, so no seconds hand
+        // the full face. It is only redrawn once a minute, so no seconds
+        // hand, unless the setting keeps it (onPartialUpdate).
         if (mode == MODE_LOW && !_mip) {
             drawAlwaysOn(dc, clock);
             return;
@@ -974,9 +1029,86 @@ class MeridianView extends WatchUi.WatchFace {
 
         _ox = 0.0;
         _oy = 0.0;
+        _frameValid = false;
+        if (mode == MODE_LOW && _lowSeconds && _lowSecondsOk) {
+            var frame = frameBuffer(dc);
+            if (frame != null) {
+                var fdc = frame.getDc();
+                fdc.setColor(C_BLACK, C_BLACK);
+                fdc.clear();
+                if (fdc has :setAntiAlias) {
+                    fdc.setAntiAlias(true);
+                }
+                drawStaticLayer(fdc);
+                drawSubdialValues(fdc);
+                drawHands(fdc, clock, false);
+                dc.drawBitmap(0, 0, frame);
+                drawSecondsHand(dc, clock.sec);
+                _secBox = Meridian.secondsBox(clock.sec, _k);
+                _frameValid = true;
+                return;
+            }
+        }
         drawStaticLayer(dc);
         drawSubdialValues(dc);
         drawHands(dc, clock, mode == MODE_ON);
+    }
+
+    // MIP low power with the seconds hand on: called each second. Redraws
+    // the box that holds both the hand drawn last and the new one from the
+    // saved frame (the face without the hand), then the hand. The watch
+    // limits the average time these calls take, so it draws as little as
+    // it can: one clipped bitmap copy, a line and four circles.
+    function onPartialUpdate(dc as Dc) as Void {
+        var frame = _frame;
+        if (!_frameValid || !_lowSecondsOk || frame == null) {
+            return;
+        }
+        var s = System.getClockTime().sec;
+        var box = Meridian.secondsBox(s, _k);
+        var old = _secBox;
+        var x0 = (old[0] < box[0]) ? old[0] : box[0];
+        var y0 = (old[1] < box[1]) ? old[1] : box[1];
+        var x1 = (old[2] > box[2]) ? old[2] : box[2];
+        var y1 = (old[3] > box[3]) ? old[3] : box[3];
+        dc.setClip(x0, y0, x1 - x0, y1 - y0);
+        dc.drawBitmap(0, 0, frame);
+        if (dc has :setAntiAlias) {
+            dc.setAntiAlias(true);
+        }
+        drawSecondsHand(dc, s);
+        dc.clearClip();
+        _secBox = box;
+    }
+
+    // The watch stopped the partial updates (too much power, see
+    // MeridianDelegate): the next minute's redraw has no seconds hand
+    function onPowerBudgetExceeded() as Void {
+        _lowSecondsOk = false;
+        _frame = null;
+        _frameValid = false;
+        WatchUi.requestUpdate();
+    }
+
+    // The low-power frame, made when first needed. Graphics pool memory:
+    // 8 bits per pixel on MIP, 78 kB at most (280 px).
+    private function frameBuffer(dc as Dc) as Graphics.BufferedBitmap? {
+        if (_frame == null) {
+            if (Graphics has :createBufferedBitmap) {
+                try {
+                    _frame = Graphics.createBufferedBitmap({
+                        :width => dc.getWidth(),
+                        :height => dc.getHeight()
+                    }).get() as Graphics.BufferedBitmap?;
+                } catch (e) {
+                    _frame = null;
+                }
+            }
+            if (_frame == null) {
+                _lowSecondsOk = false;   // don't try again every minute
+            }
+        }
+        return _frame;
     }
 
     // Low power when either the sleep callbacks or the system say so: a face
@@ -1318,21 +1450,32 @@ class MeridianView extends WatchUi.WatchFace {
         drawFacetedHand(dc, MINUTE_HAND, minDeg);
 
         if (_showSeconds && seconds) {
-            var secDeg = s * 6.0;
-            var tail = rot(Meridian.C, 275.0, secDeg);
-            var tip = rot(Meridian.C, 27.0, secDeg);
-            var ring = rot(Meridian.C, 258.0, secDeg);
-            dc.setColor(_handAccent, Graphics.COLOR_TRANSPARENT);
-            dc.setPenWidth(pen(3.0));
-            dc.drawLine(tail[0], tail[1], tip[0], tip[1]);
-            dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(ring[0], ring[1], 7 * _k);
-            dc.setColor(_handAccent, Graphics.COLOR_TRANSPARENT);
-            dc.drawCircle(ring[0], ring[1], 7 * _k);
+            drawSecondsHand(dc, s);
+        } else {
+            drawCap(dc);
         }
+    }
 
+    // Seconds hand at second s, then the center cap over it. Everything it
+    // draws is inside Meridian.secondsBox.
+    private function drawSecondsHand(dc as Dc, s as Number) as Void {
+        var secDeg = s * 6.0;
+        var tail = rot(Meridian.C, Meridian.SEC_TAIL, secDeg);
+        var tip = rot(Meridian.C, Meridian.SEC_TIP, secDeg);
+        var ring = rot(Meridian.C, Meridian.SEC_RING, secDeg);
         dc.setColor(_handAccent, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(X(Meridian.C), Y(Meridian.C), 9 * _k);
+        dc.setPenWidth(pen(3.0));
+        dc.drawLine(tail[0], tail[1], tip[0], tip[1]);
+        dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(ring[0], ring[1], Meridian.SEC_RING_R * _k);
+        dc.setColor(_handAccent, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(ring[0], ring[1], Meridian.SEC_RING_R * _k);
+        drawCap(dc);
+    }
+
+    private function drawCap(dc as Dc) as Void {
+        dc.setColor(_handAccent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(X(Meridian.C), Y(Meridian.C), Meridian.CAP_R * _k);
         dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(X(Meridian.C), Y(Meridian.C), 3 * _k);
         dc.setPenWidth(1);

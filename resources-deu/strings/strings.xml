@@ -16,6 +16,8 @@
     <string id="AccentSilver">Silber</string>
     <string id="ShowSecondsTitle">Sekundenzeiger</string>
     <string id="StatusIconsTitle">Statussymbole</string>
+    <string id="WristDownTitle">Arm gesenkt</string>
+    <string id="WristDownHelp">Wenn du den Arm senkst, zeichnet die Uhr das Zifferblatt nur einmal pro Minute neu, und der Sekundenzeiger verschwindet. Schalte dies ein, damit er weiter jede Sekunde läuft. Das braucht mehr Akku und setzt voraus, dass der Sekundenzeiger unter „Darstellung“ eingeschaltet ist. Wenn die Uhr feststellt, dass es zu viel Strom braucht, blendet sie den Sekundenzeiger wieder aus.</string>
     <string id="LabelBattery">AKKU</string>
     <string id="LabelBatteryLow">NIEDRIG</string>
 

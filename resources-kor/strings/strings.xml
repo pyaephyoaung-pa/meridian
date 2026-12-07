@@ -16,6 +16,8 @@
     <string id="AccentSilver">실버</string>
     <string id="ShowSecondsTitle">초침</string>
     <string id="StatusIconsTitle">상태 아이콘</string>
+    <string id="WristDownTitle">손목을 내렸을 때</string>
+    <string id="WristDownHelp">손목을 내리면 시계가 1분에 한 번만 화면을 다시 그리므로 초침이 사라집니다. 이 옵션을 켜면 초침이 매초 계속 움직입니다. 배터리 소모가 늘어나며, ‘표시’에서 초침이 켜져 있어야 합니다. 전력 소모가 너무 많다고 시계가 판단하면 초침이 다시 숨겨집니다.</string>
     <string id="LabelBattery">배터리</string>
     <string id="LabelBatteryLow">부족</string>
 

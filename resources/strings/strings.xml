@@ -40,6 +40,9 @@
     <string id="AccentSilver">Silver</string>
     <string id="ShowSecondsTitle">Seconds hand</string>
     <string id="StatusIconsTitle">Status icons</string>
+    <!-- MIP watches only (resources-mip): seconds hand in low power -->
+    <string id="WristDownTitle">Wrist down</string>
+    <string id="WristDownHelp">When you lower your wrist, the watch redraws the face only once a minute, so the seconds hand disappears. Turn this on to keep it moving every second. It uses more battery, and needs Seconds hand on under Appearance. If the watch finds it uses too much power, it hides the seconds hand again.</string>
 
     <!-- Register labels on the face. Keep them short: they sit under each
          register, no wider than the register itself (BATTERY is about the

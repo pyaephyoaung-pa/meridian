@@ -1,10 +1,11 @@
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Test;
 import Toybox.UserProfile;
 
 // Unit tests: pure helpers (text, values, press areas, Body Battery
-// stand-ins), the per-metric tables and MeridianData's arithmetic (gauge
+// stand-ins, the seconds hand's redraw box), the per-metric tables and MeridianData's arithmetic (gauge
 // fractions, calories, recovery). Built only with --unit-test (CI
 // type-checks them); run them with tools/run_tests.sh, see README.
 
@@ -134,6 +135,44 @@ function testPressAreas(logger as Logger) as Boolean {
     var k = 260 / Meridian.SIZE;
     Test.assert(Meridian.pressedRegister(119 * k, 227 * k, k) == 0);
     Test.assert(Meridian.inDateArea(227 * k, 119 * k, k));
+    return true;
+}
+
+// The box MIP low power redraws each second holds the whole seconds hand
+// (tip, tail and the cap around the center) at every second, and stays
+// small enough to redraw quickly
+(:test)
+function testSecondsBox(logger as Logger) as Boolean {
+    var ks = [1.0, 260 / Meridian.SIZE, 218 / Meridian.SIZE] as Array<Float>;
+    for (var j = 0; j < ks.size(); j++) {
+        var k = ks[j];
+        var c = Meridian.C * k;
+        var capR = Meridian.CAP_R * k;
+        var tip = (Meridian.C - Meridian.SEC_TIP) * k;
+        var tail = (Meridian.SEC_TAIL - Meridian.C) * k;
+        for (var s = 0; s < 60; s++) {
+            var b = Meridian.secondsBox(s, k);
+            var a = Math.toRadians(s * 6.0);
+            var pts = [
+                [c + tip * Math.sin(a), c - tip * Math.cos(a)],
+                [c - tail * Math.sin(a), c + tail * Math.cos(a)],
+                [c - capR, c - capR],
+                [c + capR, c + capR]
+            ];
+            for (var i = 0; i < pts.size(); i++) {
+                var p = pts[i] as Array<Float>;
+                if (!(p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3])) {
+                    logger.debug("k " + k + " s " + s + ": point " + i + " outside " + b);
+                    return false;
+                }
+            }
+        }
+    }
+    // At 12 the box is a narrow strip, cap-wide: 18 px plus the margins
+    var b0 = Meridian.secondsBox(0, 1.0);
+    logger.debug("box at 0 s: " + b0);
+    Test.assert(b0[2] - b0[0] <= 26);
+    Test.assert(b0[1] < 27 && b0[3] > 275);
     return true;
 }
 

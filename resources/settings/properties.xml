@@ -1,6 +1,9 @@
 <properties>
     <property id="AccentColor" type="number">0</property>
     <property id="ShowSeconds" type="boolean">true</property>
+    <!-- MIP watches: keep the seconds hand in low power (onPartialUpdate).
+         Its setting is only offered on MIP watches (resources-mip). -->
+    <property id="LowPowerSeconds" type="boolean">false</property>
     <!-- Phone disconnected, notifications, Do Not Disturb and alarm icons near 12 -->
     <property id="ShowStatusIcons" type="boolean">true</property>
     <!-- Metric per register; values are Meridian.M_* (0 heart rate,

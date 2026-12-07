@@ -16,6 +16,8 @@
     <string id="AccentSilver">Plata</string>
     <string id="ShowSecondsTitle">Segundero</string>
     <string id="StatusIconsTitle">Iconos de estado</string>
+    <string id="WristDownTitle">Muñeca bajada</string>
+    <string id="WristDownHelp">Al bajar la muñeca, el reloj solo vuelve a dibujar la esfera una vez por minuto y el segundero desaparece. Activa esta opción para que siga avanzando cada segundo. Consume más batería y requiere que el segundero esté activado en «Apariencia». Si el reloj detecta que consume demasiada energía, vuelve a ocultar el segundero.</string>
     <string id="LabelBattery">BATERÍA</string>
     <string id="LabelBatteryLow">BAJA</string>
 
