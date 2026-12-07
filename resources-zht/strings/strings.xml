@@ -16,6 +16,8 @@
     <string id="AccentSilver">銀色</string>
     <string id="ShowSecondsTitle">秒針</string>
     <string id="StatusIconsTitle">狀態圖示</string>
+    <string id="WristDownTitle">放下手腕時</string>
+    <string id="WristDownHelp">放下手腕後，手錶每分鐘只重繪一次錶面，秒針會消失。開啟此選項可讓秒針繼續每秒走動。這會增加耗電，且需要在「外觀」中開啟秒針。如果手錶判斷耗電過多，會再次隱藏秒針。</string>
     <string id="LabelBattery">電池</string>
     <string id="LabelBatteryLow">電量低</string>
 

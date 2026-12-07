@@ -16,6 +16,8 @@
     <string id="AccentSilver">Argento</string>
     <string id="ShowSecondsTitle">Lancetta dei secondi</string>
     <string id="StatusIconsTitle">Icone di stato</string>
+    <string id="WristDownTitle">Polso abbassato</string>
+    <string id="WristDownHelp">Quando abbassi il polso, l'orologio ridisegna il quadrante solo una volta al minuto e la lancetta dei secondi scompare. Attiva questa opzione per farla avanzare ogni secondo. Consuma più batteria e richiede che la lancetta dei secondi sia attiva in «Aspetto». Se l'orologio rileva che consuma troppa energia, nasconde di nuovo la lancetta dei secondi.</string>
     <string id="LabelBattery">BATTERIA</string>
     <string id="LabelBatteryLow">BASSA</string>
 

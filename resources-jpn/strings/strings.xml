@@ -16,6 +16,8 @@
     <string id="AccentSilver">シルバー</string>
     <string id="ShowSecondsTitle">秒針</string>
     <string id="StatusIconsTitle">ステータスアイコン</string>
+    <string id="WristDownTitle">手首を下ろしたとき</string>
+    <string id="WristDownHelp">手首を下ろすと、ウォッチは文字盤を1分に1回だけ描き直すため、秒針が消えます。オンにすると、秒針が毎秒動き続けます。バッテリーの消費が増えます。「表示」で秒針をオンにしておく必要があります。消費電力が多すぎるとウォッチが判断した場合は、秒針は再び非表示になります。</string>
     <string id="LabelBattery">電池</string>
     <string id="LabelBatteryLow">残量低下</string>
 

@@ -14,7 +14,7 @@ class MeridianApp extends Application.AppBase {
     function getInitialView() as [Views] or [Views, InputDelegates] {
         var view = new MeridianView();
         _view = view;
-        return [ view, new MeridianDelegate() ];
+        return [ view, new MeridianDelegate(view) ];
     }
 
     function onSettingsChanged() as Void {

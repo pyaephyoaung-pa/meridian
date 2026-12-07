@@ -16,6 +16,8 @@
     <string id="AccentSilver">Zilver</string>
     <string id="ShowSecondsTitle">Secondewijzer</string>
     <string id="StatusIconsTitle">Statuspictogrammen</string>
+    <string id="WristDownTitle">Pols omlaag</string>
+    <string id="WristDownHelp">Als je je pols laat zakken, tekent het horloge de wijzerplaat maar één keer per minuut opnieuw en verdwijnt de secondewijzer. Zet dit aan om hem elke seconde te laten doorlopen. Dit kost meer batterij en werkt alleen als de secondewijzer onder ‘Weergave’ aan staat. Als het horloge vindt dat het te veel stroom kost, verbergt het de secondewijzer weer.</string>
     <string id="LabelBattery">BATTERIJ</string>
     <string id="LabelBatteryLow">LAAG</string>
 

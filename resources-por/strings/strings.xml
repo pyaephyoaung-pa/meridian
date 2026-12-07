@@ -16,6 +16,8 @@
     <string id="AccentSilver">Prata</string>
     <string id="ShowSecondsTitle">Ponteiro dos segundos</string>
     <string id="StatusIconsTitle">Ícones de status</string>
+    <string id="WristDownTitle">Pulso abaixado</string>
+    <string id="WristDownHelp">Quando você abaixa o pulso, o relógio redesenha o mostrador só uma vez por minuto e o ponteiro dos segundos some. Ative esta opção para que ele continue avançando a cada segundo. Ela gasta mais bateria e exige que o ponteiro dos segundos esteja ativado em “Aparência”. Se o relógio perceber que ela consome energia demais, ele volta a ocultar o ponteiro dos segundos.</string>
     <string id="LabelBattery">BATERIA</string>
     <string id="LabelBatteryLow">BAIXA</string>
 
