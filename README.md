@@ -152,19 +152,31 @@ Audited against WCAG 2.1 AA, adapted for a watch face.
 
 ### Store description
 
-Copy for the Connect IQ Store listing, which covers what the face itself can't explain:
+The description on the Connect IQ Store listing, exactly as it is there: paste it as it is, since the line breaks and `•` bullets are part of it. It covers what the face itself can't explain. Change it here, in the pull request that changes what it describes, then on the Store at the next release ([RELEASE.md](RELEASE.md)).
 
-> Meridian is a three-register analog face with the date at 12, and, if you like, the digital time, a second time zone or your next calendar event under it. Choose what each register shows: heart rate, Body Battery, watch battery, stress, steps, floors, intensity minutes, calories, active calories, distance, Pulse Ox, respiration, sleep score, altitude, barometric pressure, temperature, VO2 max, recovery time or solar intensity. By default they show heart rate, Body Battery and watch battery.
->
-> On touchscreen watches, press and hold a register to open that metric's Garmin glance. "--" means there's no reading yet, or your watch doesn't offer that metric. "ENERGY" is your Garmin Body Battery, an energy score from 0–100. When the watch battery is at 20% or less, its register turns amber and reads "LOW".
->
-> Works on round AMOLED Garmin watches: Venu 2/2 Plus/2S/3/3S/4, vivoactive 5/6, Forerunner 70/165/170/265/570/965/970, fēnix 8/9/E, epix (Gen 2)/Pro, MARQ (Gen 2/3), Descent G2/Mk3, Approach S50/S70/S72, D2 Air X10/X15/Mach, Instinct 3 AMOLED.
->
-> And on round MIP watches: fēnix 7/7S/7X and 7 Pro, fēnix 8 Solar, fēnix 9 Pro Solar, Enduro 2/3/4, Forerunner 255/255S/955, with colors tuned for their 64-color screens.
->
-> Small icons above the date show when your phone is disconnected, how many notifications are unread, and when Do Not Disturb or an alarm is on. You can turn them off in settings.
->
-> Text follows your watch's Font Scale setting. On AMOLED watches, always-on mode shows outlined hands, the date and a dim row of your three metrics, and shifts slightly each minute to protect the display. MIP watches keep the full face when your wrist is down, and can keep the seconds hand moving too (Wrist down setting; uses more battery).
+```text
+Meridian is a three-register analog face with the date at 12, and, if you like, the digital time, a second time zone or your next calendar event under it. Choose what each register shows: heart rate, Body Battery, watch battery, stress, steps, floors, intensity minutes, calories, active calories, distance, Pulse Ox, respiration, sleep score, altitude, barometric pressure, temperature, VO2 max, recovery time or solar intensity. By default they show heart rate, Body Battery and watch battery.
+
+On touchscreen watches, press and hold a register to open that metric's Garmin glance. "--" means there's no reading yet, or your watch doesn't offer that metric. "ENERGY" is your Garmin Body Battery, an energy score from 0–100. When the watch battery is at 20% or less, its register turns amber and reads "LOW".
+
+Settings (in the Connect IQ app):
+• Gauges: the metric for the left, right and bottom register
+• Accent color: Champagne, Ivory, Sky, Rose, Sage, Gold, Lavender or Silver
+• Seconds hand: on or off
+• Status icons: on or off
+• Date window: a line under the date with the digital time, a second time zone or your next calendar event, and the second time zone's UTC offset and name
+• Wrist down (MIP watches only): keep the seconds hand moving when your wrist is down
+
+Text follows your watch's Font Scale setting. On AMOLED watches, always-on mode shows outlined hands, the date and a dim row of your three metrics, and shifts slightly each minute to protect the display. MIP watches keep the full face when your wrist is down, and can keep the seconds hand moving too (Wrist down setting; uses more battery).
+
+Works on round AMOLED Garmin watches: Venu 2/2 Plus/2S/3/3S/4, vívoactive 5/6, Forerunner 70/165/170/265/570/965/970, fēnix 8/9/E, epix (Gen 2)/Pro, MARQ (Gen 2/3), Descent G2/Mk3, Approach S50/S70/S72, D2 Air X10/X15/Mach and Instinct 3 AMOLED.
+
+And on round MIP watches: fēnix 7/7S/7X and 7 Pro, fēnix 8 Solar, fēnix 9 Pro Solar, Enduro 2/3/4 and Forerunner 255/255S/955, with colors tuned for their 64-color screens.
+
+Small icons above the date show when your phone is disconnected, how many notifications are unread, and when Do Not Disturb or an alarm is on. You can turn them off in settings.
+
+Permissions: Meridian reads health data only to show it on the face. Nothing leaves your watch.
+```
 
 ## Data sources
 
