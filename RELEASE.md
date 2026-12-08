@@ -66,6 +66,16 @@ Lay out `notes.md` like the [earlier releases](https://github.com/pyaephyoaung-p
 - **Testing:** where it was checked (simulator watches, text sizes, CI). Say plainly if it hasn't been tried on a real watch.
 - **Changes:** links to the pull requests, and the compare link `vPREV...vV`.
 
+## 6. Reply in the forum thread
+
+Meridian has one announcement thread in the Garmin Forums [Connect IQ App Showcase](https://forums.garmin.com/developer/connect-iq/f/showcase/449638/watch-face-free-meridian---a-classic-analog-face-with-3-sub-dials-you-set-up-yourself). Once the public Store page shows the new version, so readers can get it, add a reply there:
+
+- Start with the version and one line on what it's about, then what changed, in plain words and in your own voice, as in the opening post. Leave out tests and other changes a user won't notice.
+- Link the [Store page](https://apps.garmin.com/apps/485b5a8d-e38a-40b5-83d1-bbfab4cd84c4) again, and answer any open questions in the thread while you're there.
+- Don't start a new thread or repost to bump the old one: the [forum rules](https://forums.garmin.com/developer/connect-iq/w/wiki/2/forum-rules) discourage it. Images can be at most 800×600.
+
+New posts can go to the moderators' queue first, so a reply may take a while to show.
+
 ## Store images
 
 The Store images are 500×500 JPG of the face alone on black, at 10:08:37 on "SUN 22 Nov", committed under `store/` (for example `store/screen-v16-1-champagne.jpg`).
