@@ -32,7 +32,7 @@
     <string id="MetricBattery">Horlogebatterij</string>
     <string id="MetricStress">Stress</string>
     <string id="MetricSteps">Stappen</string>
-    <string id="MetricFloors">Beklommen verdiepingen</string>
+    <string id="MetricFloors">Opgelopen trappen</string>
     <string id="MetricIntensity">Intensiteitsminuten (deze week)</string>
     <string id="MetricCalories">Calorieën</string>
     <string id="MetricPulseOx">Pulse Ox</string>

@@ -23,7 +23,7 @@
 
     <!-- Gauges (settings) and the new register labels; units stay in English -->
     <string id="GaugesTitle">ゲージ</string>
-    <string id="GaugesHelp">各ゲージに表示する項目を選びます。タッチスクリーン搭載のウォッチでは、ゲージを長押しすると、その項目のGarminグランスが開きます。「体力」はBody Battery（0〜100）、KCALは消費カロリー、BRPMは1分あたりの呼吸数です。「強度」は今週の運動強度の分数です。「活動」は今日の安静時の消費を超えたカロリーで、ユーザープロフィールからの推定値です。距離、高度、海面気圧、気温はウォッチの単位設定に従います（°Fのときは気圧をinHg、それ以外はhPaで表示）。「気温」はスマートフォンの天気情報による外気温です（手首のセンサーは体温の影響を受けます）。「回復」は完全に回復するまでの時間数です。VO2maxとソーラー強度はウォッチの計測値で、計測しないウォッチでは「--」になります。「--」はまだ測定値がないか、ウォッチがその項目に対応していないことを示します。</string>
+    <string id="GaugesHelp">各ゲージに表示する項目を選びます。タッチスクリーン搭載のウォッチでは、ゲージを長押しすると、その項目のGarminグランスが開きます。「体力」はBody Battery（0〜100）、KCALは消費カロリー、BRPMは1分あたりの呼吸数です。「強度」は今週の強度の高い運動時間（分）です。「活動」は今日の安静時の消費を超えたカロリーで、ユーザープロフィールからの推定値です。距離、高度、海面気圧、気温はウォッチの単位設定に従います（°Fのときは気圧をinHg、それ以外はhPaで表示）。「気温」はスマートフォンの天気情報による外気温です（手首のセンサーは体温の影響を受けます）。「回復」は完全に回復するまでの時間数です。VO2maxとソーラー強度はウォッチの計測値で、計測しないウォッチでは「--」になります。「--」はまだ測定値がないか、ウォッチがその項目に対応していないことを示します。</string>
     <string id="GaugeLeftTitle">左ゲージ（9時）</string>
     <string id="GaugeRightTitle">右ゲージ（3時）</string>
     <string id="GaugeBottomTitle">下ゲージ（6時）</string>
@@ -33,7 +33,7 @@
     <string id="MetricStress">ストレス</string>
     <string id="MetricSteps">歩数</string>
     <string id="MetricFloors">上昇階数</string>
-    <string id="MetricIntensity">運動強度（今週の分数）</string>
+    <string id="MetricIntensity">強度の高い運動時間（今週）</string>
     <string id="MetricCalories">カロリー</string>
     <string id="MetricPulseOx">パルスオキシメーター</string>
     <string id="MetricRespiration">呼吸数</string>
@@ -71,7 +71,7 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">日付窓</string>
-    <string id="DateWindowHelp">12時の窓には常に曜日と日付が表示されます。その下に表示する行を選びます。デジタル時刻と第2タイムゾーンは、ウォッチの12/24時間表示の設定に従います。第2タイムゾーンはUTCからの固定の時差で、夏時間には切り替わりません。5文字までの短い名前（例：NYC）を付けるか、空欄にすると時差を表示します。次の予定はウォッチのカレンダーから取得します。タッチスクリーン搭載のウォッチでは、長押しするとカレンダーが開きます。「--」は今後の予定がないことを示します。</string>
+    <string id="DateWindowHelp">12時の窓には常に曜日と日付が表示されます。その下に表示する行を選びます。デジタル時刻と第2タイムゾーンは、ウォッチの12/24時間表示の設定に従います。第2タイムゾーンはUTCからの固定の時差で、夏時間には切り替わりません。5文字までの短い名前（例：NYC）を付けてください。空欄にすると時差を表示します。次の予定はウォッチのカレンダーから取得します。タッチスクリーン搭載のウォッチでは、長押しするとカレンダーが開きます。「--」は今後の予定がないことを示します。</string>
     <string id="DateSlotTitle">日付の下の行</string>
     <string id="DateSlotDate">なし</string>
     <string id="DateSlotTime">デジタル時刻</string>
