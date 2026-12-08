@@ -38,11 +38,11 @@
     <string id="MetricPulseOx">펄스옥스</string>
     <string id="MetricRespiration">호흡</string>
     <string id="MetricSleep">수면 점수</string>
-    <string id="MetricDistance">거리 (오늘)</string>
+    <string id="MetricDistance">거리(오늘)</string>
     <string id="MetricActiveCalories">활동 칼로리</string>
     <string id="MetricAltitude">고도</string>
     <string id="MetricPressure">기압</string>
-    <string id="MetricTemperature">기온 (날씨)</string>
+    <string id="MetricTemperature">기온(날씨)</string>
     <string id="MetricVo2Max">VO2 max</string>
     <string id="MetricRecovery">회복 시간</string>
     <string id="MetricSolar">태양광 강도</string>
