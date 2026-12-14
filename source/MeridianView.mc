@@ -566,7 +566,6 @@ class MeridianView extends WatchUi.WatchFace {
     private const C_TICK_5    = 0xA39C8E;  // gauge end-of-scale tick
     private const C_TICK_HOUR = 0xD6CEBD;  // 5-minute marks on the minute track
     private const C_SUB_RING  = 0x1C1B18;  // subdial inner hairline (decorative)
-    private const C_DATE_EDGE = 0x3A3731;  // date window border (decorative)
     private const C_CHAMPAGNE = 0xD4B37A;
     // Always-on
     private const C_AOD_DOT   = 0x6B665C;
@@ -743,8 +742,6 @@ class MeridianView extends WatchUi.WatchFace {
     private const LABEL_DY    = 54.0;    // just below the gauge's bottom opening, clear of its end caps
     private const LABEL_MAX_W = 96.0;    // widest label before it is tightened (BATTERY fits as is)
     private const DATE_Y      = Meridian.DATE_Y;
-    private const DATE_H      = Meridian.DATE_H;
-    private const DATE_PAD    = 12.0;
     private const DATE_GAP    = 8.0;
     // Where the line under the window has its lowest ink, below its center,
     // as a share of its font's height (digits and capitals, no descenders):
@@ -794,7 +791,6 @@ class MeridianView extends WatchUi.WatchFace {
     private var _cTickMin   as Number = 0;
     private var _cTick5     as Number = 0;
     private var _cTickHour  as Number = 0;
-    private var _cDateEdge  as Number = 0;
     private var _cChampagne as Number = 0;
     private var _accents      as Array<Number> = [] as Array<Number>;
     private var _metricColors as Array<Number> = [] as Array<Number>;
@@ -959,7 +955,6 @@ class MeridianView extends WatchUi.WatchFace {
             _cTickMin   = 0xAAAAAA;
             _cTick5     = 0xAAAAAA;
             _cTickHour  = 0xFFFFFF;
-            _cDateEdge  = 0x555555;
             _cChampagne = MIP_ACCENTS[0] as Number;
             _accents      = MIP_ACCENTS as Array<Number>;
             _metricColors = MIP_METRIC_COLORS as Array<Number>;
@@ -973,7 +968,6 @@ class MeridianView extends WatchUi.WatchFace {
             _cTickMin   = C_TICK_MIN;
             _cTick5     = C_TICK_5;
             _cTickHour  = C_TICK_HOUR;
-            _cDateEdge  = C_DATE_EDGE;
             _cChampagne = C_CHAMPAGNE;
             _accents      = ACCENTS as Array<Number>;
             _metricColors = METRIC_COLORS as Array<Number>;
@@ -1487,15 +1481,14 @@ class MeridianView extends WatchUi.WatchFace {
     }
 
     // Date window at 12: "TUE" (ash, tracked) + "1 Dec" (accent), sized to the text
+    // The date and the line under it, without a frame (until 1.9.0 a
+    // rounded box was drawn around the date; the always-on view never had
+    // one). The window's height (Meridian.DATE_H) still places the line
+    // and the date's press area.
     private function drawDateWindow(dc as Dc) as Void {
         drawLine(dc, [_lineFont, _dayFont] as Array<Meridian.Font>,
             [Meridian.LINE_PX * _fontScale, DAY_PX * _fontScale] as Array<Float>, _cIvory);
-        var w = drawDateText(dc, DATE_Y, _dateFont, _accent);
-        var bw = w + 2 * DATE_PAD * _k;
-        var bh = DATE_H * _k * ((_fontScale > 1.0) ? _fontScale : 1.0);
-        dc.setColor(_cDateEdge, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
-        dc.drawRoundedRectangle(X(Meridian.C) - bw / 2, Y(DATE_Y) - bh / 2, bw, bh, 6 * _k);
+        drawDateText(dc, DATE_Y, _dateFont, _accent);
     }
 
     // The window's text centered at design y: the weekday tracked in ash,
