@@ -4,7 +4,7 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">ENERGIE</string>
     <string id="SettingsGroupTitle">Weergave</string>
-    <string id="SettingsHelp">Met het accent Ivoor blijft de secondewijzer champagnekleurig. De statuspictogrammen bij 12 uur tonen een losgekoppelde telefoon, ongelezen meldingen, Niet storen en ingestelde alarmen.</string>
+    <string id="SettingsHelp">Met het accent Ivoor blijft de secondewijzer champagnekleurig. De statuspictogrammen bij 12 uur tonen een losgekoppelde telefoon, ongelezen meldingen, Niet storen en ingestelde alarmen. Staat ‘Labels van de meters’ uit, dan toont een bijna lege horlogebatterij toch LAAG.</string>
     <string id="AccentTitle">Accentkleur</string>
     <string id="AccentChampagne">Champagne</string>
     <string id="AccentIvory">Ivoor</string>
@@ -18,6 +18,7 @@
     <string id="GaugeColorMetric">Kleur per meetwaarde</string>
     <string id="GaugeColorAccent">Accentkleur</string>
     <string id="GaugeColorIvory">Ivoor</string>
+    <string id="ShowLabelsTitle">Labels van de meters</string>
     <string id="ShowSecondsTitle">Secondewijzer</string>
     <string id="StatusIconsTitle">Statuspictogrammen</string>
     <string id="StyleSecondsIcons">Seconden en pictogrammen</string>
@@ -82,15 +83,20 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">Datumvenster</string>
-    <string id="DateWindowHelp">Het venster bij 12 uur toont altijd dag en datum; kies een regel die eronder staat. Digitale tijd en de tweede tijdzone volgen de 12/24-uursinstelling van je horloge. De tweede tijdzone is een vaste afwijking van UTC en schakelt niet over op zomertijd; geef haar een korte naam van maximaal 5 letters (bijvoorbeeld NYC) of laat de naam leeg om de afwijking te tonen. De volgende afspraak komt uit de agenda van je horloge; houd haar op horloges met touchscreen ingedrukt om de agenda te openen. -- betekent dat er geen afspraak gepland is.</string>
+    <string id="DateWindowHelp">Het venster bij 12 uur toont altijd dag en datum; kies een regel die eronder staat. Digitale tijd, de tweede tijdzone en de zonnetijden volgen de 12/24-uursinstelling van je horloge. Kies voor de tweede tijdzone een stad om haar zomertijd te volgen, of ‘Vaste afwijking van UTC’ voor een afwijking die nooit verandert. Geef haar een korte naam van maximaal 5 letters, of laat de naam leeg om de code van de stad (bijvoorbeeld NYC) of de afwijking te tonen. ‘Zonsopkomst en zonsondergang’ toont wat het eerst komt, zoals je horloge het voor je locatie berekent. De volgende afspraak komt uit de agenda van je horloge; houd haar op horloges met touchscreen ingedrukt om de agenda te openen. -- betekent dat er geen afspraak gepland is of nog geen zonnetijd bekend is.</string>
     <string id="DateSlotTitle">Regel onder de datum</string>
     <string id="DateSlotDate">Niets</string>
     <string id="DateSlotTime">Digitale tijd</string>
     <string id="DateSlotZone">Tweede tijdzone</string>
     <string id="DateSlotEvent">Volgende agenda-afspraak</string>
+    <string id="DateSlotSun">Zonsopkomst en zonsondergang</string>
     <string id="ZoneOffsetTitle">Tweede tijdzone (afwijking van UTC)</string>
+    <string id="ZoneCityTitle">Tweede tijdzone</string>
+    <string id="ZoneCityFixed">Vaste afwijking van UTC</string>
     <string id="ZoneLabelTitle">Naam van de tweede tijdzone</string>
     <string id="LabelNext">VOLG.</string>
+    <string id="LabelSunrise">OPKOMST</string>
+    <string id="LabelSunset">ONDERGANG</string>
     <!-- Second time zone offsets (settings list). Not translated. -->
     <string id="ZoneUtcM720">UTC−12</string>
     <string id="ZoneUtcM660">UTC−11</string>
@@ -130,4 +136,43 @@
     <string id="ZoneUtcP765">UTC+12:45</string>
     <string id="ZoneUtcP780">UTC+13</string>
     <string id="ZoneUtcP840">UTC+14</string>
+    <!-- Second time zone cities (settings list, ZoneCity), in Meridian.CITY_CODES order -->
+    <string id="CityHNL">Honolulu</string>
+    <string id="CityANC">Anchorage</string>
+    <string id="CityLAX">Los Angeles</string>
+    <string id="CityDEN">Denver</string>
+    <string id="CityPHX">Phoenix</string>
+    <string id="CityCHI">Chicago</string>
+    <string id="CityMEX">Mexico-Stad</string>
+    <string id="CityNYC">New York</string>
+    <string id="CitySCL">Santiago</string>
+    <string id="CitySAO">São Paulo</string>
+    <string id="CityBUE">Buenos Aires</string>
+    <string id="CityLON">Londen</string>
+    <string id="CityPAR">Parijs</string>
+    <string id="CityBER">Berlijn</string>
+    <string id="CityCAI">Caïro</string>
+    <string id="CityATH">Athene</string>
+    <string id="CityJNB">Johannesburg</string>
+    <string id="CityIST">Istanboel</string>
+    <string id="CityMOW">Moskou</string>
+    <string id="CityDXB">Dubai</string>
+    <string id="CityKHI">Karachi</string>
+    <string id="CityDEL">New Delhi</string>
+    <string id="CityKTM">Kathmandu</string>
+    <string id="CityDAC">Dhaka</string>
+    <string id="CityRGN">Yangon</string>
+    <string id="CityBKK">Bangkok</string>
+    <string id="CityJKT">Jakarta</string>
+    <string id="CitySIN">Singapore</string>
+    <string id="CityHKG">Hongkong</string>
+    <string id="CityBJS">Peking</string>
+    <string id="CityTPE">Taipei</string>
+    <string id="CityPER">Perth</string>
+    <string id="CitySEL">Seoel</string>
+    <string id="CityTYO">Tokio</string>
+    <string id="CityADL">Adelaide</string>
+    <string id="CityBNE">Brisbane</string>
+    <string id="CitySYD">Sydney</string>
+    <string id="CityAKL">Auckland</string>
 </strings>

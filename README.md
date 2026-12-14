@@ -4,7 +4,7 @@ A three-register analog watch face for round-screen Garmin watches, AMOLED and M
 
 ## Face
 
-The date window ("TUE 1 Dec": weekday in the label color, day and short month in the accent color) sits at 12. The month name follows the watch language; Chinese and Japanese read "12月1日", Korean "12월 1일". A line under it can show the digital time, a second time zone or your next calendar event (see [Date window](#date-window)). The three registers at 9, 3 and 6 o'clock each show a metric chosen in settings (see [Settings](#settings)); by default heart rate, Body Battery and watch battery. `--` means no reading yet, or a metric the watch doesn't offer.
+The date window ("TUE 1 Dec": weekday in the label color, day and short month in the accent color) sits at 12. The month name follows the watch language; Chinese and Japanese read "12月1日", Korean "12월 1일". A line under it can show the digital time, a second time zone, your next calendar event or the next sunrise or sunset (see [Date window](#date-window)). The three registers at 9, 3 and 6 o'clock each show a metric chosen in settings (see [Settings](#settings)); by default heart rate, Body Battery and watch battery. `--` means no reading yet, or a metric the watch doesn't offer.
 
 | Metric | Label | Gauge | Color |
 |---|---|---|---|
@@ -101,6 +101,7 @@ Edit in the Connect IQ app or Garmin Connect, or on the watch (or in the simulat
 | Gauges | Bottom gauge (6 o'clock) | Any metric | Watch battery |
 | Appearance | Accent color | Champagne, Ivory, Sky, Rose, Sage, Gold, Lavender, Silver | Champagne |
 | Appearance | Gauge color | Each metric's color, Accent color, Ivory | Each metric's color |
+| Appearance | Gauge labels | On / Off | On |
 | Appearance | Seconds hand | On / Off | On |
 | Appearance | Status icons | On / Off | On |
 | Wrist down (MIP only) | Seconds hand | On / Off | Off |
@@ -120,25 +121,31 @@ The accent color is used for the 12 o'clock bar, date number, seconds hand and c
 
 **Gauge color** sets the color of the three registers' gauge arcs and icons: each metric's own color (the table above; MIP watches use their palette's), the accent color, or ivory (white on MIP), the color of the values. The low-battery amber still overrides it. `Meridian.gaugeColor` picks the color, and the values are the `Meridian.G_*` constants, so new choices go at the end of the list. Only the phone app and the on-watch menu offer it: the watch face editor on the fēnix 8 and Venu 4 has the style and accent color only.
 
+**Gauge labels** off leaves out the label under each register ("BPM", "ENERGY"), for a plainer face: the gauge's opening at the bottom stays, and nothing else moves. The icon still says which metric a register shows, but the units that only the label gives go too (KM or MI, M or FT, HPA or INHG). A watch battery at 20% or less still reads "LOW", so the warning is never shown in color alone (`Meridian.registerLabel`). Like Gauge color, it is in the phone app and the on-watch menu only.
+
 ### Date window
 
 The window at 12 always shows the weekday, day and short month. The **Date window** settings group can add a line under it, without a frame: the label part in the ash label color, the time or event in ivory (white on MIP). Always-on (AMOLED) shows the same line in the dim always-on color, and MIP low power keeps it too.
 
 | Setting | Options | Default |
 |---|---|---|
-| Line under the date | Nothing, Digital time, Second time zone, Next calendar event | Nothing |
-| Second time zone (UTC offset) | UTC−12 to UTC+14, including the half- and quarter-hour zones | UTC |
-| Second time zone name | Up to 5 letters (such as NYC); empty shows the offset | Empty |
+| Line under the date | Nothing, Digital time, Second time zone, Next calendar event, Sunrise and sunset | Nothing |
+| Second time zone | Fixed UTC offset, or one of 38 cities that follow their daylight saving time | Fixed UTC offset |
+| Second time zone (UTC offset) | UTC−12 to UTC+14, including the half- and quarter-hour zones; used with Fixed UTC offset | UTC |
+| Second time zone name | Up to 5 letters; empty shows the city's code (such as NYC) or the offset | Empty |
 
 | Choice | Line under `TUE 1 Dec` |
 |---|---|
 | Nothing | (none) |
 | Digital time | The time, in the watch's 12/24-hour setting (no AM/PM), e.g. `14:05` |
-| Second time zone | The zone's name (or its offset) and the time there, e.g. `NYC 9:05`, `UTC+5:30 18:35` |
+| Second time zone | The zone's name (or the city's code, or the offset) and the time there, e.g. `NYC 9:05`, `UTC+5:30 18:35` |
 | Next calendar event | "NEXT" and the value of Garmin's calendar events complication (`COMPLICATION_TYPE_CALENDAR_EVENTS`), as Garmin formats it, e.g. `NEXT 15:30`; a title too long for the line is cut with "…" |
+| Sunrise and sunset | Whichever comes next, e.g. `SUNRISE 6:42`, then from sunrise `SUNSET 17:48` |
 
 - The times come from `Gregorian.info`, or `Gregorian.utcInfo` plus the offset; 12/24 hours from `System.getDeviceSettings().is24Hour`.
-- The second time zone is a fixed offset from UTC: Connect IQ has no time zone database, so it doesn't follow daylight saving there.
+- **Second time zone cities.** The cities, west to east: Honolulu, Anchorage, Los Angeles, Denver, Phoenix, Chicago, Mexico City, New York, Santiago, São Paulo, Buenos Aires, London, Paris, Berlin, Cairo, Athens, Johannesburg, Istanbul, Moscow, Dubai, Karachi, New Delhi, Kathmandu, Dhaka, Yangon, Bangkok, Jakarta, Singapore, Hong Kong, Beijing, Taipei, Perth, Seoul, Tokyo, Adelaide, Brisbane, Sydney and Auckland. Each has an IATA city or airport code (`Meridian.CITY_CODES`, shown when the zone has no name), its standard offset (`CITY_STD`) and a daylight saving rule (`CITY_DST`): none, US and Canada, the EU and UK, south-east Australia, New Zealand, Chile or Egypt. `Meridian.isDst` works out the rule's changes for the year, to the minute, and the face works the offset out again at each quarter hour. A city's setting value is its index + 1 (0 is Fixed UTC offset), so new cities go at the end of the lists, with their names in every `strings.xml`; `tools/check_resources.py` checks the tables and the setting have one entry per city and the label fonts have the codes' characters.
+- The rules are in the code, not taken from the watch: `Gregorian.localMoment` looks a location's time zone up in the firmware's own database, but the simulator's (SDK 9.3) is out of date, with daylight saving still in Mexico City (ended 2022) and none in Cairo (back since 2023), and a watch's may be too. The unit tests check each rule at its 2026 changes, and the rules were checked against the IANA time zone database (2026f) every 15 minutes from 2024 to 2032 for all 38 cities. If a country changes its rules, the table needs an update and a new release. Fixed UTC offset never changes, as before.
+- **Sunrise and sunset** come from Garmin's sunrise and sunset complications (`COMPLICATION_TYPE_SUNRISE`, `COMPLICATION_TYPE_SUNSET`: seconds after local midnight, worked out by the watch for where it last knew it was), subscribed only while the line shows them. `Meridian.sunEvent` shows the one due soonest, counting past midnight: after sunset that is the sunrise (today's time, within a minute or two of tomorrow's), and a sunset after midnight in a far-north summer still comes first. `--` until the watch has a time. On touchscreen watches, press and hold the date or the line to open the sunrise glance, on watches that have one. In the simulator the times are for its default position, or one set under Settings → Set Position, in the computer's time zone.
 - The calendar complication is subscribed only while the line shows it. It shows `--` when there's no upcoming event, or on a watch or firmware without the complication. On touchscreen watches, press and hold the date or the line to open the calendar glance. The date's press area reaches down to the tops of the 9 and 3 o'clock registers; where they overlap, the register wins, even when it shows distance, which has no glance of its own.
 - Window and line are in the static layer. With a time shown, the layer is redrawn once a minute to update it (instead of once a day).
 - The window doesn't move, so the status icons above it stay clear. The line sits 6 px under the window (which grows with Font Scale above 1.0), between the tops of the 9 and 3 o'clock gauges. Its room is the gap between the two gauge rings at the height of its lowest ink, less 4 px each side (`Meridian.lineRoom`): about 154 px at the default text size on the 454 px design, 112 px at 1.4×, at most 180. On watches without vector fonts its height is measured from the system font.
@@ -152,7 +159,7 @@ Audited against WCAG 2.1 AA, adapted for a watch face.
 - **Text size:** all text follows the watch's Font Scale setting (Settings → Display; 0.8–1.4× on Venu 4). Register labels scale up to 1.15× so they still fit between the registers and the hour indices. At the default size, values are about 2 mm tall and labels about 1.3 mm on the 45mm.
 - **Contrast:** text is at least 6:1 on black. Graphics needed to read the face are at least 3:1: minute ticks are `#8A8478` (5.7:1; the 3:1 minimum was near-invisible on a real Venu 4), and each gauge's dim track ends in a 7.7:1 tick that marks the top of the scale. The register hairlines and date-window border are decorative. On MIP the metric and accent colors are all at least 4:1 (indigo `#5555FF` is the lowest), labels and ticks `#AAAAAA` 9:1; the `#555555` tracks are decorative, like the AMOLED ones.
 - **Status icons** are in the label color (`#8F897D` on AMOLED, `#AAAAAA` on MIP), the notification count in the value color and the weekday font. Each status has its own shape, so none relies on color.
-- **Not color alone:** at 20% or less the battery label reads "LOW" as well as turning amber. In always-on mode the battery's icon and percentage turn dim amber; the percentage itself is the text cue there.
+- **Not color alone:** at 20% or less the battery label reads "LOW" as well as turning amber, even with Gauge labels off. In always-on mode the battery's icon and percentage turn dim amber; the percentage itself is the text cue there.
 - **Hands over values:** the hour and minute hands sit on a 2 px black halo, so digits underneath stay distinct from the hand.
 - **Language:** labels and settings are translated into German, French, Spanish, Italian, Portuguese, Dutch, Japanese, Korean and Simplified/Traditional Chinese (`resources-<lang>/strings`). The unit labels BPM, KCAL, SPO2 and BRPM stay in English. The Body Battery register is labelled "ENERGY" (Japanese "体力"), which fits under the register and says what the 0–100 score measures; the settings help text ties it to Body Battery. These translations have not been reviewed by native speakers yet. Chinese, Japanese and Korean text uses the watch's own CJK vector fonts at the same size as the Latin labels; Thai, Arabic and Hebrew use the system font for the watch's language, which keeps letter shaping and right-to-left order.
 - **Motion:** no flashing; the seconds hand can be turned off.
@@ -163,7 +170,7 @@ Audited against WCAG 2.1 AA, adapted for a watch face.
 The description on the Connect IQ Store listing, exactly as it is there: paste it as it is, since the line breaks and `•` bullets are part of it. It covers what the face itself can't explain. Change it here, in the pull request that changes what it describes, then on the Store at the next release ([RELEASE.md](RELEASE.md)).
 
 ```text
-Meridian is a three-register analog face with the date at 12, and, if you like, the digital time, a second time zone or your next calendar event under it. Choose what each register shows: heart rate, Body Battery, watch battery, stress, steps, floors, intensity minutes, calories, active calories, distance, Pulse Ox, respiration, sleep score, altitude, barometric pressure, temperature, VO2 max, recovery time or solar intensity. By default they show heart rate, Body Battery and watch battery.
+Meridian is a three-register analog face with the date at 12, and, if you like, the digital time, a second time zone, your next calendar event or the next sunrise or sunset under it. Choose what each register shows: heart rate, Body Battery, watch battery, stress, steps, floors, intensity minutes, calories, active calories, distance, Pulse Ox, respiration, sleep score, altitude, barometric pressure, temperature, VO2 max, recovery time or solar intensity. By default they show heart rate, Body Battery and watch battery.
 
 On touchscreen watches, press and hold a register to open that metric's Garmin glance. "--" means there's no reading yet, or your watch doesn't offer that metric. "ENERGY" is your Garmin Body Battery, an energy score from 0–100. When the watch battery is at 20% or less, its register turns amber and reads "LOW".
 
@@ -171,9 +178,10 @@ Settings (in the Connect IQ app, or on the watch: press and hold the face, then 
 • Gauges: the metric for the left, right and bottom register
 • Accent color: Champagne, Ivory, Sky, Rose, Sage, Gold, Lavender or Silver
 • Gauge color: each metric's own color, the accent color or ivory
+• Gauge labels: on or off (a low battery still reads "LOW")
 • Seconds hand: on or off
 • Status icons: on or off
-• Date window: a line under the date with the digital time, a second time zone or your next calendar event, and the second time zone's UTC offset and name (the name only in the app)
+• Date window: a line under the date with the digital time, a second time zone, your next calendar event or the next sunrise or sunset; for the second time zone, one of 38 cities that follow their daylight saving time or a fixed UTC offset, and a short name (the name only in the app)
 • Wrist down (MIP watches only): keep the seconds hand moving when your wrist is down
 • Always-on metrics (AMOLED watches only): show or hide the row of your three metrics in always-on mode
 
@@ -208,6 +216,8 @@ Only the metrics on the face are read or subscribed to (`MeridianData.mc`). Hear
 | VO2 max | VO2 max (run) complication, falling back to `UserProfile.vo2maxRunning` |
 | Recovery time | The recovery-time complication (minutes remaining, shown as whole hours rounded up), falling back to `ActivityMonitor.getInfo().timeToRecovery` (hours). The complication comes first because the SDK documents it as the time remaining, the same figure as the Recovery glance, and `timeToRecovery` only as the time to recovery from the last activity |
 | Solar intensity | `System.getSystemStats().solarIntensity`, falling back to the solar input complication. Watches without a solar lens show `--` |
+| Sunrise, sunset | Their complications (`COMPLICATION_TYPE_SUNRISE`, `COMPLICATION_TYPE_SUNSET`), only while the line under the date shows them |
+| Second time zone | `Time.now()` plus the city's offset under its daylight saving rule (`Meridian.cityOffset`), or the fixed offset |
 | Status icons | `System.getDeviceSettings()`: `phoneConnected`, `notificationCount`, `doNotDisturb` (checked with `has`), `alarmCount`. Read every 5 seconds and when the wrist is raised; the icons sit in the static layer, so only a change redraws it |
 
 Press-and-hold opens each metric's complication with `Complications.exitTo`.
@@ -242,7 +252,7 @@ resources-labels-260/fonts/      the same for the Forerunner 255/255 Music
 resources-mip/settings/          MIP watches only: the "Wrist down" group (seconds hand in low power)
 resources-amoled/settings/       AMOLED watches only: the "Always-on" group (the always-on metrics row)
 tools/bmfont.swift               renders a TTF to a BMFont (.fnt + .png) for those
-tools/check_resources.py         checks settings lists, the on-watch menu, translations and label glyphs (CI)
+tools/check_resources.py         checks settings lists, the on-watch menu, translations, label glyphs and city tables (CI)
 tools/check_package_settings.py  checks each watch's build in the Store package: settings, editor code (CI)
 tools/ci_unit_tests.sh           runs the unit tests in the simulator on a virtual display (CI)
 tools/run_tests.sh               builds and runs the unit tests in the simulator locally; exit 1 on a failure
@@ -261,7 +271,7 @@ swift tools/bmfont.swift "$TTF" 11 "$CH" resources-labels-260/fonts label_small
 
 The sizes match what `Graphics.getVectorFont` gets on other watches: `LABEL_PX` (24) times the screen scale, and 0.82× that.
 
-These fonts have only the characters in `CH`. They draw the register labels and, in the line under the date window, its label ("NEXT", a time zone name or offset such as "UTC+5:30"), sometimes a time, and "…" where a label is cut; hence `+ - : . …` (also the period in "SUIV.", "PROSS.", "PRÓX."). A Latin-script label (`Label*` strings, in any language) must use only those characters, or add the missing ones to `CH` and regenerate: a character without a glyph draws as nothing on the Forerunner 255 family. CJK labels are not affected (they use the system font there).
+These fonts have only the characters in `CH`. They draw the register labels and, in the line under the date window, its label ("NEXT", "SUNRISE", a time zone name, city code or offset such as "UTC+5:30"), sometimes a time, and "…" where a label is cut; hence `+ - : . …` (also the period in "SUIV.", "PROSS.", "PRÓX."). A Latin-script label (`Label*` strings, in any language) must use only those characters, or add the missing ones to `CH` and regenerate: a character without a glyph draws as nothing on the Forerunner 255 family. CJK labels are not affected (they use the system font there).
 
 All geometry in `MeridianView.mc` is written in a 454 px design space (the 45mm screen) and scaled at draw time, so the 41mm (390 px) gets the same layout. Text sizes are set for the watch's 326 ppi screen (about 13 px per mm), not copied from the design's px: the simulator shows pixels 1:1 on a monitor, so text that looks fine there can be under a millimetre tall on the wrist.
 
@@ -313,7 +323,7 @@ Read the result from the summary at the end (`PASSED (passed=16, failed=0, error
 
 ### CI
 
-`.github/workflows/build.yml` first runs `tools/check_resources.py`: the three register settings must offer the same list with one entry per metric, each translation must have exactly the string ids the English strings have (an untranslated string fails, rather than showing in English), and every label that Roboto would draw (the registers' and the date line's "NEXT"), in every language, must use only characters the bundled bitmap label fonts have, as must default time zone names, times and the "…" of a cut label. The on-watch Customize menu must offer the same lists, in the same order, and an item for every setting, and the watch face editor's accent colors must match the accent list and `MeridianEditor.COLORS`. This job needs no secrets, so it also runs on pull requests from forks. Run it locally with `python3 tools/check_resources.py`.
+`.github/workflows/build.yml` first runs `tools/check_resources.py`: the three register settings must offer the same list with one entry per metric, each translation must have exactly the string ids the English strings have (an untranslated string fails, rather than showing in English), and every label that Roboto would draw (the registers' and the date line's "NEXT", "SUNRISE" and "SUNSET"), in every language, must use only characters the bundled bitmap label fonts have, as must default time zone names, the cities' codes, times and the "…" of a cut label. The second time zone's city tables and the ZoneCity setting must have one entry per city. The on-watch Customize menu must offer the same lists, in the same order, and an item for every setting, and the watch face editor's accent colors must match the accent list and `MeridianEditor.COLORS`. This job needs no secrets, so it also runs on pull requests from forks. Run it locally with `python3 tools/check_resources.py`.
 
 It then builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts), and then the Store package for every watch in the manifest (`monkeyc -e -r`), as the upload does: a Complications type or other API that one model's SDK lacks fails only on that model, as sleep score once did on the Forerunner 265S. `tools/check_package_settings.py` then checks that package build by build, from its own `manifest.xml` and the SDK's device files: every build has its `.prg` and a settings file that is valid JSON and offers every setting in `settings.xml`; MIP screens, and only they, get the Wrist down group, and AMOLED screens, and only they, the Always-on group; the builds for Connect IQ 6.0.3 or newer, and only they, have the watch face editor code (a watch left out of the editor list in `monkey.jungle` would have no way to change settings on the watch, as with the Venu 4 in 1.8.0); and every watch in `manifest.xml` has all its part numbers in the package. `monkeyc` passes with any of these problems. The package is a 7-Zip file since SDK 9.3, so the script unpacks it with `bsdtar` (macOS has it) or `7z`. Run it locally with `python3 tools/check_package_settings.py bin/Meridian.iq`. It also compiles the unit tests and runs them on `venu445mm` in the simulator, on a virtual display (Xvfb), with `tools/ci_unit_tests.sh`. That runs in an Ubuntu 22.04 container pinned by digest (`TEST_IMAGE`), because the Linux simulator links `libwebkit2gtk-4.0`, which the runner's newer Ubuntu no longer ships. The step fails unless the summary says every test ran and passed, so a failing test, a crash, a hang or a run with no tests all fail the build. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, deletes the login token from the runner (the simulator doesn't need it), and signs with a throwaway key. Pull requests from forks skip the build, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
 

@@ -13,13 +13,17 @@
    line's "NEXT" and second time zone name) with bundled bitmap fonts
    (resources-labels-*), which have only some characters: every label that
    Roboto would draw, in every language, and every character of a default
-   time zone name ("UTC+5:30"), must be in those fonts. A missing glyph
-   draws as nothing.
+   time zone name ("UTC+5:30", or a city's code such as "NYC"), must be in
+   those fonts. A missing glyph draws as nothing.
 4. The on-watch Customize menu (source/MeridianSettings.mc) offers the
    same choices as settings.xml: each list's labels in the same order,
    ZONE_OFFSETS equal to the ZoneOffset values, and an item for every
    setting except the ones that need typing (alphaNumeric).
-5. Garmin's watch face editor (resources/configs/watchface.xml) offers the
+5. The second time zone's city tables in source/MeridianView.mc
+   (CITY_CODES, CITY_STD, CITY_DST) have one entry per city, and the
+   ZoneCity setting one more (the fixed offset first): the setting's value
+   i + 1 is city i. Codes are 1-5 characters, like a zone name.
+6. Garmin's watch face editor (resources/configs/watchface.xml) offers the
    accent colors of the AccentColor list, with the same labels in the same
    order and the colors in MeridianEditor.COLORS, and styles 1-4, which
    MeridianEditor.mc maps to the seconds hand and status icons.
@@ -54,6 +58,15 @@ def metric_count():
     return int(m.group(1))
 
 
+def const_list(name):
+    """The items of a const array in source/MeridianView.mc, as text."""
+    src = open(path("source", "MeridianView.mc"), encoding="utf-8").read()
+    m = re.search(r"const\s+%s\s*=\s*\[(.*?)\];" % name, src, re.S)
+    if not m:
+        sys.exit(f"{name} not found in source/MeridianView.mc")
+    return [i.strip().strip('"') for i in m.group(1).split(",") if i.strip()]
+
+
 def strings(file):
     return {s.get("id"): (s.text or "") for s in ET.parse(file).getroot().iter("string")}
 
@@ -66,7 +79,7 @@ def roboto_text(s):
 
 
 def check_watch_menu(problems):
-    """Item 4: the on-watch menu against settings.xml (and resources-mip)."""
+    """Item 4: the on-watch menu against settings.xml (and resources-mip, resources-amoled)."""
     src = open(path("source", "MeridianSettings.mc"), encoding="utf-8").read()
     files = [path("resources", "settings", "settings.xml")] + \
         sorted(glob.glob(path("resources-*", "settings", "settings.xml")))
@@ -110,7 +123,7 @@ def check_watch_menu(problems):
 
 
 def check_editor(problems):
-    """Item 5: watchface.xml against settings.xml and MeridianEditor.mc."""
+    """Item 6: watchface.xml against settings.xml and MeridianEditor.mc."""
     src = open(path("source", "MeridianEditor.mc"), encoding="utf-8").read()
     conf = ET.parse(path("resources", "configs", "watchface.xml")).getroot().find("watchface-config")
     if conf is None:
@@ -178,6 +191,10 @@ def main():
         if missing:
             problems.append(f"{os.path.relpath(font, ROOT)}: no glyphs for {missing}, "
                             f"used by time zone names such as \"UTC+5:30\", times and cut labels")
+        missing = sorted({c for code in const_list("CITY_CODES") for c in code if ord(c) not in have})
+        if missing:
+            problems.append(f"{os.path.relpath(font, ROOT)}: no glyphs for {missing}, "
+                            f"used by the city codes in CITY_CODES")
     for file in [path("resources", "strings", "strings.xml")] + translations:
         for sid, text in strings(file).items():
             if not sid.startswith("Label") or sid in NOT_REGISTER_LABELS or not roboto_text(text):
@@ -190,6 +207,25 @@ def main():
 
     # 4. On-watch Customize menu
     menu_settings = check_watch_menu(problems)
+
+    # 5. Second time zone cities
+    codes = const_list("CITY_CODES")
+    for name in ("CITY_STD", "CITY_DST"):
+        if len(const_list(name)) != len(codes):
+            problems.append(f"MeridianView.mc: {name} has {len(const_list(name))} entries, "
+                            f"CITY_CODES {len(codes)}")
+    bad = [c for c in codes if not 1 <= len(c) <= 5]
+    if bad:
+        problems.append(f"MeridianView.mc: city codes {bad} are not 1-5 characters")
+    for setting in ET.parse(path("resources", "settings", "settings.xml")).getroot().iter("setting"):
+        if setting.get("propertyKey") == "@Properties.ZoneCity":
+            n_entries = len(list(setting.iter("listEntry")))
+            if n_entries != len(codes) + 1:
+                problems.append(f"settings.xml: ZoneCity has {n_entries} entries, "
+                                f"expected {len(codes) + 1} (the fixed offset and {len(codes)} cities)")
+            break
+    else:
+        problems.append("settings.xml: no ZoneCity setting")
     check_editor(problems)
 
     for p in problems:
@@ -198,7 +234,7 @@ def main():
         return 1
     print(f"Resources OK: {len(GAUGES)} register lists of {n} metrics, "
           f"{len(translations)} translations, {len(fonts)} label fonts, "
-          f"on-watch menu for {menu_settings} settings, watch face editor")
+          f"on-watch menu for {menu_settings} settings, {len(codes)} cities, watch face editor")
     return 0
 
 

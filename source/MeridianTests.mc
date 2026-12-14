@@ -5,8 +5,10 @@ import Toybox.Test;
 import Toybox.UserProfile;
 
 // Unit tests: pure helpers (text, values, press areas, Body Battery
-// stand-ins, the seconds hand's redraw box), the per-metric tables and MeridianData's arithmetic (gauge
-// fractions, calories, recovery). Built only with --unit-test (CI
+// stand-ins, the seconds hand's redraw box, the second time zone's
+// daylight saving, the next sun time, labels), the per-metric and city
+// tables and MeridianData's arithmetic (gauge fractions, calories,
+// recovery). Built only with --unit-test (CI
 // type-checks them); run them with tools/run_tests.sh, see README.
 
 function sameStrings(a as Array<String>, b as Array<String>) as Boolean {
@@ -181,7 +183,8 @@ function testSecondsBox(logger as Logger) as Boolean {
 // default (check_resources.py compares the lists with settings.xml)
 (:test)
 function testSettingsMenuLists(logger as Logger) as Boolean {
-    var keys = ["AccentColor", "GaugeColor", "GaugeLeft", "GaugeRight", "GaugeBottom", "DateSlot", "ZoneOffset"] as Array<String>;
+    var keys = ["AccentColor", "GaugeColor", "GaugeLeft", "GaugeRight", "GaugeBottom", "DateSlot", "ZoneCity",
+                "ZoneOffset"] as Array<String>;
     for (var i = 0; i < keys.size(); i++) {
         var c = MeridianSettings.choices(keys[i]);
         if (c[0].size() != c[1].size() || c[0].size() == 0) {
@@ -198,6 +201,9 @@ function testSettingsMenuLists(logger as Logger) as Boolean {
     Test.assert(MeridianSettings.defaultValue("GaugeRight") == 1);
     Test.assert(MeridianSettings.defaultValue("GaugeBottom") == 2);
     Test.assert(MeridianSettings.defaultValue("ZoneOffset") == 0);
+    // The fixed offset, then one entry per city (setting value i + 1 is city i)
+    Test.assert(MeridianSettings.choices("ZoneCity")[0].size() == Meridian.CITY_CODES.size() + 1);
+    Test.assert(MeridianSettings.defaultValue("ZoneCity") == 0);
     // UTC is in the offsets, so an unset ZoneOffset has a choice to show
     Test.assert((MeridianSettings.ZONE_OFFSETS as Array<Number>).indexOf(0) >= 0);
     return true;
@@ -376,5 +382,127 @@ function testGaugeColor(logger as Logger) as Boolean {
     Test.assert(Meridian.gaugeColor(Meridian.G_IVORY, metric, accent, ivory) == ivory);
     // The list values are the setting's: never renumbered
     Test.assert(Meridian.G_METRIC == 0 && Meridian.G_ACCENT == 1 && Meridian.G_IVORY == 2);
+    return true;
+}
+
+// Minutes since 1970 (UTC) of a date and time, for the DST tests
+function utcMinutes(y as Number, m as Number, d as Number, h as Number, min as Number) as Number {
+    return Meridian.daysFromCivil(y, m, d) * 1440 + h * 60 + min;
+}
+
+(:test)
+function testCivilDays(logger as Logger) as Boolean {
+    Test.assert(Meridian.daysFromCivil(1970, 1, 1) == 0);
+    Test.assert(Meridian.daysFromCivil(1969, 12, 31) == -1);
+    Test.assert(Meridian.daysFromCivil(2000, 3, 1) == 11017);
+    Test.assert(Meridian.daysFromCivil(2026, 12, 14) == 20801);
+    Test.assert(Meridian.weekday(0) == 4);                                      // Thursday
+    Test.assert(Meridian.weekday(-1) == 3);
+    Test.assert(Meridian.weekday(Meridian.daysFromCivil(2026, 12, 14)) == 1);   // Monday
+    // 2026: US DST from March 8, EU's to October 25, Egypt's from April 24
+    Test.assert(Meridian.onOrAfter(2026, 3, 8, 0) == Meridian.daysFromCivil(2026, 3, 8));
+    Test.assert(Meridian.onOrAfter(2026, 11, 1, 0) == Meridian.daysFromCivil(2026, 11, 1));
+    Test.assert(Meridian.lastOf(2026, 3, 0) == Meridian.daysFromCivil(2026, 3, 29));
+    Test.assert(Meridian.lastOf(2026, 10, 0) == Meridian.daysFromCivil(2026, 10, 25));
+    Test.assert(Meridian.lastOf(2026, 4, 5) == Meridian.daysFromCivil(2026, 4, 24));
+    Test.assert(Meridian.lastOf(2026, 10, 4) == Meridian.daysFromCivil(2026, 10, 29));
+    Test.assert(Meridian.lastOf(2026, 12, 4) == Meridian.daysFromCivil(2026, 12, 31));
+    return true;
+}
+
+// Each rule a minute before and at its 2026 changes (UTC), as in the IANA
+// time zone database (2026f)
+(:test)
+function testDstRules(logger as Logger) as Boolean {
+    // [city code, start (UTC), end (UTC)]. North and south alike: standard
+    // time just before the start, daylight time from it and just before
+    // the end, standard time from the end.
+    var cases = [
+        ["NYC", [2026, 3, 8, 7, 0], [2026, 11, 1, 6, 0]],
+        ["LAX", [2026, 3, 8, 10, 0], [2026, 11, 1, 9, 0]],
+        ["LON", [2026, 3, 29, 1, 0], [2026, 10, 25, 1, 0]],
+        ["ATH", [2026, 3, 29, 1, 0], [2026, 10, 25, 1, 0]],
+        ["CAI", [2026, 4, 23, 22, 0], [2026, 10, 29, 21, 0]],
+        ["SYD", [2026, 10, 3, 16, 0], [2026, 4, 4, 16, 0]],
+        ["ADL", [2026, 10, 3, 16, 30], [2026, 4, 4, 16, 30]],
+        ["AKL", [2026, 9, 26, 14, 0], [2026, 4, 4, 14, 0]],
+        ["SCL", [2026, 9, 6, 4, 0], [2026, 4, 5, 3, 0]]
+    ];
+    for (var i = 0; i < cases.size(); i++) {
+        var c = cases[i] as Array;
+        var city = (Meridian.CITY_CODES as Array<String>).indexOf(c[0] as String);
+        var std = Meridian.CITY_STD[city] as Number;
+        var a = c[1] as Array<Number>;
+        var b = c[2] as Array<Number>;
+        var on = utcMinutes(a[0], a[1], a[2], a[3], a[4]);
+        var off = utcMinutes(b[0], b[1], b[2], b[3], b[4]);
+        var got = [Meridian.cityOffset(city, on - 1, 2026), Meridian.cityOffset(city, on, 2026),
+                   Meridian.cityOffset(city, off - 1, 2026), Meridian.cityOffset(city, off, 2026)];
+        var want = [std, std + 60, std + 60, std];
+        if (!sameNumbers(got as Array<Number>, want as Array<Number>)) {
+            logger.debug((c[0] as String) + ": " + got.toString() + ", expected " + want.toString());
+            return false;
+        }
+    }
+    // Southern summer across New Year: Sydney on daylight time on both sides
+    var syd = (Meridian.CITY_CODES as Array<String>).indexOf("SYD");
+    Test.assert(Meridian.cityOffset(syd, utcMinutes(2026, 12, 31, 23, 0), 2026) == 660);
+    Test.assert(Meridian.cityOffset(syd, utcMinutes(2027, 1, 1, 1, 0), 2027) == 660);
+    // No daylight saving: the standard offset all year
+    var rgn = (Meridian.CITY_CODES as Array<String>).indexOf("RGN");
+    Test.assert(Meridian.cityOffset(rgn, utcMinutes(2026, 7, 1, 0, 0), 2026) == 390);
+    var mex = (Meridian.CITY_CODES as Array<String>).indexOf("MEX");
+    Test.assert(Meridian.cityOffset(mex, utcMinutes(2026, 7, 1, 0, 0), 2026) == -360);
+    return true;
+}
+
+(:test)
+function testCityTables(logger as Logger) as Boolean {
+    var n = Meridian.CITY_CODES.size();
+    Test.assert(Meridian.CITY_STD.size() == n && Meridian.CITY_DST.size() == n);
+    for (var i = 0; i < n; i++) {
+        var code = Meridian.CITY_CODES[i] as String;
+        // Shown as the zone's name: at most 5 characters, capitals
+        Test.assert(code.length() >= 1 && code.length() <= 5 && code.equals(code.toUpper()));
+        var rule = Meridian.CITY_DST[i] as Number;
+        Test.assert(rule >= Meridian.DST_NONE && rule <= Meridian.DST_EGYPT);
+        // Every standard offset is one the ZoneOffset list offers
+        if ((MeridianSettings.ZONE_OFFSETS as Array<Number>).indexOf(Meridian.CITY_STD[i] as Number) < 0) {
+            logger.debug(code + ": offset " + Meridian.CITY_STD[i] + " not in ZONE_OFFSETS");
+            return false;
+        }
+    }
+    return true;
+}
+
+(:test)
+function testSunEvent(logger as Logger) as Boolean {
+    var rise = 6 * 3600;
+    var set = 18 * 3600;
+    Test.assert(Meridian.sunEvent(5 * 3600, rise, set) == Meridian.SUN_RISE);
+    Test.assert(Meridian.sunEvent(rise, rise, set) == Meridian.SUN_RISE);         // its own minute
+    Test.assert(Meridian.sunEvent(rise + 60, rise, set) == Meridian.SUN_SET);
+    Test.assert(Meridian.sunEvent(set - 60, rise, set) == Meridian.SUN_SET);
+    Test.assert(Meridian.sunEvent(set + 60, rise, set) == Meridian.SUN_RISE);     // tomorrow's
+    Test.assert(Meridian.sunEvent(23 * 3600, rise, set) == Meridian.SUN_RISE);
+    // Far north in summer: sunset after midnight, at 0:30, before a 3:00 sunrise
+    Test.assert(Meridian.sunEvent(23 * 3600, 3 * 3600, 1800) == Meridian.SUN_SET);
+    Test.assert(Meridian.sunEvent(3600, 3 * 3600, 1800) == Meridian.SUN_RISE);
+    // Unknown times
+    Test.assert(Meridian.sunEvent(12 * 3600, null, null) == Meridian.SUN_NONE);
+    Test.assert(Meridian.sunEvent(12 * 3600, rise, null) == Meridian.SUN_RISE);
+    Test.assert(Meridian.sunEvent(12 * 3600, null, set) == Meridian.SUN_SET);
+    // The list values are the setting's: never renumbered
+    Test.assert(Meridian.D_SUN == 4 && Meridian.DATE_SLOT_COUNT == 5);
+    return true;
+}
+
+(:test)
+function testRegisterLabel(logger as Logger) as Boolean {
+    Test.assert(Meridian.registerLabel(true, false, "BPM", "LOW").equals("BPM"));
+    Test.assert(Meridian.registerLabel(false, false, "BPM", "LOW").equals(""));
+    // A low battery is spelled out even with labels off
+    Test.assert(Meridian.registerLabel(true, true, "BATTERY", "LOW").equals("LOW"));
+    Test.assert(Meridian.registerLabel(false, true, "BATTERY", "LOW").equals("LOW"));
     return true;
 }

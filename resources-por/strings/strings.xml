@@ -4,7 +4,7 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">ENERGIA</string>
     <string id="SettingsGroupTitle">Aparência</string>
-    <string id="SettingsHelp">Com o destaque Marfim, o ponteiro dos segundos continua cor de champanhe. Os ícones de status perto das 12 horas mostram celular desconectado, notificações não lidas, Não perturbe e alarmes ativos.</string>
+    <string id="SettingsHelp">Com o destaque Marfim, o ponteiro dos segundos continua cor de champanhe. Os ícones de status perto das 12 horas mostram celular desconectado, notificações não lidas, Não perturbe e alarmes ativos. Mesmo sem “Rótulos dos indicadores”, a bateria fraca do relógio mostra BAIXA.</string>
     <string id="AccentTitle">Cor de destaque</string>
     <string id="AccentChampagne">Champanhe</string>
     <string id="AccentIvory">Marfim</string>
@@ -18,6 +18,7 @@
     <string id="GaugeColorMetric">Cor de cada métrica</string>
     <string id="GaugeColorAccent">Cor de destaque</string>
     <string id="GaugeColorIvory">Marfim</string>
+    <string id="ShowLabelsTitle">Rótulos dos indicadores</string>
     <string id="ShowSecondsTitle">Ponteiro dos segundos</string>
     <string id="StatusIconsTitle">Ícones de status</string>
     <string id="StyleSecondsIcons">Segundos e ícones</string>
@@ -82,15 +83,20 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">Janela da data</string>
-    <string id="DateWindowHelp">A janela das 12 sempre mostra o dia e a data; escolha uma linha para mostrar abaixo dela. A hora digital e o segundo fuso horário seguem a configuração de 12/24 horas do relógio. O segundo fuso é uma diferença fixa em relação ao UTC e não muda no horário de verão; dê a ele um nome curto de até 5 letras (por exemplo, NYC) ou deixe o nome vazio para mostrar a diferença. O próximo evento vem do calendário do relógio; em relógios com tela sensível ao toque, mantenha-o pressionado para abrir o calendário. -- significa que não há nenhum evento próximo.</string>
+    <string id="DateWindowHelp">A janela das 12 sempre mostra o dia e a data; escolha uma linha para mostrar abaixo dela. A hora digital, o segundo fuso horário e os horários do sol seguem a configuração de 12/24 horas do relógio. Para o segundo fuso, escolha uma cidade para seguir o horário de verão dela, ou “Diferença fixa do UTC” para uma diferença que nunca muda. Dê a ele um nome curto de até 5 letras ou deixe o nome vazio para mostrar o código da cidade (por exemplo, NYC) ou a diferença. “Nascer e pôr do sol” mostra o que vier primeiro, como o relógio calcula para o lugar onde você está. O próximo evento vem do calendário do relógio; em relógios com tela sensível ao toque, mantenha-o pressionado para abrir o calendário. -- significa que não há nenhum evento próximo ou ainda não há horário do sol.</string>
     <string id="DateSlotTitle">Linha abaixo da data</string>
     <string id="DateSlotDate">Nada</string>
     <string id="DateSlotTime">Hora digital</string>
     <string id="DateSlotZone">Segundo fuso horário</string>
     <string id="DateSlotEvent">Próximo evento da agenda</string>
+    <string id="DateSlotSun">Nascer e pôr do sol</string>
     <string id="ZoneOffsetTitle">Segundo fuso horário (diferença do UTC)</string>
+    <string id="ZoneCityTitle">Segundo fuso horário</string>
+    <string id="ZoneCityFixed">Diferença fixa do UTC</string>
     <string id="ZoneLabelTitle">Nome do segundo fuso horário</string>
     <string id="LabelNext">PRÓX.</string>
+    <string id="LabelSunrise">NASCER</string>
+    <string id="LabelSunset">PÔR DO SOL</string>
     <!-- Second time zone offsets (settings list). Not translated. -->
     <string id="ZoneUtcM720">UTC−12</string>
     <string id="ZoneUtcM660">UTC−11</string>
@@ -130,4 +136,43 @@
     <string id="ZoneUtcP765">UTC+12:45</string>
     <string id="ZoneUtcP780">UTC+13</string>
     <string id="ZoneUtcP840">UTC+14</string>
+    <!-- Second time zone cities (settings list, ZoneCity), in Meridian.CITY_CODES order -->
+    <string id="CityHNL">Honolulu</string>
+    <string id="CityANC">Anchorage</string>
+    <string id="CityLAX">Los Angeles</string>
+    <string id="CityDEN">Denver</string>
+    <string id="CityPHX">Phoenix</string>
+    <string id="CityCHI">Chicago</string>
+    <string id="CityMEX">Cidade do México</string>
+    <string id="CityNYC">Nova York</string>
+    <string id="CitySCL">Santiago</string>
+    <string id="CitySAO">São Paulo</string>
+    <string id="CityBUE">Buenos Aires</string>
+    <string id="CityLON">Londres</string>
+    <string id="CityPAR">Paris</string>
+    <string id="CityBER">Berlim</string>
+    <string id="CityCAI">Cairo</string>
+    <string id="CityATH">Atenas</string>
+    <string id="CityJNB">Joanesburgo</string>
+    <string id="CityIST">Istambul</string>
+    <string id="CityMOW">Moscou</string>
+    <string id="CityDXB">Dubai</string>
+    <string id="CityKHI">Karachi</string>
+    <string id="CityDEL">Nova Délhi</string>
+    <string id="CityKTM">Katmandu</string>
+    <string id="CityDAC">Daca</string>
+    <string id="CityRGN">Yangon</string>
+    <string id="CityBKK">Bangkok</string>
+    <string id="CityJKT">Jacarta</string>
+    <string id="CitySIN">Singapura</string>
+    <string id="CityHKG">Hong Kong</string>
+    <string id="CityBJS">Pequim</string>
+    <string id="CityTPE">Taipé</string>
+    <string id="CityPER">Perth</string>
+    <string id="CitySEL">Seul</string>
+    <string id="CityTYO">Tóquio</string>
+    <string id="CityADL">Adelaide</string>
+    <string id="CityBNE">Brisbane</string>
+    <string id="CitySYD">Sydney</string>
+    <string id="CityAKL">Auckland</string>
 </strings>

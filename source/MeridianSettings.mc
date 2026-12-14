@@ -77,7 +77,53 @@ module MeridianSettings {
             Rez.Strings.DateSlotDate,
             Rez.Strings.DateSlotTime,
             Rez.Strings.DateSlotZone,
-            Rez.Strings.DateSlotEvent
+            Rez.Strings.DateSlotEvent,
+            Rez.Strings.DateSlotSun
+        ] as Array<ResourceId>;
+    }
+
+    // settings.xml: ZoneCity
+    function cityNames() as Array<ResourceId> {
+        return [
+            Rez.Strings.ZoneCityFixed,
+            Rez.Strings.CityHNL,
+            Rez.Strings.CityANC,
+            Rez.Strings.CityLAX,
+            Rez.Strings.CityDEN,
+            Rez.Strings.CityPHX,
+            Rez.Strings.CityCHI,
+            Rez.Strings.CityMEX,
+            Rez.Strings.CityNYC,
+            Rez.Strings.CitySCL,
+            Rez.Strings.CitySAO,
+            Rez.Strings.CityBUE,
+            Rez.Strings.CityLON,
+            Rez.Strings.CityPAR,
+            Rez.Strings.CityBER,
+            Rez.Strings.CityCAI,
+            Rez.Strings.CityATH,
+            Rez.Strings.CityJNB,
+            Rez.Strings.CityIST,
+            Rez.Strings.CityMOW,
+            Rez.Strings.CityDXB,
+            Rez.Strings.CityKHI,
+            Rez.Strings.CityDEL,
+            Rez.Strings.CityKTM,
+            Rez.Strings.CityDAC,
+            Rez.Strings.CityRGN,
+            Rez.Strings.CityBKK,
+            Rez.Strings.CityJKT,
+            Rez.Strings.CitySIN,
+            Rez.Strings.CityHKG,
+            Rez.Strings.CityBJS,
+            Rez.Strings.CityTPE,
+            Rez.Strings.CityPER,
+            Rez.Strings.CitySEL,
+            Rez.Strings.CityTYO,
+            Rez.Strings.CityADL,
+            Rez.Strings.CityBNE,
+            Rez.Strings.CitySYD,
+            Rez.Strings.CityAKL
         ] as Array<ResourceId>;
     }
 
@@ -146,6 +192,9 @@ module MeridianSettings {
         if (key.equals("DateSlot")) {
             return [range(Meridian.DATE_SLOT_COUNT), dateSlotNames()];
         }
+        if (key.equals("ZoneCity")) {
+            return [range(Meridian.CITY_CODES.size() + 1), cityNames()];
+        }
         if (key.equals("ZoneOffset")) {
             return [ZONE_OFFSETS as Array<Number>, zoneNames()];
         }
@@ -160,7 +209,8 @@ module MeridianSettings {
         if (slot >= 0) {
             return (Meridian.SLOT_DEFAULTS as Array<Number>)[slot];
         }
-        return 0;    // AccentColor champagne, GaugeColor each metric's, DateSlot date only, ZoneOffset UTC
+        return 0;    // AccentColor champagne, GaugeColor each metric's, DateSlot date only,
+                     // ZoneCity the fixed offset, ZoneOffset UTC
     }
 
     // Index in choices(key) of the current value
@@ -212,6 +262,7 @@ class MeridianSettingsMenu extends WatchUi.Menu2 {
         Menu2.initialize({ :title => Rez.Strings.AppName });
         addPick("AccentColor", Rez.Strings.AccentTitle);
         addPick("GaugeColor", Rez.Strings.GaugeColorTitle);
+        addToggle("ShowLabels", Rez.Strings.ShowLabelsTitle, true);
         addToggle("ShowSeconds", Rez.Strings.ShowSecondsTitle, true);
         if (MeridianSettings.isMip()) {
             addToggle("LowPowerSeconds", Rez.Strings.WristDownTitle, false);
@@ -224,6 +275,7 @@ class MeridianSettingsMenu extends WatchUi.Menu2 {
         addPick("GaugeRight", Rez.Strings.GaugeRightTitle);
         addPick("GaugeBottom", Rez.Strings.GaugeBottomTitle);
         addPick("DateSlot", Rez.Strings.DateSlotTitle);
+        addPick("ZoneCity", Rez.Strings.ZoneCityTitle);
         addPick("ZoneOffset", Rez.Strings.ZoneOffsetTitle);
     }
 

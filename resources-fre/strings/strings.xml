@@ -4,7 +4,7 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">ÉNERGIE</string>
     <string id="SettingsGroupTitle">Apparence</string>
-    <string id="SettingsHelp">Avec l'accent Ivoire, la trotteuse reste couleur champagne. Les icônes d'état près de 12 h indiquent un téléphone déconnecté, les notifications non lues, le mode Ne pas déranger et les alarmes réglées.</string>
+    <string id="SettingsHelp">Avec l'accent Ivoire, la trotteuse reste couleur champagne. Les icônes d'état près de 12 h indiquent un téléphone déconnecté, les notifications non lues, le mode Ne pas déranger et les alarmes réglées. Même sans « Libellés des jauges », une batterie de montre faible affiche FAIBLE.</string>
     <string id="AccentTitle">Couleur d'accent</string>
     <string id="AccentChampagne">Champagne</string>
     <string id="AccentIvory">Ivoire</string>
@@ -18,6 +18,7 @@
     <string id="GaugeColorMetric">Couleur de chaque mesure</string>
     <string id="GaugeColorAccent">Couleur d'accent</string>
     <string id="GaugeColorIvory">Ivoire</string>
+    <string id="ShowLabelsTitle">Libellés des jauges</string>
     <string id="ShowSecondsTitle">Trotteuse</string>
     <string id="StatusIconsTitle">Icônes d'état</string>
     <string id="StyleSecondsIcons">Trotteuse et icônes</string>
@@ -82,15 +83,20 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">Fenêtre de date</string>
-    <string id="DateWindowHelp">La fenêtre à 12 h affiche toujours le jour et la date ; choisissez une ligne à afficher en dessous. L'heure numérique et le second fuseau suivent le réglage 12/24 h de votre montre. Le second fuseau est un décalage fixe par rapport à l'UTC et ne passe pas à l'heure d'été ; donnez-lui un nom court de 5 lettres au plus (par exemple NYC), ou laissez le nom vide pour afficher le décalage. Le prochain événement vient du calendrier de votre montre ; sur les montres tactiles, appuyez longuement dessus pour ouvrir le calendrier. -- signifie qu'aucun événement n'est prévu.</string>
+    <string id="DateWindowHelp">La fenêtre à 12 h affiche toujours le jour et la date ; choisissez une ligne à afficher en dessous. L'heure numérique, le second fuseau et les heures du soleil suivent le réglage 12/24 h de votre montre. Pour le second fuseau, choisissez une ville pour suivre son heure d'été, ou « Décalage UTC fixe » pour un décalage qui ne change jamais. Donnez-lui un nom court de 5 lettres au plus, ou laissez le nom vide pour afficher le code de la ville (par exemple NYC) ou le décalage. « Lever et coucher du soleil » affiche le prochain des deux, tel que votre montre le calcule pour l'endroit où vous êtes. Le prochain événement vient du calendrier de votre montre ; sur les montres tactiles, appuyez longuement dessus pour ouvrir le calendrier. -- signifie qu'aucun événement n'est prévu ou qu'aucune heure du soleil n'est encore connue.</string>
     <string id="DateSlotTitle">Ligne sous la date</string>
     <string id="DateSlotDate">Rien</string>
     <string id="DateSlotTime">Heure numérique</string>
     <string id="DateSlotZone">Second fuseau horaire</string>
     <string id="DateSlotEvent">Prochain événement du calendrier</string>
+    <string id="DateSlotSun">Lever et coucher du soleil</string>
     <string id="ZoneOffsetTitle">Second fuseau (décalage UTC)</string>
+    <string id="ZoneCityTitle">Second fuseau horaire</string>
+    <string id="ZoneCityFixed">Décalage UTC fixe</string>
     <string id="ZoneLabelTitle">Nom du second fuseau</string>
     <string id="LabelNext">SUIV.</string>
+    <string id="LabelSunrise">LEVER</string>
+    <string id="LabelSunset">COUCHER</string>
     <!-- Second time zone offsets (settings list). Not translated. -->
     <string id="ZoneUtcM720">UTC−12</string>
     <string id="ZoneUtcM660">UTC−11</string>
@@ -130,4 +136,43 @@
     <string id="ZoneUtcP765">UTC+12:45</string>
     <string id="ZoneUtcP780">UTC+13</string>
     <string id="ZoneUtcP840">UTC+14</string>
+    <!-- Second time zone cities (settings list, ZoneCity), in Meridian.CITY_CODES order -->
+    <string id="CityHNL">Honolulu</string>
+    <string id="CityANC">Anchorage</string>
+    <string id="CityLAX">Los Angeles</string>
+    <string id="CityDEN">Denver</string>
+    <string id="CityPHX">Phoenix</string>
+    <string id="CityCHI">Chicago</string>
+    <string id="CityMEX">Mexico</string>
+    <string id="CityNYC">New York</string>
+    <string id="CitySCL">Santiago</string>
+    <string id="CitySAO">São Paulo</string>
+    <string id="CityBUE">Buenos Aires</string>
+    <string id="CityLON">Londres</string>
+    <string id="CityPAR">Paris</string>
+    <string id="CityBER">Berlin</string>
+    <string id="CityCAI">Le Caire</string>
+    <string id="CityATH">Athènes</string>
+    <string id="CityJNB">Johannesburg</string>
+    <string id="CityIST">Istanbul</string>
+    <string id="CityMOW">Moscou</string>
+    <string id="CityDXB">Dubaï</string>
+    <string id="CityKHI">Karachi</string>
+    <string id="CityDEL">New Delhi</string>
+    <string id="CityKTM">Katmandou</string>
+    <string id="CityDAC">Dacca</string>
+    <string id="CityRGN">Yangon</string>
+    <string id="CityBKK">Bangkok</string>
+    <string id="CityJKT">Jakarta</string>
+    <string id="CitySIN">Singapour</string>
+    <string id="CityHKG">Hong Kong</string>
+    <string id="CityBJS">Pékin</string>
+    <string id="CityTPE">Taipei</string>
+    <string id="CityPER">Perth</string>
+    <string id="CitySEL">Séoul</string>
+    <string id="CityTYO">Tokyo</string>
+    <string id="CityADL">Adélaïde</string>
+    <string id="CityBNE">Brisbane</string>
+    <string id="CitySYD">Sydney</string>
+    <string id="CityAKL">Auckland</string>
 </strings>

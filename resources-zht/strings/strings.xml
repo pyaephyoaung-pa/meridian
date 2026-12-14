@@ -4,7 +4,7 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">能量</string>
     <string id="SettingsGroupTitle">外觀</string>
-    <string id="SettingsHelp">使用象牙色強調色時，秒針保持香檳色。12點附近的狀態圖示顯示手機未連線、未讀通知、勿擾模式和已設定的鬧鐘。</string>
+    <string id="SettingsHelp">使用象牙色強調色時，秒針保持香檳色。12點附近的狀態圖示顯示手機未連線、未讀通知、勿擾模式和已設定的鬧鐘。關閉「儀表標籤」後，手錶電量低時仍會顯示「電量低」。</string>
     <string id="AccentTitle">強調色</string>
     <string id="AccentChampagne">香檳色</string>
     <string id="AccentIvory">象牙色</string>
@@ -18,6 +18,7 @@
     <string id="GaugeColorMetric">各項數據顏色</string>
     <string id="GaugeColorAccent">強調色</string>
     <string id="GaugeColorIvory">象牙色</string>
+    <string id="ShowLabelsTitle">儀表標籤</string>
     <string id="ShowSecondsTitle">秒針</string>
     <string id="StatusIconsTitle">狀態圖示</string>
     <string id="StyleSecondsIcons">秒針和圖示</string>
@@ -82,15 +83,20 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">日期窗</string>
-    <string id="DateWindowHelp">12點位置的日期窗始終顯示星期和日期；可選擇在其下方顯示的一行內容。數位時間和第二時區遵循手錶的12/24小時制設定。第二時區是與UTC的固定時差，不隨夏令時間調整；可以為其設定不超過5個字元的簡稱（如NYC），或留空以顯示時差。下一個行程來自手錶的行事曆；在觸控螢幕手錶上，長按即可開啟行事曆。「--」表示沒有即將到來的行程。</string>
+    <string id="DateWindowHelp">12點位置的日期窗始終顯示星期和日期；可選擇在其下方顯示的一行內容。數位時間、第二時區和日出日落時間遵循手錶的12/24小時制設定。第二時區選擇城市時會隨該城市的夏令時間調整；選擇「固定UTC時差」則時差始終不變。可以為其設定不超過5個字元的簡稱，或留空以顯示城市代碼（如NYC）或時差。「日出和日落」顯示手錶根據你所在位置計算的下一個時間。下一個行程來自手錶的行事曆；在觸控螢幕手錶上，長按即可開啟行事曆。「--」表示沒有即將到來的行程，或尚無日出日落時間。</string>
     <string id="DateSlotTitle">日期下方的一行</string>
     <string id="DateSlotDate">無</string>
     <string id="DateSlotTime">數位時間</string>
     <string id="DateSlotZone">第二時區</string>
     <string id="DateSlotEvent">下一個行事曆行程</string>
+    <string id="DateSlotSun">日出和日落</string>
     <string id="ZoneOffsetTitle">第二時區（UTC時差）</string>
+    <string id="ZoneCityTitle">第二時區</string>
+    <string id="ZoneCityFixed">固定UTC時差</string>
     <string id="ZoneLabelTitle">第二時區名稱</string>
     <string id="LabelNext">下個</string>
+    <string id="LabelSunrise">日出</string>
+    <string id="LabelSunset">日落</string>
     <!-- Second time zone offsets (settings list). Not translated. -->
     <string id="ZoneUtcM720">UTC−12</string>
     <string id="ZoneUtcM660">UTC−11</string>
@@ -130,4 +136,43 @@
     <string id="ZoneUtcP765">UTC+12:45</string>
     <string id="ZoneUtcP780">UTC+13</string>
     <string id="ZoneUtcP840">UTC+14</string>
+    <!-- Second time zone cities (settings list, ZoneCity), in Meridian.CITY_CODES order -->
+    <string id="CityHNL">檀香山</string>
+    <string id="CityANC">安克拉治</string>
+    <string id="CityLAX">洛杉磯</string>
+    <string id="CityDEN">丹佛</string>
+    <string id="CityPHX">鳳凰城</string>
+    <string id="CityCHI">芝加哥</string>
+    <string id="CityMEX">墨西哥城</string>
+    <string id="CityNYC">紐約</string>
+    <string id="CitySCL">聖地牙哥</string>
+    <string id="CitySAO">聖保羅</string>
+    <string id="CityBUE">布宜諾斯艾利斯</string>
+    <string id="CityLON">倫敦</string>
+    <string id="CityPAR">巴黎</string>
+    <string id="CityBER">柏林</string>
+    <string id="CityCAI">開羅</string>
+    <string id="CityATH">雅典</string>
+    <string id="CityJNB">約翰尼斯堡</string>
+    <string id="CityIST">伊斯坦堡</string>
+    <string id="CityMOW">莫斯科</string>
+    <string id="CityDXB">杜拜</string>
+    <string id="CityKHI">喀拉蚩</string>
+    <string id="CityDEL">新德里</string>
+    <string id="CityKTM">加德滿都</string>
+    <string id="CityDAC">達卡</string>
+    <string id="CityRGN">仰光</string>
+    <string id="CityBKK">曼谷</string>
+    <string id="CityJKT">雅加達</string>
+    <string id="CitySIN">新加坡</string>
+    <string id="CityHKG">香港</string>
+    <string id="CityBJS">北京</string>
+    <string id="CityTPE">臺北</string>
+    <string id="CityPER">伯斯</string>
+    <string id="CitySEL">首爾</string>
+    <string id="CityTYO">東京</string>
+    <string id="CityADL">阿得雷德</string>
+    <string id="CityBNE">布里斯本</string>
+    <string id="CitySYD">雪梨</string>
+    <string id="CityAKL">奧克蘭</string>
 </strings>

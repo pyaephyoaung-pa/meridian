@@ -4,7 +4,7 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">ENERGIA</string>
     <string id="SettingsGroupTitle">Aspetto</string>
-    <string id="SettingsHelp">Con l'accento Avorio, la lancetta dei secondi resta color champagne. Le icone di stato vicino alle 12 indicano telefono disconnesso, notifiche non lette, Non disturbare e sveglie impostate.</string>
+    <string id="SettingsHelp">Con l'accento Avorio, la lancetta dei secondi resta color champagne. Le icone di stato vicino alle 12 indicano telefono disconnesso, notifiche non lette, Non disturbare e sveglie impostate. Anche senza «Etichette degli indicatori», una batteria dell'orologio scarica mostra BASSA.</string>
     <string id="AccentTitle">Colore d'accento</string>
     <string id="AccentChampagne">Champagne</string>
     <string id="AccentIvory">Avorio</string>
@@ -18,6 +18,7 @@
     <string id="GaugeColorMetric">Colore di ogni dato</string>
     <string id="GaugeColorAccent">Colore d'accento</string>
     <string id="GaugeColorIvory">Avorio</string>
+    <string id="ShowLabelsTitle">Etichette degli indicatori</string>
     <string id="ShowSecondsTitle">Lancetta dei secondi</string>
     <string id="StatusIconsTitle">Icone di stato</string>
     <string id="StyleSecondsIcons">Secondi e icone</string>
@@ -82,15 +83,20 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">Finestra data</string>
-    <string id="DateWindowHelp">La finestra a ore 12 mostra sempre giorno e data; scegli una riga da mostrare sotto. L'ora digitale e il secondo fuso orario seguono l'impostazione 12/24 ore dell'orologio. Il secondo fuso è uno scostamento fisso da UTC e non passa all'ora legale; dagli un nome breve fino a 5 lettere (per esempio NYC) oppure lascia il nome vuoto per mostrare lo scostamento. Il prossimo evento viene dal calendario dell'orologio; sugli orologi touchscreen, tienilo premuto per aprire il calendario. -- indica che non ci sono eventi in arrivo.</string>
+    <string id="DateWindowHelp">La finestra a ore 12 mostra sempre giorno e data; scegli una riga da mostrare sotto. L'ora digitale, il secondo fuso orario e gli orari del sole seguono l'impostazione 12/24 ore dell'orologio. Per il secondo fuso orario, scegli una città per seguirne l'ora legale, oppure «Scostamento UTC fisso» per uno scostamento che non cambia mai. Dagli un nome breve fino a 5 lettere oppure lascia il nome vuoto per mostrare il codice della città (per esempio NYC) o lo scostamento. «Alba e tramonto» mostra il primo dei due in arrivo, come l'orologio lo calcola per il luogo in cui ti trovi. Il prossimo evento viene dal calendario dell'orologio; sugli orologi touchscreen, tienilo premuto per aprire il calendario. -- indica che non ci sono eventi in arrivo o che non c'è ancora un orario del sole.</string>
     <string id="DateSlotTitle">Riga sotto la data</string>
     <string id="DateSlotDate">Niente</string>
     <string id="DateSlotTime">Ora digitale</string>
     <string id="DateSlotZone">Secondo fuso orario</string>
     <string id="DateSlotEvent">Prossimo evento del calendario</string>
+    <string id="DateSlotSun">Alba e tramonto</string>
     <string id="ZoneOffsetTitle">Secondo fuso orario (scostamento UTC)</string>
+    <string id="ZoneCityTitle">Secondo fuso orario</string>
+    <string id="ZoneCityFixed">Scostamento UTC fisso</string>
     <string id="ZoneLabelTitle">Nome del secondo fuso orario</string>
     <string id="LabelNext">PROSS.</string>
+    <string id="LabelSunrise">ALBA</string>
+    <string id="LabelSunset">TRAMONTO</string>
     <!-- Second time zone offsets (settings list). Not translated. -->
     <string id="ZoneUtcM720">UTC−12</string>
     <string id="ZoneUtcM660">UTC−11</string>
@@ -130,4 +136,43 @@
     <string id="ZoneUtcP765">UTC+12:45</string>
     <string id="ZoneUtcP780">UTC+13</string>
     <string id="ZoneUtcP840">UTC+14</string>
+    <!-- Second time zone cities (settings list, ZoneCity), in Meridian.CITY_CODES order -->
+    <string id="CityHNL">Honolulu</string>
+    <string id="CityANC">Anchorage</string>
+    <string id="CityLAX">Los Angeles</string>
+    <string id="CityDEN">Denver</string>
+    <string id="CityPHX">Phoenix</string>
+    <string id="CityCHI">Chicago</string>
+    <string id="CityMEX">Città del Messico</string>
+    <string id="CityNYC">New York</string>
+    <string id="CitySCL">Santiago del Cile</string>
+    <string id="CitySAO">San Paolo</string>
+    <string id="CityBUE">Buenos Aires</string>
+    <string id="CityLON">Londra</string>
+    <string id="CityPAR">Parigi</string>
+    <string id="CityBER">Berlino</string>
+    <string id="CityCAI">Il Cairo</string>
+    <string id="CityATH">Atene</string>
+    <string id="CityJNB">Johannesburg</string>
+    <string id="CityIST">Istanbul</string>
+    <string id="CityMOW">Mosca</string>
+    <string id="CityDXB">Dubai</string>
+    <string id="CityKHI">Karachi</string>
+    <string id="CityDEL">Nuova Delhi</string>
+    <string id="CityKTM">Kathmandu</string>
+    <string id="CityDAC">Dacca</string>
+    <string id="CityRGN">Yangon</string>
+    <string id="CityBKK">Bangkok</string>
+    <string id="CityJKT">Giacarta</string>
+    <string id="CitySIN">Singapore</string>
+    <string id="CityHKG">Hong Kong</string>
+    <string id="CityBJS">Pechino</string>
+    <string id="CityTPE">Taipei</string>
+    <string id="CityPER">Perth</string>
+    <string id="CitySEL">Seul</string>
+    <string id="CityTYO">Tokyo</string>
+    <string id="CityADL">Adelaide</string>
+    <string id="CityBNE">Brisbane</string>
+    <string id="CitySYD">Sydney</string>
+    <string id="CityAKL">Auckland</string>
 </strings>
