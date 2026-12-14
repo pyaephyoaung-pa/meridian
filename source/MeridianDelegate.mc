@@ -26,6 +26,7 @@ class MeridianDelegate extends WatchUi.WatchFaceDelegate {
 
     // Garmin's watch face editor (MeridianEditor.mc): a style or accent
     // color picked there shows on the face right away, as it is browsed
+    (:editor)
     function onWatchFaceConfigEdited(options as {
                 :configId as Application.WatchFaceConfig.Id,
                 :type as WatchUi.WatchFaceConfigType?,
