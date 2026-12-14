@@ -35,7 +35,7 @@ The colors are for AMOLED; MIP screens get their own from their 64-color palette
 Values are shown as precisely as fits the register at the current text size: "8432", or "8.4k" at the largest text sizes; 10,000 and up as "12.3k", or "12k" when that doesn't fit. The decimal separator follows the watch language ("12,3k" in German, French, Spanish, Italian, Portuguese and Dutch). A label wider than the register (long translations such as "INTENSIDADE") first loses its letter-spacing, then drops to a smaller font.
 
 - Faceted near-white sword hands (hour 22 px, minute 16 px wide in the 454 px design), 3 px accent seconds hand with counterweight ring
-- Minute track with bright 5-minute marks, 7 px ivory hour indices, double accent bar at 12; or Roman numerals at some or all hours (Hour markers setting)
+- Minute track with bright 5-minute marks, 7 px ivory hour indices, double accent bar at 12; or Roman numerals at some or all hours, or the numbers 1 to 12 (Hour markers setting)
 - Each register is a 270° gauge opening at the bottom, with icon, value and label
 - On touchscreen watches, press and hold a register to open the Garmin glance for the metric it shows. Connect IQ watch faces receive touch-and-hold only, not plain taps. The Forerunner 255 family has no touchscreen, so there the registers only display.
 - Status icons on a short arc above the date window: phone disconnected, unread notifications with their count ("99+" from 100), Do Not Disturb and alarm set. Only the icons that apply are shown, centered on 12; with none, the arc is empty. They can be turned off in settings.
@@ -102,7 +102,7 @@ Edit in the Connect IQ app or Garmin Connect, or on the watch (or in the simulat
 | Appearance | Accent color | Champagne, Ivory, Sky, Rose, Sage, Gold, Lavender, Silver | Champagne |
 | Appearance | Gauge color | Each metric's color, Accent color, Ivory | Each metric's color |
 | Appearance | Gauge labels | On / Off | On |
-| Appearance | Hour markers | Bars; Roman XII and VI; Roman XII, III, VI and IX; Roman, every hour | Bars |
+| Appearance | Hour markers | Bars; Roman XII and VI; Roman XII, III, VI and IX; Roman, every hour; 1 to 12, every hour | Bars |
 | Appearance | Seconds hand | On / Off | On |
 | Appearance | Status icons | On / Off | On |
 | Wrist down (MIP only) | Seconds hand | On / Off | Off |
@@ -124,7 +124,11 @@ The accent color is used for the 12 o'clock bar (or XII), date number, seconds h
 
 **Gauge labels** off leaves out the label under each register ("BPM", "ENERGY"), for a plainer face: the gauge's opening at the bottom stays, and nothing else moves. The icon still says which metric a register shows, but the units that only the label gives go too (KM or MI, M or FT, HPA or INHG). A watch battery at 20% or less still reads "LOW", so the warning is never shown in color alone (`Meridian.registerLabel`). Like Gauge color, it is in the phone app and the on-watch menu only.
 
-**Hour markers** puts Roman numerals in place of the bars: at 12 and 6, at 12, 3, 6 and 9, or at every hour; the other hours keep their bars. As on a watch dial, each numeral turns with its hour, its top toward the bezel; IIII to VIII are turned around, top toward the center, so none reads upside down. 4 is IIII, the watchmakers' numeral. XII is in the accent color and replaces the double bar, the others are ivory (white on MIP). The numerals are built from strokes (`Meridian.romanQuads`: I a bar, V and X two strokes each) and drawn as polygons, since Connect IQ can't turn text: so they turn to any angle and look the same on every watch, including the Forerunner 255 family, which has no vector fonts. They sit over the ring the bars take (`ROMAN_R` 192, 28 px tall, strokes as heavy as the bars), so at 1.4× text they clear the label under the 6 o'clock register as the bars do. The always-on face keeps its hour dots. The values are the `Meridian.H_*` constants, so new choices go at the end of the list. Like Gauge color, it is in the phone app and the on-watch menu only.
+**Hour markers** puts Roman numerals in place of the bars: at 12 and 6, at 12, 3, 6 and 9, or at every hour; the other hours keep their bars. As on a watch dial, each numeral turns with its hour, its top toward the bezel; IIII to VIII are turned around, top toward the center, so none reads upside down. 4 is IIII, the watchmakers' numeral. XII is in the accent color and replaces the double bar, the others are ivory (white on MIP). The numerals are built from strokes (`Meridian.romanQuads`: I a bar, V and X two strokes each) and drawn as polygons, since Connect IQ can't turn text: so they turn to any angle and look the same on every watch, including the Forerunner 255 family, which has no vector fonts. They sit over the ring the bars take (`ROMAN_R` 192, 28 px tall, strokes as heavy as the bars), so at 1.4× text they clear the label under the 6 o'clock register as the bars do. The status icons above the date clear XI, XII and I: their arc ends 11 px inside the numerals' ring (r 167 against 178), checked with all four icons and "99+" shown.
+
+**1 to 12, every hour** shows upright numbers instead, 12 in the accent color, in Roboto Condensed Bold at 36 px. They are part of the dial, so they don't follow Font Scale. Watches without Roboto (Venu 2) or vector fonts (the Forerunner 255 family) use the smallest system font, since a larger one put "11" against the status icons. Each number sits as far out as its box allows at its hour's angle (`Meridian.arabicRadius`): its outer edge along the radius is where the bars end, so the wide 10 and 11 move in a little. With numbers, the minute track leaves out its bright marks at the hours, which next to 9 read as a minus ("-9").
+
+The always-on face keeps its hour dots. The values are the `Meridian.H_*` constants, so new choices go at the end of the list. Like Gauge color, it is in the phone app and the on-watch menu only.
 
 ### Date window
 
@@ -182,7 +186,7 @@ Settings (in the Connect IQ app, or on the watch: press and hold the face, then 
 • Accent color: Champagne, Ivory, Sky, Rose, Sage, Gold, Lavender or Silver
 • Gauge color: each metric's own color, the accent color or ivory
 • Gauge labels: on or off (a low battery still reads "LOW")
-• Hour markers: bars, or Roman numerals at 12 and 6, at 12, 3, 6 and 9, or at every hour
+• Hour markers: bars; Roman numerals at 12 and 6, at 12, 3, 6 and 9 or at every hour; or the numbers 1 to 12
 • Seconds hand: on or off
 • Status icons: on or off
 • Date window: a line under the date with the digital time, a second time zone, your next calendar event or the next sunrise or sunset; for the second time zone, one of 38 cities that follow their daylight saving time or a fixed UTC offset, and a short name (the name only in the app)

@@ -24,6 +24,7 @@
     <string id="HourMarksRoman2">Romeins XII en VI</string>
     <string id="HourMarksRoman4">Romeins XII, III, VI en IX</string>
     <string id="HourMarksRoman12">Romeins, elk uur</string>
+    <string id="HourMarksArabic">1 tot 12, elk uur</string>
     <string id="ShowSecondsTitle">Secondewijzer</string>
     <string id="StatusIconsTitle">Statuspictogrammen</string>
     <string id="StyleSecondsIcons">Seconden en pictogrammen</string>

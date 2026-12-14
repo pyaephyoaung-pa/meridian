@@ -102,6 +102,7 @@
                 <listEntry value="1">@Strings.HourMarksRoman2</listEntry>
                 <listEntry value="2">@Strings.HourMarksRoman4</listEntry>
                 <listEntry value="3">@Strings.HourMarksRoman12</listEntry>
+                <listEntry value="4">@Strings.HourMarksArabic</listEntry>
             </settingConfig>
         </setting>
         <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">

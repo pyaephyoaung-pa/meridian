@@ -24,6 +24,7 @@
     <string id="HourMarksRoman2">ローマ数字（XIIとVI）</string>
     <string id="HourMarksRoman4">ローマ数字（XII・III・VI・IX）</string>
     <string id="HourMarksRoman12">ローマ数字（すべての時刻）</string>
+    <string id="HourMarksArabic">算用数字（すべての時刻）</string>
     <string id="ShowSecondsTitle">秒針</string>
     <string id="StatusIconsTitle">ステータスアイコン</string>
     <string id="StyleSecondsIcons">秒針とアイコン</string>

@@ -140,7 +140,8 @@ module Meridian {
     const H_ROMAN_2  = 1;   // Roman XII and VI, bars at the other hours
     const H_ROMAN_4  = 2;   // Roman XII, III, VI and IX
     const H_ROMAN_12 = 3;   // Roman at every hour
-    const HOUR_MARKS_COUNT = 4;
+    const H_ARABIC   = 4;   // 1 to 12 at every hour, upright
+    const HOUR_MARKS_COUNT = 5;
     // The numerals, 12 first, with the watchmakers' IIII for 4
     const ROMAN = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
     // Numeral geometry, design px: centered at ROMAN_R from the dial center,
@@ -295,6 +296,21 @@ module Meridian {
     function hourMarksMode() as Number {
         var v = Application.Properties.getValue("HourMarks");
         return (v instanceof Number && v >= 0 && v < HOUR_MARKS_COUNT) ? v : H_BARS;
+    }
+
+    // Hour numbers (H_ARABIC): upright, ARABIC_PX the font size in design
+    // px. Each one's center moves in until its box, at its hour's angle,
+    // reaches no further out than ARABIC_OUT, where the bars end.
+    const ARABIC_PX  = 36.0;
+    const ARABIC_OUT = 206.0;
+
+    // Distance from the dial center to the center of an upright box
+    // halfW by halfH (design px) at hour h, so that its outer edge along
+    // the radius is at ARABIC_OUT: wide numbers ("10", "11") sit further
+    // in at 10 and 2 than at 12 or 3
+    function arabicRadius(halfW as Float, halfH as Float, h as Number) as Float {
+        var a = Math.toRadians(h * 30.0);
+        return (ARABIC_OUT - halfW * Math.sin(a).abs() - halfH * Math.cos(a).abs()).toFloat();
     }
 
     // Whether hour h (0 for 12) has a Roman numeral rather than a bar
@@ -878,6 +894,7 @@ class MeridianView extends WatchUi.WatchFace {
     private var _showStatus as Boolean = true;
     private var _gaugeMode as Number = 0;          // Meridian.G_*
     private var _hourMarks as Number = 0;          // Meridian.H_*
+    private var _arabicFont as Meridian.Font = Graphics.FONT_XTINY;  // hour numbers (H_ARABIC)
     private var _aodMetrics as Boolean = true;     // always-on row of the three metrics
     // Status icons shown: bit per ST_*, and the unread notification count
     private var _status as Number = 0;
@@ -1219,6 +1236,11 @@ class MeridianView extends WatchUi.WatchFace {
         _dateFont  = vectorFont(["RobotoMedium", "RobotoRegular"], DATE_PX * s, Graphics.FONT_TINY);
         _lineFont  = vectorFont(["RobotoMedium", "RobotoRegular"], Meridian.LINE_PX * s, Graphics.FONT_TINY);
         _aodFont   = vectorFont(["RobotoRegular"], AOD_PX * s, Graphics.FONT_TINY);
+        // Hour numbers: part of the dial, so not scaled with the text. The
+        // fallback (Venu 2) is the smallest system font: a larger one puts
+        // "11" against the status icons.
+        _arabicFont = vectorFont(["RobotoCondensedBold", "RobotoMedium", "RobotoRegular"],
+            Meridian.ARABIC_PX, Graphics.FONT_XTINY);
 
         var cjk = cjkFaces();
         _cjkLabelFont = Graphics.getVectorFont({ :face => cjk, :size => (LABEL_PX * ls * _k + 0.5).toNumber() });
@@ -1434,11 +1456,25 @@ class MeridianView extends WatchUi.WatchFace {
     // Minute track, 5-minute marks, hour indices: bars and the double
     // accent bar at 12, or Roman numerals (setting HourMarks)
     private function drawDial(dc as Dc) as Void {
+        var numbers = (_hourMarks == Meridian.H_ARABIC);
         for (var i = 0; i < 60; i++) {
             var five = (i % 5 == 0);
+            // Next to a number, the hour's mark would read as a minus ("-9")
+            if (five && numbers) {
+                continue;
+            }
             dc.setColor(five ? _cTickHour : _cTickMin, Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(pen(five ? 3.0 : 1.4));
             radialLine(dc, i * 6.0, 211.0, 219.0);
+        }
+
+        if (_hourMarks == Meridian.H_ARABIC) {
+            for (var h = 0; h < 12; h++) {
+                dc.setColor((h == 0) ? _accent : _cIvory, Graphics.COLOR_TRANSPARENT);
+                drawArabic(dc, h);
+            }
+            dc.setPenWidth(1);
+            return;
         }
 
         // 12 o'clock: two accent bars, or XII in the accent color
@@ -1462,6 +1498,24 @@ class MeridianView extends WatchUi.WatchFace {
             }
         }
         dc.setPenWidth(1);
+    }
+
+    // Hour h's number, upright, as far out as its box allows
+    // (Meridian.arabicRadius). The box is the digits' width by their
+    // height: 0.72 of a vector font's size (Roboto's figures), or the
+    // ascent of a system font, where a vector font is missing.
+    private function drawArabic(dc as Dc, h as Number) as Void {
+        var text = (h == 0) ? "12" : h.toString();
+        var font = _arabicFont;
+        var w = dc.getTextWidthInPixels(text, font) / _k;
+        var ht = Meridian.ARABIC_PX * 0.72;
+        if (!((Graphics has :VectorFont) && font instanceof Graphics.VectorFont)) {
+            ht = Graphics.getFontAscent(font as Graphics.FontType) * 0.75 / _k;
+        }
+        var r = Meridian.arabicRadius((w / 2) as Float, (ht / 2) as Float, h);
+        var a = Math.toRadians(h * 30.0);
+        dc.drawText(X(Meridian.C + r * Math.sin(a)), Y(Meridian.C - r * Math.cos(a)), font, text,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // Hour h's numeral (Meridian.romanQuads), built at 12 o'clock and

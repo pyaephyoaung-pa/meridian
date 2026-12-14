@@ -24,6 +24,7 @@
     <string id="HourMarksRoman2">Romanos XII e VI</string>
     <string id="HourMarksRoman4">Romanos XII, III, VI e IX</string>
     <string id="HourMarksRoman12">Romanos, todas as horas</string>
+    <string id="HourMarksArabic">1 a 12, todas as horas</string>
     <string id="ShowSecondsTitle">Ponteiro dos segundos</string>
     <string id="StatusIconsTitle">Ícones de status</string>
     <string id="StyleSecondsIcons">Segundos e ícones</string>

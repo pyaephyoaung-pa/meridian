@@ -52,7 +52,8 @@ module MeridianSettings {
             Rez.Strings.HourMarksBars,
             Rez.Strings.HourMarksRoman2,
             Rez.Strings.HourMarksRoman4,
-            Rez.Strings.HourMarksRoman12
+            Rez.Strings.HourMarksRoman12,
+            Rez.Strings.HourMarksArabic
         ] as Array<ResourceId>;
     }
 

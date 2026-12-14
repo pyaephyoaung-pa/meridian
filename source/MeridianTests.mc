@@ -6,7 +6,7 @@ import Toybox.UserProfile;
 
 // Unit tests: pure helpers (text, values, press areas, Body Battery
 // stand-ins, the seconds hand's redraw box, the second time zone's
-// daylight saving, the next sun time, labels, Roman numerals), the per-metric and city
+// daylight saving, the next sun time, labels, hour numerals), the per-metric and city
 // tables and MeridianData's arithmetic (gauge fractions, calories,
 // recovery). Built only with --unit-test (CI
 // type-checks them); run them with tools/run_tests.sh, see README.
@@ -393,7 +393,7 @@ function testGaugeColor(logger as Logger) as Boolean {
 (:test)
 function testRomanNumerals(logger as Logger) as Boolean {
     for (var h = 0; h < 12; h++) {
-        var want = [0, (h % 6 == 0) ? 1 : 0, (h % 3 == 0) ? 1 : 0, 1] as Array<Number>;
+        var want = [0, (h % 6 == 0) ? 1 : 0, (h % 3 == 0) ? 1 : 0, 1, 0] as Array<Number>;
         for (var mode = 0; mode < Meridian.HOUR_MARKS_COUNT; mode++) {
             if (Meridian.isRomanHour(mode, h) != (want[mode] == 1)) {
                 logger.debug("mode " + mode + " hour " + h);
@@ -401,9 +401,9 @@ function testRomanNumerals(logger as Logger) as Boolean {
             }
         }
     }
-    Test.assert(Meridian.HOUR_MARKS_COUNT == 4);
+    Test.assert(Meridian.HOUR_MARKS_COUNT == 5);
     Test.assert(Meridian.H_BARS == 0 && Meridian.H_ROMAN_2 == 1 && Meridian.H_ROMAN_4 == 2
-        && Meridian.H_ROMAN_12 == 3);
+        && Meridian.H_ROMAN_12 == 3 && Meridian.H_ARABIC == 4);
     Test.assert(Meridian.ROMAN.size() == 12);
     Test.assert((Meridian.ROMAN[4] as String).equals("IIII"));
     Test.assert((Meridian.ROMAN[0] as String).equals("XII"));
@@ -443,6 +443,21 @@ function testRomanNumerals(logger as Logger) as Boolean {
     }
     var viii = Meridian.romanQuads("VIII");
     Test.assert((viii[viii.size() - 1][2] - viii[0][0] - 41.0).abs() < 0.001);
+    return true;
+}
+
+// Hour numbers: each box's outer edge along the radius is at ARABIC_OUT
+(:test)
+function testArabicRadius(logger as Logger) as Boolean {
+    var out = Meridian.ARABIC_OUT;
+    Test.assert((Meridian.arabicRadius(20.0, 13.0, 0) - (out - 13.0)).abs() < 0.001);
+    Test.assert((Meridian.arabicRadius(20.0, 13.0, 6) - (out - 13.0)).abs() < 0.001);
+    Test.assert((Meridian.arabicRadius(10.0, 13.0, 3) - (out - 10.0)).abs() < 0.001);
+    Test.assert((Meridian.arabicRadius(10.0, 13.0, 9) - (out - 10.0)).abs() < 0.001);
+    var r10 = out - 20.0 * Math.sin(Math.toRadians(300.0)).abs() - 13.0 * 0.5;
+    Test.assert((Meridian.arabicRadius(20.0, 13.0, 10) - r10).abs() < 0.001);
+    // A wider box sits further in
+    Test.assert(Meridian.arabicRadius(20.0, 13.0, 11) < Meridian.arabicRadius(10.0, 13.0, 1));
     return true;
 }
 

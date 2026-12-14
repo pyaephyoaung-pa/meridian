@@ -24,6 +24,7 @@
     <string id="HourMarksRoman2">罗马数字 XII 和 VI</string>
     <string id="HourMarksRoman4">罗马数字 XII、III、VI、IX</string>
     <string id="HourMarksRoman12">罗马数字（全部）</string>
+    <string id="HourMarksArabic">阿拉伯数字（全部）</string>
     <string id="ShowSecondsTitle">秒针</string>
     <string id="StatusIconsTitle">状态图标</string>
     <string id="StyleSecondsIcons">秒针和图标</string>

@@ -24,6 +24,7 @@
     <string id="HourMarksRoman2">Romains XII et VI</string>
     <string id="HourMarksRoman4">Romains XII, III, VI et IX</string>
     <string id="HourMarksRoman12">Romains, toutes les heures</string>
+    <string id="HourMarksArabic">1 à 12, toutes les heures</string>
     <string id="ShowSecondsTitle">Trotteuse</string>
     <string id="StatusIconsTitle">Icônes d'état</string>
     <string id="StyleSecondsIcons">Trotteuse et icônes</string>

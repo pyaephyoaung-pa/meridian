@@ -24,6 +24,7 @@
     <string id="HourMarksRoman2">Römisch XII und VI</string>
     <string id="HourMarksRoman4">Römisch XII, III, VI und IX</string>
     <string id="HourMarksRoman12">Römisch, alle Stunden</string>
+    <string id="HourMarksArabic">1 bis 12, alle Stunden</string>
     <string id="ShowSecondsTitle">Sekundenzeiger</string>
     <string id="StatusIconsTitle">Statussymbole</string>
     <string id="StyleSecondsIcons">Sekunden und Symbole</string>
