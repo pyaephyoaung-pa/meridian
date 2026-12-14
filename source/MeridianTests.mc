@@ -342,3 +342,24 @@ function testRecoveryHours(logger as Logger) as Boolean {
     Test.assert(d.recoveryHours(96 * 60) == 96);
     return true;
 }
+
+// Garmin's watch face editor: one color per accent, and the styles map to
+// the seconds hand and status icons (check_resources.py compares the
+// colors and style ids with watchface.xml)
+(:test)
+function testEditorMapping(logger as Logger) as Boolean {
+    Test.assert(MeridianEditor.COLORS.size() == MeridianSettings.accentNames().size());
+    Test.assert(MeridianEditor.styleOf(null) == -1);
+    Test.assert(MeridianEditor.styleOf(0) == -1);
+    Test.assert(MeridianEditor.styleOf(5) == -1);
+    Test.assert(MeridianEditor.showsSeconds(MeridianEditor.STYLE_SECONDS_ICONS));
+    Test.assert(MeridianEditor.showsIcons(MeridianEditor.STYLE_SECONDS_ICONS));
+    Test.assert(MeridianEditor.showsSeconds(MeridianEditor.STYLE_SECONDS));
+    Test.assert(!MeridianEditor.showsIcons(MeridianEditor.STYLE_SECONDS));
+    Test.assert(!MeridianEditor.showsSeconds(MeridianEditor.STYLE_ICONS));
+    Test.assert(MeridianEditor.showsIcons(MeridianEditor.STYLE_ICONS));
+    Test.assert(!MeridianEditor.showsSeconds(MeridianEditor.STYLE_HANDS_ONLY));
+    Test.assert(!MeridianEditor.showsIcons(MeridianEditor.STYLE_HANDS_ONLY));
+    Test.assert(MeridianEditor.accentIndex(null) == -1);
+    return true;
+}

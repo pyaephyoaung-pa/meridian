@@ -1,0 +1,29 @@
+<resources>
+    <!-- Garmin's own watch face editor, on the fēnix 8, Venu 4 and other
+         newer watches. These watches don't offer the Customize menu
+         (MeridianSettings.mc) for Connect IQ faces: press and hold the face
+         and choose Edit, or edit it from the watch face list. The style
+         sets the seconds hand and status icons, the accent color the
+         accent; source/MeridianEditor.mc copies a choice into the same
+         properties as the phone app. The accent colors follow the
+         AccentColor list in settings/settings.xml, in the same order, with
+         MeridianEditor.COLORS (tools/check_resources.py checks both). -->
+    <watchface-config>
+        <styles>
+            <style id="1" label="@Strings.StyleSecondsIcons" default="true"/>
+            <style id="2" label="@Strings.StyleSeconds"/>
+            <style id="3" label="@Strings.StyleIcons"/>
+            <style id="4" label="@Strings.StyleHandsOnly"/>
+        </styles>
+        <accentColors>
+            <color label="@Strings.AccentChampagne" default="true">0xD4B37A</color>
+            <color label="@Strings.AccentIvory">0xEDE6D6</color>
+            <color label="@Strings.AccentSky">0x6DB5E3</color>
+            <color label="@Strings.AccentRose">0xE8735E</color>
+            <color label="@Strings.AccentSage">0x9CCB8F</color>
+            <color label="@Strings.AccentGold">0xE8C15A</color>
+            <color label="@Strings.AccentLavender">0xB79CE6</color>
+            <color label="@Strings.AccentSilver">0xB9BEC6</color>
+        </accentColors>
+    </watchface-config>
+</resources>

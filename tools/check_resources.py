@@ -17,6 +17,10 @@
    same choices as settings.xml: each list's labels in the same order,
    ZONE_OFFSETS equal to the ZoneOffset values, and an item for every
    setting except the ones that need typing (alphaNumeric).
+5. Garmin's watch face editor (resources/configs/watchface.xml) offers the
+   accent colors of the AccentColor list, with the same labels in the same
+   order and the colors in MeridianEditor.COLORS, and styles 1-4, which
+   MeridianEditor.mc maps to the seconds hand and status icons.
 
 Runs in CI before the build; exits 1 with a list of problems.
 """
@@ -103,6 +107,31 @@ def check_watch_menu(problems):
     return len(settings)
 
 
+def check_editor(problems):
+    """Item 5: watchface.xml against settings.xml and MeridianEditor.mc."""
+    src = open(path("source", "MeridianEditor.mc"), encoding="utf-8").read()
+    conf = ET.parse(path("resources", "configs", "watchface.xml")).getroot().find("watchface-config")
+    if conf is None:
+        problems.append("watchface.xml: no watchface-config")
+        return
+    styles = [int(s.get("id")) for s in conf.iter("style")]
+    if styles != [1, 2, 3, 4]:
+        problems.append(f"watchface.xml: style ids {styles}, MeridianEditor.mc expects [1, 2, 3, 4]")
+    accents = conf.find("accentColors")
+    colors = [(c.get("label", "").replace("@Strings.", ""), int((c.text or "0").strip(), 16))
+              for c in (accents.iter("color") if accents is not None else [])]
+    want = None
+    for s in ET.parse(path("resources", "settings", "settings.xml")).getroot().iter("setting"):
+        if s.get("propertyKey") == "@Properties.AccentColor":
+            want = [(e.text or "").strip().replace("@Strings.", "") for e in s.iter("listEntry")]
+    if [label for label, _ in colors] != want:
+        problems.append(f"watchface.xml: accent labels {[l for l, _ in colors]} differ from AccentColor {want}")
+    m = re.search(r"const COLORS = \[(.*?)\];", src, re.S)
+    have = [int(v, 16) for v in re.findall(r"0x[0-9A-Fa-f]+", m.group(1))] if m else None
+    if have != [c for _, c in colors]:
+        problems.append("MeridianEditor.mc: COLORS differ from the accent colors in watchface.xml")
+
+
 def main():
     problems = []
 
@@ -155,6 +184,7 @@ def main():
 
     # 4. On-watch Customize menu
     menu_settings = check_watch_menu(problems)
+    check_editor(problems)
 
     for p in problems:
         print(f"::error::{p}" if os.environ.get("GITHUB_ACTIONS") else p)
@@ -162,7 +192,7 @@ def main():
         return 1
     print(f"Resources OK: {len(GAUGES)} register lists of {n} metrics, "
           f"{len(translations)} translations, {len(fonts)} label fonts, "
-          f"on-watch menu for {menu_settings} settings")
+          f"on-watch menu for {menu_settings} settings, watch face editor")
     return 0
 
 

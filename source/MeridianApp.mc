@@ -12,6 +12,9 @@ class MeridianApp extends Application.AppBase {
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
+        // A choice made in Garmin's watch face editor, before the face
+        // reads its settings
+        MeridianEditor.syncAtStart();
         var view = new MeridianView();
         _view = view;
         return [ view, new MeridianDelegate(view) ];
@@ -19,6 +22,8 @@ class MeridianApp extends Application.AppBase {
 
     // On-watch settings: press and hold the face (or hold UP) and choose
     // Customize. Same choices as the phone app; see MeridianSettings.mc.
+    // Watches with Garmin's own watch face editor (fēnix 8, Venu 4 and
+    // newer) don't offer Customize: see MeridianEditor.mc.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         var menu = new MeridianSettingsMenu();
         return [ menu, new MeridianSettingsDelegate(menu) ];
