@@ -176,6 +176,31 @@ function testSecondsBox(logger as Logger) as Boolean {
     return true;
 }
 
+// The on-watch Customize menu: every list has a label per value, the
+// gauges offer every metric, and an unset property shows the face's
+// default (check_resources.py compares the lists with settings.xml)
+(:test)
+function testSettingsMenuLists(logger as Logger) as Boolean {
+    var keys = ["AccentColor", "GaugeLeft", "GaugeRight", "GaugeBottom", "DateSlot", "ZoneOffset"] as Array<String>;
+    for (var i = 0; i < keys.size(); i++) {
+        var c = MeridianSettings.choices(keys[i]);
+        if (c[0].size() != c[1].size() || c[0].size() == 0) {
+            logger.debug(keys[i] + ": " + c[0].size() + " values, " + c[1].size() + " labels");
+            return false;
+        }
+    }
+    Test.assert(MeridianSettings.choices("GaugeLeft")[0].size() == Meridian.METRIC_COUNT);
+    Test.assert(MeridianSettings.choices("DateSlot")[0].size() == Meridian.DATE_SLOT_COUNT);
+    Test.assert(MeridianSettings.choices("AccentColor")[0].size() == 8);
+    Test.assert(MeridianSettings.defaultValue("GaugeLeft") == 0);
+    Test.assert(MeridianSettings.defaultValue("GaugeRight") == 1);
+    Test.assert(MeridianSettings.defaultValue("GaugeBottom") == 2);
+    Test.assert(MeridianSettings.defaultValue("ZoneOffset") == 0);
+    // UTC is in the offsets, so an unset ZoneOffset has a choice to show
+    Test.assert((MeridianSettings.ZONE_OFFSETS as Array<Number>).indexOf(0) >= 0);
+    return true;
+}
+
 (:test)
 function testUtcText(logger as Logger) as Boolean {
     Test.assert(Meridian.utcText(0).equals("UTC"));

@@ -13,6 +13,10 @@
    Roboto would draw, in every language, and every character of a default
    time zone name ("UTC+5:30"), must be in those fonts. A missing glyph
    draws as nothing.
+4. The on-watch Customize menu (source/MeridianSettings.mc) offers the
+   same choices as settings.xml: each list's labels in the same order,
+   ZONE_OFFSETS equal to the ZoneOffset values, and an item for every
+   setting except the ones that need typing (alphaNumeric).
 
 Runs in CI before the build; exits 1 with a list of problems.
 """
@@ -53,6 +57,50 @@ def roboto_text(s):
     # on the Forerunner 255 family, in the bundled label fonts)
     return all(ord(c) < 0x500 or 0x1E00 <= ord(c) <= 0x1EFF or 0x2000 <= ord(c) <= 0x206F
                for c in s)
+
+
+def check_watch_menu(problems):
+    """Item 4: the on-watch menu against settings.xml (and resources-mip)."""
+    src = open(path("source", "MeridianSettings.mc"), encoding="utf-8").read()
+    files = [path("resources", "settings", "settings.xml")] + \
+        sorted(glob.glob(path("resources-*", "settings", "settings.xml")))
+    settings = {}
+    for f in files:
+        for s in ET.parse(f).getroot().iter("setting"):
+            key = s.get("propertyKey", "").replace("@Properties.", "")
+            conf = s.find("settingConfig")
+            entries = [(int(e.get("value")), (e.text or "").strip().replace("@Strings.", ""))
+                       for e in s.iter("listEntry")]
+            settings[key] = (conf.get("type") if conf is not None else "", entries)
+    lists = {m.group(1): re.findall(r"Rez\.Strings\.(\w+)", m.group(2))
+             for m in re.finditer(r"// settings\.xml: (\w+)\s*\n\s*function \w+\(\)[^{]*\{\s*return \[(.*?)\]",
+                                  src, re.S)}
+    for key, labels in lists.items():
+        if key not in settings:
+            problems.append(f"MeridianSettings.mc: list for {key}, which settings.xml doesn't have")
+            continue
+        want = [label for _, label in settings[key][1]]
+        if labels != want:
+            problems.append(f"MeridianSettings.mc: {key} labels {labels} differ from settings.xml {want}")
+        values = [v for v, _ in settings[key][1]]
+        if key == "ZoneOffset":
+            m = re.search(r"const ZONE_OFFSETS = \[(.*?)\];", src, re.S)
+            have = [int(v) for v in re.findall(r"-?\d+", m.group(1))] if m else None
+            if have != values:
+                problems.append(f"MeridianSettings.mc: ZONE_OFFSETS {have} differ from settings.xml {values}")
+        elif values != list(range(len(values))):
+            problems.append(f"settings.xml: {key} values {values} are not 0..{len(values) - 1}, "
+                            f"which the on-watch menu assumes")
+    for key, (kind, _) in settings.items():
+        if kind == "alphaNumeric":
+            continue
+        if f'"{key}"' not in src:
+            problems.append(f"MeridianSettings.mc: no on-watch item for setting {key}")
+    if "GaugeLeft" not in lists or "AccentColor" not in lists or "DateSlot" not in lists \
+            or "ZoneOffset" not in lists:
+        problems.append("MeridianSettings.mc: missing one of the marked lists "
+                        "(AccentColor, GaugeLeft, DateSlot, ZoneOffset)")
+    return len(settings)
 
 
 def main():
@@ -105,12 +153,16 @@ def main():
                     problems.append(f"{os.path.relpath(file, ROOT)}: {sid} \"{text}\" uses "
                                     f"{missing}, not in {os.path.relpath(font, ROOT)}")
 
+    # 4. On-watch Customize menu
+    menu_settings = check_watch_menu(problems)
+
     for p in problems:
         print(f"::error::{p}" if os.environ.get("GITHUB_ACTIONS") else p)
     if problems:
         return 1
     print(f"Resources OK: {len(GAUGES)} register lists of {n} metrics, "
-          f"{len(translations)} translations, {len(fonts)} label fonts")
+          f"{len(translations)} translations, {len(fonts)} label fonts, "
+          f"on-watch menu for {menu_settings} settings")
     return 0
 
 

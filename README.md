@@ -92,7 +92,7 @@ What changes on MIP (the face checks `DeviceSettings.requiresBurnInProtection`, 
 
 ## Settings
 
-Edit in the Connect IQ app or Garmin Connect (or in the simulator: File → Edit Persistent Storage → Edit Application.Properties data). Settings only reach the watch when the face is installed from the Connect IQ Store; a sideloaded copy keeps the defaults. The "Gauges" group's description explains press-and-hold, the short labels and what `--` means, since Garmin Connect has no other place for help text.
+Edit in the Connect IQ app or Garmin Connect, or on the watch (or in the simulator: File → Edit Persistent Storage → Edit Application.Properties data). Phone settings only reach the watch when the face is installed from the Connect IQ Store; a sideloaded copy keeps the defaults. The "Gauges" group's description explains press-and-hold, the short labels and what `--` means, since Garmin Connect has no other place for help text.
 
 | Group | Setting | Options | Default |
 |---|---|---|---|
@@ -103,6 +103,8 @@ Edit in the Connect IQ app or Garmin Connect (or in the simulator: File → Edit
 | Appearance | Seconds hand | On / Off | On |
 | Appearance | Status icons | On / Off | On |
 | Wrist down (MIP only) | Seconds hand | On / Off | Off |
+
+**On the watch:** press and hold the face (or hold UP on watches without a touchscreen) and choose **Customize**. The menu (`MeridianSettings.mc`, opened by `MeridianApp.getSettingsView`) has every setting above and in the Date window group, with the current choice under each name, except the second time zone's name, which needs typing and stays in the phone app. It writes the same properties as the phone app, so the two always agree, and the face reloads them through `onSettingsChanged`. `tools/check_resources.py` checks its lists against `settings.xml`, so a new setting or choice there fails CI until the menu has it too.
 
 The same metric can sit in more than one register. Which metrics a watch offers depends on its sensors and firmware; one it doesn't offer shows `--`, and press-and-hold does nothing there.
 
@@ -159,12 +161,12 @@ Meridian is a three-register analog face with the date at 12, and, if you like, 
 
 On touchscreen watches, press and hold a register to open that metric's Garmin glance. "--" means there's no reading yet, or your watch doesn't offer that metric. "ENERGY" is your Garmin Body Battery, an energy score from 0–100. When the watch battery is at 20% or less, its register turns amber and reads "LOW".
 
-Settings (in the Connect IQ app):
+Settings (in the Connect IQ app, or on the watch: press and hold the face, then Customize):
 • Gauges: the metric for the left, right and bottom register
 • Accent color: Champagne, Ivory, Sky, Rose, Sage, Gold, Lavender or Silver
 • Seconds hand: on or off
 • Status icons: on or off
-• Date window: a line under the date with the digital time, a second time zone or your next calendar event, and the second time zone's UTC offset and name
+• Date window: a line under the date with the digital time, a second time zone or your next calendar event, and the second time zone's UTC offset and name (the name only in the app)
 • Wrist down (MIP watches only): keep the seconds hand moving when your wrist is down
 
 Text follows your watch's Font Scale setting. On AMOLED watches, always-on mode shows outlined hands, the date and a dim row of your three metrics, and shifts slightly each minute to protect the display. MIP watches keep the full face when your wrist is down, and can keep the seconds hand moving too (Wrist down setting; uses more battery).
@@ -212,7 +214,8 @@ manifest.xml                     app id, the 69 round AMOLED and MIP targets, pe
 monkey.jungle                    bundled label fonts for the Forerunner 255 family; resources-mip
                                  for the MIP watches
 source/
-  MeridianApp.mc                 app entry, settings reload
+  MeridianApp.mc                 app entry, settings reload, on-watch settings view
+  MeridianSettings.mc            on-watch Customize menu: the same settings as settings.xml
   MeridianView.mc                drawing: dial, registers, hands, always-on
   MeridianData.mc                the registers' metrics: reading, units, gauge fractions
   MeridianDelegate.mc            press and hold a register -> open the Garmin glance
@@ -229,7 +232,7 @@ resources-labels-218/fonts/      Roboto Condensed label fonts, Forerunner 255S/2
 resources-labels-260/fonts/      the same for the Forerunner 255/255 Music
 resources-mip/settings/          MIP watches only: the "Wrist down" group (seconds hand in low power)
 tools/bmfont.swift               renders a TTF to a BMFont (.fnt + .png) for those
-tools/check_resources.py         checks settings lists, translations and label glyphs (CI)
+tools/check_resources.py         checks settings lists, the on-watch menu, translations and label glyphs (CI)
 tools/ci_unit_tests.sh           runs the unit tests in the simulator on a virtual display (CI)
 tools/run_tests.sh               builds and runs the unit tests in the simulator locally; exit 1 on a failure
 ```
@@ -299,7 +302,7 @@ Read the result from the summary at the end (`PASSED (passed=16, failed=0, error
 
 ### CI
 
-`.github/workflows/build.yml` first runs `tools/check_resources.py`: the three register settings must offer the same list with one entry per metric, translations may only use string ids the English strings have, and every label that Roboto would draw (the registers' and the date line's "NEXT"), in every language, must use only characters the bundled bitmap label fonts have, as must default time zone names, times and the "…" of a cut label. This job needs no secrets, so it also runs on pull requests from forks. Run it locally with `python3 tools/check_resources.py`.
+`.github/workflows/build.yml` first runs `tools/check_resources.py`: the three register settings must offer the same list with one entry per metric, translations may only use string ids the English strings have, and every label that Roboto would draw (the registers' and the date line's "NEXT"), in every language, must use only characters the bundled bitmap label fonts have, as must default time zone names, times and the "…" of a cut label. The on-watch Customize menu must offer the same lists, in the same order, and an item for every setting. This job needs no secrets, so it also runs on pull requests from forks. Run it locally with `python3 tools/check_resources.py`.
 
 It then builds with `-l 3` on every push to `main`, every pull request and on demand, for four profiles that cover the screen and font paths: `venu445mm` (AMOLED), `venu2` (AMOLED without Roboto), `fenix7` (MIP) and `fr255s` (MIP with the bundled bitmap label fonts), and then the Store package for every watch in the manifest (`monkeyc -e -r`), as the upload does: a Complications type or other API that one model's SDK lacks fails only on that model, as sleep score once did on the Forerunner 265S. It also compiles the unit tests and runs them on `venu445mm` in the simulator, on a virtual display (Xvfb), with `tools/ci_unit_tests.sh`. That runs in an Ubuntu 22.04 container pinned by digest (`TEST_IMAGE`), because the Linux simulator links `libwebkit2gtk-4.0`, which the runner's newer Ubuntu no longer ships. The step fails unless the summary says every test ran and passed, so a failing test, a crash, a hang or a run with no tests all fail the build. It installs a pinned [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) release, checked against its SHA-256 (`CIQ_MANAGER_VERSION` and `CIQ_MANAGER_SHA256`; bump both together, the hash is in the release's `checksums.txt`), downloads the SDK and device files with it, deletes the login token from the runner (the simulator doesn't need it), and signs with a throwaway key. Pull requests from forks skip the build, since they get no secrets. The download needs a Garmin login token in the `GARMIN_TOKEN` repository secret:
 

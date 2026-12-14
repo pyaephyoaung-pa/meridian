@@ -1,0 +1,290 @@
+import Toybox.Application;
+import Toybox.Lang;
+import Toybox.System;
+import Toybox.WatchUi;
+
+// On-watch settings: press and hold the face (or hold UP on watches
+// without a touchscreen) and choose Customize. The menu offers the same
+// choices as the Connect IQ app (resources/settings/settings.xml) and
+// writes the same properties, so both stay in step; the face shows a
+// change as soon as it runs again. The second time zone name needs
+// typing, so it stays in the phone app.
+//
+// tools/check_resources.py checks the lists below against settings.xml
+// (the labels, in the same order, and ZONE_OFFSETS against its values),
+// and that every setting there has an item in MeridianSettingsMenu.
+module MeridianSettings {
+
+    // Values of the ZoneOffset list: minutes from UTC
+    const ZONE_OFFSETS = [
+        -720, -660, -600, -570, -540, -480, -420, -360, -300, -240,
+        -210, -180, -120, -60, 0, 60, 120, 180, 210, 240,
+        270, 300, 330, 345, 360, 390, 420, 480, 525, 540,
+        570, 600, 630, 660, 720, 765, 780, 840
+    ];
+
+    // settings.xml: AccentColor
+    function accentNames() as Array<ResourceId> {
+        return [
+            Rez.Strings.AccentChampagne,
+            Rez.Strings.AccentIvory,
+            Rez.Strings.AccentSky,
+            Rez.Strings.AccentRose,
+            Rez.Strings.AccentSage,
+            Rez.Strings.AccentGold,
+            Rez.Strings.AccentLavender,
+            Rez.Strings.AccentSilver
+        ] as Array<ResourceId>;
+    }
+
+    // settings.xml: GaugeLeft
+    function metricNames() as Array<ResourceId> {
+        return [
+            Rez.Strings.MetricHeartRate,
+            Rez.Strings.MetricBodyBattery,
+            Rez.Strings.MetricBattery,
+            Rez.Strings.MetricStress,
+            Rez.Strings.MetricSteps,
+            Rez.Strings.MetricFloors,
+            Rez.Strings.MetricIntensity,
+            Rez.Strings.MetricCalories,
+            Rez.Strings.MetricPulseOx,
+            Rez.Strings.MetricRespiration,
+            Rez.Strings.MetricSleep,
+            Rez.Strings.MetricDistance,
+            Rez.Strings.MetricActiveCalories,
+            Rez.Strings.MetricAltitude,
+            Rez.Strings.MetricPressure,
+            Rez.Strings.MetricTemperature,
+            Rez.Strings.MetricVo2Max,
+            Rez.Strings.MetricRecovery,
+            Rez.Strings.MetricSolar
+        ] as Array<ResourceId>;
+    }
+
+    // settings.xml: DateSlot
+    function dateSlotNames() as Array<ResourceId> {
+        return [
+            Rez.Strings.DateSlotDate,
+            Rez.Strings.DateSlotTime,
+            Rez.Strings.DateSlotZone,
+            Rez.Strings.DateSlotEvent
+        ] as Array<ResourceId>;
+    }
+
+    // settings.xml: ZoneOffset
+    function zoneNames() as Array<ResourceId> {
+        return [
+            Rez.Strings.ZoneUtcM720,
+            Rez.Strings.ZoneUtcM660,
+            Rez.Strings.ZoneUtcM600,
+            Rez.Strings.ZoneUtcM570,
+            Rez.Strings.ZoneUtcM540,
+            Rez.Strings.ZoneUtcM480,
+            Rez.Strings.ZoneUtcM420,
+            Rez.Strings.ZoneUtcM360,
+            Rez.Strings.ZoneUtcM300,
+            Rez.Strings.ZoneUtcM240,
+            Rez.Strings.ZoneUtcM210,
+            Rez.Strings.ZoneUtcM180,
+            Rez.Strings.ZoneUtcM120,
+            Rez.Strings.ZoneUtcM60,
+            Rez.Strings.ZoneUtcP0,
+            Rez.Strings.ZoneUtcP60,
+            Rez.Strings.ZoneUtcP120,
+            Rez.Strings.ZoneUtcP180,
+            Rez.Strings.ZoneUtcP210,
+            Rez.Strings.ZoneUtcP240,
+            Rez.Strings.ZoneUtcP270,
+            Rez.Strings.ZoneUtcP300,
+            Rez.Strings.ZoneUtcP330,
+            Rez.Strings.ZoneUtcP345,
+            Rez.Strings.ZoneUtcP360,
+            Rez.Strings.ZoneUtcP390,
+            Rez.Strings.ZoneUtcP420,
+            Rez.Strings.ZoneUtcP480,
+            Rez.Strings.ZoneUtcP525,
+            Rez.Strings.ZoneUtcP540,
+            Rez.Strings.ZoneUtcP570,
+            Rez.Strings.ZoneUtcP600,
+            Rez.Strings.ZoneUtcP630,
+            Rez.Strings.ZoneUtcP660,
+            Rez.Strings.ZoneUtcP720,
+            Rez.Strings.ZoneUtcP765,
+            Rez.Strings.ZoneUtcP780,
+            Rez.Strings.ZoneUtcP840
+        ] as Array<ResourceId>;
+    }
+
+    // 0 .. n-1
+    function range(n as Number) as Array<Number> {
+        var a = [] as Array<Number>;
+        for (var i = 0; i < n; i++) {
+            a.add(i);
+        }
+        return a;
+    }
+
+    // The values and labels a list setting offers, in settings.xml order
+    function choices(key as String) as [Array<Number>, Array<ResourceId>] {
+        if (key.equals("AccentColor")) {
+            var names = accentNames();
+            return [range(names.size()), names];
+        }
+        if (key.equals("DateSlot")) {
+            return [range(Meridian.DATE_SLOT_COUNT), dateSlotNames()];
+        }
+        if (key.equals("ZoneOffset")) {
+            return [ZONE_OFFSETS as Array<Number>, zoneNames()];
+        }
+        // GaugeLeft, GaugeRight, GaugeBottom
+        return [range(Meridian.METRIC_COUNT), metricNames()];
+    }
+
+    // The value a list setting has when its property is unset or invalid,
+    // as the face reads it (Meridian.settingMetric, dateSlot, loadSettings)
+    function defaultValue(key as String) as Number {
+        var slot = (Meridian.SLOT_KEYS as Array<String>).indexOf(key);
+        if (slot >= 0) {
+            return (Meridian.SLOT_DEFAULTS as Array<Number>)[slot];
+        }
+        return 0;    // AccentColor champagne, DateSlot date only, ZoneOffset UTC
+    }
+
+    // Index in choices(key) of the current value
+    function currentIndex(key as String) as Number {
+        var values = choices(key)[0];
+        var v = Application.Properties.getValue(key);
+        var i = (v instanceof Number) ? values.indexOf(v) : -1;
+        if (i < 0) {
+            i = values.indexOf(defaultValue(key));
+        }
+        return (i < 0) ? 0 : i;
+    }
+
+    // Label of the current value, for the menu item's sub-label
+    function currentLabel(key as String) as ResourceId {
+        return choices(key)[1][currentIndex(key)];
+    }
+
+    // A boolean setting as the face reads it: unset means the default
+    function isOn(key as String, dflt as Boolean) as Boolean {
+        var v = Application.Properties.getValue(key);
+        return (v instanceof Boolean) ? v : dflt;
+    }
+
+    // MIP watches (no burn-in protection) get the Wrist down setting, as
+    // in resources-mip/settings/settings.xml
+    function isMip() as Boolean {
+        var ds = System.getDeviceSettings();
+        return !((ds has :requiresBurnInProtection) && ds.requiresBurnInProtection);
+    }
+
+    // The face reloads its settings, as after a change in the phone app.
+    // While the menu is open the face may not be running; it then reads
+    // the new values when it starts again.
+    function apply() as Void {
+        var app = Application.getApp();
+        if (app instanceof MeridianApp) {
+            app.onSettingsChanged();
+        }
+    }
+}
+
+// The Customize menu: a list setting opens its choices (MeridianPickMenu),
+// a toggle switches in place
+class MeridianSettingsMenu extends WatchUi.Menu2 {
+
+    function initialize() {
+        Menu2.initialize({ :title => Rez.Strings.AppName });
+        addPick("AccentColor", Rez.Strings.AccentTitle);
+        addToggle("ShowSeconds", Rez.Strings.ShowSecondsTitle, true);
+        if (MeridianSettings.isMip()) {
+            addToggle("LowPowerSeconds", Rez.Strings.WristDownTitle, false);
+        }
+        addToggle("ShowStatusIcons", Rez.Strings.StatusIconsTitle, true);
+        addPick("GaugeLeft", Rez.Strings.GaugeLeftTitle);
+        addPick("GaugeRight", Rez.Strings.GaugeRightTitle);
+        addPick("GaugeBottom", Rez.Strings.GaugeBottomTitle);
+        addPick("DateSlot", Rez.Strings.DateSlotTitle);
+        addPick("ZoneOffset", Rez.Strings.ZoneOffsetTitle);
+    }
+
+    private function addPick(key as String, title as ResourceId) as Void {
+        addItem(new WatchUi.MenuItem(title, MeridianSettings.currentLabel(key), key, null));
+    }
+
+    private function addToggle(key as String, title as ResourceId, dflt as Boolean) as Void {
+        addItem(new WatchUi.ToggleMenuItem(title, null, key, MeridianSettings.isOn(key, dflt), null));
+    }
+
+    // After a pick: show the new value under the setting's name
+    function refreshSubLabel(key as String) as Void {
+        var idx = findItemById(key);
+        if (idx >= 0) {
+            var item = getItem(idx);
+            if (item != null) {
+                item.setSubLabel(MeridianSettings.currentLabel(key));
+            }
+        }
+        WatchUi.requestUpdate();
+    }
+}
+
+class MeridianSettingsDelegate extends WatchUi.Menu2InputDelegate {
+
+    private var _menu as MeridianSettingsMenu;
+
+    function initialize(menu as MeridianSettingsMenu) {
+        Menu2InputDelegate.initialize();
+        _menu = menu;
+    }
+
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        var key = item.getId() as String;
+        if (item instanceof WatchUi.ToggleMenuItem) {
+            // The item has already switched
+            Application.Properties.setValue(key, (item as WatchUi.ToggleMenuItem).isEnabled());
+            MeridianSettings.apply();
+            return;
+        }
+        var pick = new MeridianPickMenu(key, item.getLabel());
+        WatchUi.pushView(pick, new MeridianPickDelegate(key, _menu), WatchUi.SLIDE_LEFT);
+    }
+}
+
+// One list setting's choices, with the current one in focus
+class MeridianPickMenu extends WatchUi.Menu2 {
+
+    function initialize(key as String, title as String) {
+        Menu2.initialize({ :title => title });
+        var names = MeridianSettings.choices(key)[1];
+        for (var i = 0; i < names.size(); i++) {
+            addItem(new WatchUi.MenuItem(names[i], null, i, null));
+        }
+        setFocus(MeridianSettings.currentIndex(key));
+    }
+}
+
+class MeridianPickDelegate extends WatchUi.Menu2InputDelegate {
+
+    private var _key as String;
+    private var _parent as MeridianSettingsMenu;
+
+    function initialize(key as String, parent as MeridianSettingsMenu) {
+        Menu2InputDelegate.initialize();
+        _key = key;
+        _parent = parent;
+    }
+
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        var values = MeridianSettings.choices(_key)[0];
+        var i = item.getId() as Number;
+        if (i >= 0 && i < values.size()) {
+            Application.Properties.setValue(_key, values[i]);
+            MeridianSettings.apply();
+            _parent.refreshSubLabel(_key);
+        }
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    }
+}

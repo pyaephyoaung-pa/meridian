@@ -17,6 +17,13 @@ class MeridianApp extends Application.AppBase {
         return [ view, new MeridianDelegate(view) ];
     }
 
+    // On-watch settings: press and hold the face (or hold UP) and choose
+    // Customize. Same choices as the phone app; see MeridianSettings.mc.
+    function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
+        var menu = new MeridianSettingsMenu();
+        return [ menu, new MeridianSettingsDelegate(menu) ];
+    }
+
     function onSettingsChanged() as Void {
         var view = _view;
         if (view != null) {
