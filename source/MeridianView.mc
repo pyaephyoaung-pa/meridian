@@ -1516,7 +1516,7 @@ class MeridianView extends WatchUi.WatchFace {
         }
         var r = Meridian.arabicRadius((w / 2) as Float, (ht / 2) as Float, h);
         var a = Math.toRadians(h * 30.0);
-        dc.drawText(X(Meridian.C + r * Math.sin(a)), Y(Meridian.C - r * Math.cos(a)), font, text,
+        drawStr(dc, X(Meridian.C + r * Math.sin(a)), Y(Meridian.C - r * Math.cos(a)), font, text,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
