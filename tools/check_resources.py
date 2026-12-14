@@ -6,7 +6,9 @@
 1. The three register settings (GaugeLeft, GaugeRight, GaugeBottom) offer
    the same list, with one entry per metric: values 0 .. METRIC_COUNT-1,
    METRIC_COUNT read from source/MeridianView.mc.
-2. Every translation only has string ids that the English strings have.
+2. Every translation has exactly the string ids the English strings have:
+   none the English lacks, and none missing (a missing one silently shows
+   in English, as the watch face editor's style names did in 1.8.1).
 3. The Forerunner 255 family draws labels (the registers', and the date
    line's "NEXT" and second time zone name) with bundled bitmap fonts
    (resources-labels-*), which have only some characters: every label that
@@ -157,9 +159,13 @@ def main():
     base = strings(path("resources", "strings", "strings.xml"))
     translations = sorted(glob.glob(path("resources-*", "strings", "strings.xml")))
     for file in translations:
-        extra = sorted(set(strings(file)) - set(base))
+        have = set(strings(file))
+        extra = sorted(have - set(base))
         if extra:
             problems.append(f"{os.path.relpath(file, ROOT)}: ids not in English strings: {extra}")
+        missing = [sid for sid in base if sid not in have]
+        if missing:
+            problems.append(f"{os.path.relpath(file, ROOT)}: not translated: {missing}")
 
     # 3. Bitmap label font coverage
     fonts = sorted(glob.glob(path("resources-labels-*", "fonts", "*.fnt")))
