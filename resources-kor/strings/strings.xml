@@ -19,6 +19,12 @@
     <string id="GaugeColorAccent">강조 색상</string>
     <string id="GaugeColorIvory">아이보리</string>
     <string id="ShowLabelsTitle">게이지 라벨</string>
+    <string id="HourMarksTitle">시간 표시</string>
+    <string id="HourMarksBars">막대</string>
+    <string id="HourMarksRoman2">로마 숫자 XII, VI</string>
+    <string id="HourMarksRoman4">로마 숫자 XII, III, VI, IX</string>
+    <string id="HourMarksRoman12">로마 숫자 (모든 시간)</string>
+    <string id="HourMarksArabic">아라비아 숫자 (모든 시간)</string>
     <string id="ShowSecondsTitle">초침</string>
     <string id="StatusIconsTitle">상태 아이콘</string>
     <string id="StyleSecondsIcons">초침과 아이콘</string>

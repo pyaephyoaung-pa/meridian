@@ -46,6 +46,17 @@ module MeridianSettings {
         ] as Array<ResourceId>;
     }
 
+    // settings.xml: HourMarks
+    function hourMarksNames() as Array<ResourceId> {
+        return [
+            Rez.Strings.HourMarksBars,
+            Rez.Strings.HourMarksRoman2,
+            Rez.Strings.HourMarksRoman4,
+            Rez.Strings.HourMarksRoman12,
+            Rez.Strings.HourMarksArabic
+        ] as Array<ResourceId>;
+    }
+
     // settings.xml: GaugeLeft
     function metricNames() as Array<ResourceId> {
         return [
@@ -189,6 +200,9 @@ module MeridianSettings {
         if (key.equals("GaugeColor")) {
             return [range(Meridian.GAUGE_COLOR_COUNT), gaugeColorNames()];
         }
+        if (key.equals("HourMarks")) {
+            return [range(Meridian.HOUR_MARKS_COUNT), hourMarksNames()];
+        }
         if (key.equals("DateSlot")) {
             return [range(Meridian.DATE_SLOT_COUNT), dateSlotNames()];
         }
@@ -209,7 +223,7 @@ module MeridianSettings {
         if (slot >= 0) {
             return (Meridian.SLOT_DEFAULTS as Array<Number>)[slot];
         }
-        return 0;    // AccentColor champagne, GaugeColor each metric's, DateSlot date only,
+        return 0;    // AccentColor champagne, GaugeColor each metric's, HourMarks bars, DateSlot date only,
                      // ZoneCity the fixed offset, ZoneOffset UTC
     }
 
@@ -263,6 +277,7 @@ class MeridianSettingsMenu extends WatchUi.Menu2 {
         addPick("AccentColor", Rez.Strings.AccentTitle);
         addPick("GaugeColor", Rez.Strings.GaugeColorTitle);
         addToggle("ShowLabels", Rez.Strings.ShowLabelsTitle, true);
+        addPick("HourMarks", Rez.Strings.HourMarksTitle);
         addToggle("ShowSeconds", Rez.Strings.ShowSecondsTitle, true);
         if (MeridianSettings.isMip()) {
             addToggle("LowPowerSeconds", Rez.Strings.WristDownTitle, false);

@@ -134,6 +134,28 @@ module Meridian {
     const G_ACCENT = 1;   // the accent color
     const G_IVORY  = 2;   // ivory, like the values
     const GAUGE_COLOR_COUNT = 3;
+    // Hour markers (setting HourMarks); the values are the setting's list
+    // values, so never renumber them
+    const H_BARS     = 0;   // bars, the double accent bar at 12
+    const H_ROMAN_2  = 1;   // Roman XII and VI, bars at the other hours
+    const H_ROMAN_4  = 2;   // Roman XII, III, VI and IX
+    const H_ROMAN_12 = 3;   // Roman at every hour
+    const H_ARABIC   = 4;   // 1 to 12 at every hour, upright
+    const HOUR_MARKS_COUNT = 5;
+    // The numerals, 12 first, with the watchmakers' IIII for 4
+    const ROMAN = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+    // Numeral geometry, design px: centered at ROMAN_R from the dial center,
+    // in place of its hour's mark on the minute track (r 211-219), like the
+    // numbers: r 193-221; letters ROMAN_H tall, V and X ROMAN_W wide,
+    // strokes ROMAN_STROKE wide (as heavy as the bars), and ROMAN_GAP
+    // between letters. VIII, the widest, is 38.5 px: it clears the minute
+    // ticks on either side (22.5 px from its center along the track) by
+    // about 2.5 px.
+    const ROMAN_R      = 207.0;
+    const ROMAN_H      = 28.0;
+    const ROMAN_W      = 16.0;
+    const ROMAN_STROKE = 5.0;
+    const ROMAN_GAP    = 2.5;
     // Date window center and height in design px, shared with the
     // delegate's hit test
     const DATE_Y = 119.0;
@@ -272,6 +294,81 @@ module Meridian {
     function gaugeColorMode() as Number {
         var v = Application.Properties.getValue("GaugeColor");
         return (v instanceof Number && v >= 0 && v < GAUGE_COLOR_COUNT) ? v : G_METRIC;
+    }
+
+    function hourMarksMode() as Number {
+        var v = Application.Properties.getValue("HourMarks");
+        return (v instanceof Number && v >= 0 && v < HOUR_MARKS_COUNT) ? v : H_BARS;
+    }
+
+    // Hour numbers (H_ARABIC): upright, ARABIC_PX the font size in design
+    // px. Each takes the place of its hour's mark on the minute track
+    // (r 211-219): its center moves in until its box, at its hour's angle,
+    // reaches no further out than ARABIC_OUT, just past the track.
+    const ARABIC_PX  = 36.0;
+    const ARABIC_OUT = 221.0;
+
+    // Distance from the dial center to the center of an upright box
+    // halfW by halfH (design px) at hour h, so that its outer edge along
+    // the radius is at ARABIC_OUT: wide numbers ("10", "11") sit further
+    // in than narrow ones
+    function arabicRadius(halfW as Float, halfH as Float, h as Number) as Float {
+        var a = Math.toRadians(h * 30.0);
+        return (ARABIC_OUT - halfW * Math.sin(a).abs() - halfH * Math.cos(a).abs()).toFloat();
+    }
+
+    // Whether hour h (0 for 12) has a Roman numeral rather than a bar
+    function isRomanHour(mode as Number, h as Number) as Boolean {
+        if (mode == H_ROMAN_12) {
+            return true;
+        }
+        if (mode == H_ROMAN_4) {
+            return h % 3 == 0;
+        }
+        return mode == H_ROMAN_2 && h % 6 == 0;
+    }
+
+    // The numerals turn with the dial, top toward the bezel, as on a watch;
+    // IIII to VIII are turned around, top toward the center, so they don't
+    // read upside down
+    function isRomanTurned(h as Number) as Boolean {
+        return h >= 4 && h <= 8;
+    }
+
+    // A numeral's strokes, upright and centered on 0,0 (y down), as quads
+    // [x0, y0, x1, y1, x2, y2, x3, y3] in design px, all convex: I is a
+    // bar, V two strokes meeting at the foot, X two crossing strokes. Drawn
+    // as polygons, they turn to any angle and need no font, so they look
+    // the same on every watch.
+    function romanQuads(text as String) as Array<Array<Float>> {
+        var chars = text.toCharArray();
+        var st = ROMAN_STROKE;
+        var hh = ROMAN_H / 2;
+        var total = -ROMAN_GAP;
+        for (var i = 0; i < chars.size(); i++) {
+            total += ((chars[i] == 'I') ? st : ROMAN_W) + ROMAN_GAP;
+        }
+        var quads = [] as Array<Array<Float>>;
+        var x = -total / 2;
+        for (var i = 0; i < chars.size(); i++) {
+            var c = chars[i];
+            var w = (c == 'I') ? st : ROMAN_W;
+            var m = x + w / 2;
+            var a = w / 2;
+            if (c == 'I') {
+                quads.add([m - a, -hh, m + a, -hh, m + a, hh, m - a, hh]);
+            } else if (c == 'V') {
+                quads.add([m - a, -hh, m - a + st, -hh, m + st / 2, hh, m - st / 2, hh]);
+                quads.add([m + a - st, -hh, m + a, -hh, m + st / 2, hh, m - st / 2, hh]);
+            } else {
+                // X: wider at the ends, so the slanted strokes are as heavy as I
+                var sx = st * 1.15;
+                quads.add([m - a, -hh, m - a + sx, -hh, m + a, hh, m + a - sx, hh]);
+                quads.add([m + a - sx, -hh, m + a, -hh, m - a + sx, hh, m - a, hh]);
+            }
+            x += w + ROMAN_GAP;
+        }
+        return quads;
     }
 
     // A register's gauge and icon color: its metric's own, or one color
@@ -800,6 +897,8 @@ class MeridianView extends WatchUi.WatchFace {
     private var _showSeconds as Boolean = true;
     private var _showStatus as Boolean = true;
     private var _gaugeMode as Number = 0;          // Meridian.G_*
+    private var _hourMarks as Number = 0;          // Meridian.H_*
+    private var _arabicFont as Meridian.Font = Graphics.FONT_TINY;   // hour numbers (H_ARABIC)
     private var _aodMetrics as Boolean = true;     // always-on row of the three metrics
     // Status icons shown: bit per ST_*, and the unread notification count
     private var _status as Number = 0;
@@ -993,6 +1092,7 @@ class MeridianView extends WatchUi.WatchFace {
         var status = Application.Properties.getValue("ShowStatusIcons");
         _showStatus = !(status instanceof Boolean) || status;
         _gaugeMode = Meridian.gaugeColorMode();
+        _hourMarks = Meridian.hourMarksMode();
         var labels = Application.Properties.getValue("ShowLabels");
         _showLabels = !(labels instanceof Boolean) || labels;
         // Offered on AMOLED watches only (resources-amoled); MIP watches
@@ -1140,6 +1240,9 @@ class MeridianView extends WatchUi.WatchFace {
         _dateFont  = vectorFont(["RobotoMedium", "RobotoRegular"], DATE_PX * s, Graphics.FONT_TINY);
         _lineFont  = vectorFont(["RobotoMedium", "RobotoRegular"], Meridian.LINE_PX * s, Graphics.FONT_TINY);
         _aodFont   = vectorFont(["RobotoRegular"], AOD_PX * s, Graphics.FONT_TINY);
+        // Hour numbers: part of the dial, so not scaled with the text
+        _arabicFont = vectorFont(["RobotoCondensedBold", "RobotoMedium", "RobotoRegular"],
+            Meridian.ARABIC_PX, Graphics.FONT_TINY);
 
         var cjk = cjkFaces();
         _cjkLabelFont = Graphics.getVectorFont({ :face => cjk, :size => (LABEL_PX * ls * _k + 0.5).toNumber() });
@@ -1352,28 +1455,86 @@ class MeridianView extends WatchUi.WatchFace {
         drawStatusIcons(dc, true, _cAsh, _cIvory);
     }
 
-    // Minute track, 5-minute marks, hour indices, double accent bar at 12
+    // Minute track, 5-minute marks, hour indices: bars and the double
+    // accent bar at 12, or Roman numerals (setting HourMarks)
     private function drawDial(dc as Dc) as Void {
+        var numbers = (_hourMarks == Meridian.H_ARABIC);
         for (var i = 0; i < 60; i++) {
             var five = (i % 5 == 0);
+            // Numbers and numerals take their hours' places on the track
+            if (five && (numbers || Meridian.isRomanHour(_hourMarks, i / 5))) {
+                continue;
+            }
             dc.setColor(five ? _cTickHour : _cTickMin, Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(pen(five ? 3.0 : 1.4));
             radialLine(dc, i * 6.0, 211.0, 219.0);
         }
 
-        // 12 o'clock: two accent bars
-        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-        fillDesignRect(dc, 217.5, 20.0, 6.0, 32.0, 0.0);
-        fillDesignRect(dc, 230.5, 20.0, 6.0, 32.0, 0.0);
+        if (_hourMarks == Meridian.H_ARABIC) {
+            for (var h = 0; h < 12; h++) {
+                dc.setColor((h == 0) ? _accent : _cIvory, Graphics.COLOR_TRANSPARENT);
+                drawArabic(dc, h);
+            }
+            dc.setPenWidth(1);
+            return;
+        }
 
-        // 1..11 o'clock: ivory indices, 7 px wide. They can't grow in length:
-        // inward they'd touch the label under the 6 o'clock register, outward
-        // the minute track.
+        // 12 o'clock: two accent bars, or XII in the accent color
+        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+        if (Meridian.isRomanHour(_hourMarks, 0)) {
+            drawRoman(dc, 0);
+        } else {
+            fillDesignRect(dc, 217.5, 20.0, 6.0, 32.0, 0.0);
+            fillDesignRect(dc, 230.5, 20.0, 6.0, 32.0, 0.0);
+        }
+
+        // 1..11 o'clock: ivory indices, 7 px wide, or numerals over the same
+        // ring. Neither can grow in length: inward they'd touch the label
+        // under the 6 o'clock register, outward the minute track.
         dc.setColor(_cIvory, Graphics.COLOR_TRANSPARENT);
         for (var h = 1; h < 12; h++) {
-            fillDesignRect(dc, 223.5, 20.0, 7.0, 30.0, h * 30.0);
+            if (Meridian.isRomanHour(_hourMarks, h)) {
+                drawRoman(dc, h);
+            } else {
+                fillDesignRect(dc, 223.5, 20.0, 7.0, 30.0, h * 30.0);
+            }
         }
         dc.setPenWidth(1);
+    }
+
+    // Hour h's number, upright, in its hour's place on the minute track
+    // (Meridian.arabicRadius). The box is the digits' width by their
+    // height: 0.72 of a vector font's size (Roboto's figures), or the
+    // ascent of a system font, where a vector font is missing.
+    private function drawArabic(dc as Dc, h as Number) as Void {
+        var text = (h == 0) ? "12" : h.toString();
+        var font = _arabicFont;
+        var w = dc.getTextWidthInPixels(text, font) / _k;
+        var ht = Meridian.ARABIC_PX * 0.72;
+        if (!((Graphics has :VectorFont) && font instanceof Graphics.VectorFont)) {
+            ht = Graphics.getFontAscent(font as Graphics.FontType) * 0.75 / _k;
+        }
+        var r = Meridian.arabicRadius((w / 2) as Float, (ht / 2) as Float, h);
+        var a = Math.toRadians(h * 30.0);
+        dc.drawText(X(Meridian.C + r * Math.sin(a)), Y(Meridian.C - r * Math.cos(a)), font, text,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // Hour h's numeral (Meridian.romanQuads), built at 12 o'clock and
+    // turned to its hour; IIII to VIII also turned around their center
+    private function drawRoman(dc as Dc, h as Number) as Void {
+        var quads = Meridian.romanQuads(Meridian.ROMAN[h] as String);
+        var turn = Meridian.isRomanTurned(h) ? -1 : 1;
+        var deg = h * 30.0;
+        for (var q = 0; q < quads.size(); q++) {
+            var quad = quads[q];
+            var pts = new Array<Graphics.Point2D>[4];
+            for (var i = 0; i < 4; i++) {
+                pts[i] = rot(Meridian.C + turn * quad[2 * i],
+                             Meridian.C - Meridian.ROMAN_R + turn * quad[2 * i + 1], deg);
+            }
+            dc.fillPolygon(pts);
+        }
     }
 
     // Static part of a register: hairline ring, gauge track, end-of-scale

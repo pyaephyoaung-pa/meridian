@@ -10,6 +10,9 @@
     <property id="GaugeColor" type="number">0</property>
     <!-- The registers' labels; off, a low battery still shows LOW -->
     <property id="ShowLabels" type="boolean">true</property>
+    <!-- Hour markers: Meridian.H_* (0 bars, 1 Roman XII and VI,
+         2 Roman XII, III, VI and IX, 3 Roman at every hour, 4 1 to 12) -->
+    <property id="HourMarks" type="number">0</property>
     <!-- AMOLED watches: the always-on row of the three metrics. Its setting
          is only offered on AMOLED watches (resources-amoled). -->
     <property id="AodMetrics" type="boolean">true</property>

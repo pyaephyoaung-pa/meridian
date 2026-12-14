@@ -96,6 +96,15 @@
         <setting propertyKey="@Properties.ShowLabels" title="@Strings.ShowLabelsTitle">
             <settingConfig type="boolean"/>
         </setting>
+        <setting propertyKey="@Properties.HourMarks" title="@Strings.HourMarksTitle">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.HourMarksBars</listEntry>
+                <listEntry value="1">@Strings.HourMarksRoman2</listEntry>
+                <listEntry value="2">@Strings.HourMarksRoman4</listEntry>
+                <listEntry value="3">@Strings.HourMarksRoman12</listEntry>
+                <listEntry value="4">@Strings.HourMarksArabic</listEntry>
+            </settingConfig>
+        </setting>
         <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
             <settingConfig type="boolean"/>
         </setting>

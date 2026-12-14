@@ -19,6 +19,12 @@
     <string id="GaugeColorAccent">Accentkleur</string>
     <string id="GaugeColorIvory">Ivoor</string>
     <string id="ShowLabelsTitle">Labels van de meters</string>
+    <string id="HourMarksTitle">Uurmarkeringen</string>
+    <string id="HourMarksBars">Streepjes</string>
+    <string id="HourMarksRoman2">Romeins XII en VI</string>
+    <string id="HourMarksRoman4">Romeins XII, III, VI en IX</string>
+    <string id="HourMarksRoman12">Romeins, elk uur</string>
+    <string id="HourMarksArabic">1 tot 12, elk uur</string>
     <string id="ShowSecondsTitle">Secondewijzer</string>
     <string id="StatusIconsTitle">Statuspictogrammen</string>
     <string id="StyleSecondsIcons">Seconden en pictogrammen</string>
