@@ -19,6 +19,11 @@
     <string id="GaugeColorAccent">Cor de destaque</string>
     <string id="GaugeColorIvory">Marfim</string>
     <string id="ShowLabelsTitle">Rótulos dos indicadores</string>
+    <string id="HourMarksTitle">Marcadores das horas</string>
+    <string id="HourMarksBars">Barras</string>
+    <string id="HourMarksRoman2">Romanos XII e VI</string>
+    <string id="HourMarksRoman4">Romanos XII, III, VI e IX</string>
+    <string id="HourMarksRoman12">Romanos, todas as horas</string>
     <string id="ShowSecondsTitle">Ponteiro dos segundos</string>
     <string id="StatusIconsTitle">Ícones de status</string>
     <string id="StyleSecondsIcons">Segundos e ícones</string>

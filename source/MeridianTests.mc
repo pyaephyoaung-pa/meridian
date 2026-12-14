@@ -6,7 +6,7 @@ import Toybox.UserProfile;
 
 // Unit tests: pure helpers (text, values, press areas, Body Battery
 // stand-ins, the seconds hand's redraw box, the second time zone's
-// daylight saving, the next sun time, labels), the per-metric and city
+// daylight saving, the next sun time, labels, Roman numerals), the per-metric and city
 // tables and MeridianData's arithmetic (gauge fractions, calories,
 // recovery). Built only with --unit-test (CI
 // type-checks them); run them with tools/run_tests.sh, see README.
@@ -183,8 +183,8 @@ function testSecondsBox(logger as Logger) as Boolean {
 // default (check_resources.py compares the lists with settings.xml)
 (:test)
 function testSettingsMenuLists(logger as Logger) as Boolean {
-    var keys = ["AccentColor", "GaugeColor", "GaugeLeft", "GaugeRight", "GaugeBottom", "DateSlot", "ZoneCity",
-                "ZoneOffset"] as Array<String>;
+    var keys = ["AccentColor", "GaugeColor", "HourMarks", "GaugeLeft", "GaugeRight", "GaugeBottom", "DateSlot",
+                "ZoneCity", "ZoneOffset"] as Array<String>;
     for (var i = 0; i < keys.size(); i++) {
         var c = MeridianSettings.choices(keys[i]);
         if (c[0].size() != c[1].size() || c[0].size() == 0) {
@@ -197,6 +197,8 @@ function testSettingsMenuLists(logger as Logger) as Boolean {
     Test.assert(MeridianSettings.choices("AccentColor")[0].size() == 8);
     Test.assert(MeridianSettings.choices("GaugeColor")[0].size() == Meridian.GAUGE_COLOR_COUNT);
     Test.assert(MeridianSettings.defaultValue("GaugeColor") == Meridian.G_METRIC);
+    Test.assert(MeridianSettings.choices("HourMarks")[0].size() == Meridian.HOUR_MARKS_COUNT);
+    Test.assert(MeridianSettings.defaultValue("HourMarks") == Meridian.H_BARS);
     Test.assert(MeridianSettings.defaultValue("GaugeLeft") == 0);
     Test.assert(MeridianSettings.defaultValue("GaugeRight") == 1);
     Test.assert(MeridianSettings.defaultValue("GaugeBottom") == 2);
@@ -382,6 +384,65 @@ function testGaugeColor(logger as Logger) as Boolean {
     Test.assert(Meridian.gaugeColor(Meridian.G_IVORY, metric, accent, ivory) == ivory);
     // The list values are the setting's: never renumbered
     Test.assert(Meridian.G_METRIC == 0 && Meridian.G_ACCENT == 1 && Meridian.G_IVORY == 2);
+    return true;
+}
+
+// Which hours get a numeral, which are turned around, the watchmakers'
+// IIII, and the numerals' strokes: symmetric about the center, within
+// ROMAN_H, at most 41 px wide (VIII), I a bar and V and X two strokes
+(:test)
+function testRomanNumerals(logger as Logger) as Boolean {
+    for (var h = 0; h < 12; h++) {
+        var want = [0, (h % 6 == 0) ? 1 : 0, (h % 3 == 0) ? 1 : 0, 1] as Array<Number>;
+        for (var mode = 0; mode < Meridian.HOUR_MARKS_COUNT; mode++) {
+            if (Meridian.isRomanHour(mode, h) != (want[mode] == 1)) {
+                logger.debug("mode " + mode + " hour " + h);
+                return false;
+            }
+        }
+    }
+    Test.assert(Meridian.HOUR_MARKS_COUNT == 4);
+    Test.assert(Meridian.H_BARS == 0 && Meridian.H_ROMAN_2 == 1 && Meridian.H_ROMAN_4 == 2
+        && Meridian.H_ROMAN_12 == 3);
+    Test.assert(Meridian.ROMAN.size() == 12);
+    Test.assert((Meridian.ROMAN[4] as String).equals("IIII"));
+    Test.assert((Meridian.ROMAN[0] as String).equals("XII"));
+    Test.assert(!Meridian.isRomanTurned(3) && Meridian.isRomanTurned(4) && Meridian.isRomanTurned(6)
+        && Meridian.isRomanTurned(8) && !Meridian.isRomanTurned(9) && !Meridian.isRomanTurned(0));
+
+    var hh = Meridian.ROMAN_H / 2;
+    for (var h = 0; h < 12; h++) {
+        var text = Meridian.ROMAN[h] as String;
+        var quads = Meridian.romanQuads(text);
+        var strokes = 0;
+        var chars = text.toCharArray();
+        for (var i = 0; i < chars.size(); i++) {
+            strokes += (chars[i] == 'I') ? 1 : 2;
+        }
+        Test.assert(quads.size() == strokes);
+        var minX = 1000.0;
+        var maxX = -1000.0;
+        for (var q = 0; q < quads.size(); q++) {
+            var quad = quads[q];
+            Test.assert(quad.size() == 8);
+            for (var i = 0; i < 4; i++) {
+                var x = quad[2 * i];
+                var y = quad[2 * i + 1];
+                minX = (x < minX) ? x : minX;
+                maxX = (x > maxX) ? x : maxX;
+                if (y < -hh - 0.001 || y > hh + 0.001) {
+                    logger.debug(text + " y " + y);
+                    return false;
+                }
+            }
+        }
+        if ((minX + maxX).abs() > 0.001 || maxX - minX > 41.001) {
+            logger.debug(text + " x " + minX + ".." + maxX);
+            return false;
+        }
+    }
+    var viii = Meridian.romanQuads("VIII");
+    Test.assert((viii[viii.size() - 1][2] - viii[0][0] - 41.0).abs() < 0.001);
     return true;
 }
 

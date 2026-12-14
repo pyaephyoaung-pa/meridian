@@ -19,6 +19,11 @@
     <string id="GaugeColorAccent">Akzentfarbe</string>
     <string id="GaugeColorIvory">Elfenbein</string>
     <string id="ShowLabelsTitle">Beschriftung der Anzeigen</string>
+    <string id="HourMarksTitle">Stundenmarken</string>
+    <string id="HourMarksBars">Striche</string>
+    <string id="HourMarksRoman2">Römisch XII und VI</string>
+    <string id="HourMarksRoman4">Römisch XII, III, VI und IX</string>
+    <string id="HourMarksRoman12">Römisch, alle Stunden</string>
     <string id="ShowSecondsTitle">Sekundenzeiger</string>
     <string id="StatusIconsTitle">Statussymbole</string>
     <string id="StyleSecondsIcons">Sekunden und Symbole</string>

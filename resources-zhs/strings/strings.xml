@@ -19,6 +19,11 @@
     <string id="GaugeColorAccent">强调色</string>
     <string id="GaugeColorIvory">象牙色</string>
     <string id="ShowLabelsTitle">仪表标签</string>
+    <string id="HourMarksTitle">小时刻度</string>
+    <string id="HourMarksBars">条形</string>
+    <string id="HourMarksRoman2">罗马数字 XII 和 VI</string>
+    <string id="HourMarksRoman4">罗马数字 XII、III、VI、IX</string>
+    <string id="HourMarksRoman12">罗马数字（全部）</string>
     <string id="ShowSecondsTitle">秒针</string>
     <string id="StatusIconsTitle">状态图标</string>
     <string id="StyleSecondsIcons">秒针和图标</string>

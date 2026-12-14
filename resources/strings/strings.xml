@@ -43,6 +43,11 @@
     <string id="GaugeColorAccent">Accent color</string>
     <string id="GaugeColorIvory">Ivory</string>
     <string id="ShowLabelsTitle">Gauge labels</string>
+    <string id="HourMarksTitle">Hour markers</string>
+    <string id="HourMarksBars">Bars</string>
+    <string id="HourMarksRoman2">Roman XII and VI</string>
+    <string id="HourMarksRoman4">Roman XII, III, VI and IX</string>
+    <string id="HourMarksRoman12">Roman, every hour</string>
     <string id="ShowSecondsTitle">Seconds hand</string>
     <string id="StatusIconsTitle">Status icons</string>
     <!-- Styles in Garmin's watch face editor (resources/configs/watchface.xml) -->
