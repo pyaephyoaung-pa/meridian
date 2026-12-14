@@ -1683,8 +1683,9 @@ class MeridianView extends WatchUi.WatchFace {
         } else if (Meridian.isTimeText(text)) {
             // Digits and a colon: the label font has them (the Forerunner
             // 255's bundled one only has capitals, digits and some marks)
-            fonts = fonts.add(_labelFont);
-            px = px.add(LABEL_PX * labelScale());
+            // Copies, so the caller's arrays stay as they were
+            fonts = fonts.slice(0, null).add(_labelFont);
+            px = px.slice(0, null).add(LABEL_PX * labelScale());
         }
         var label = _lineLabel;
         var labelFonts = [_labelFont, _labelFont, _labelFontSmall] as Array<Meridian.Font>;
