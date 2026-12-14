@@ -26,10 +26,11 @@ SDK="$(cat ~/Library/Application\ Support/Garmin/ConnectIQ/current-sdk.cfg)"
 python3 tools/check_resources.py
 tools/run_tests.sh
 "$SDK/bin/monkeyc" -f monkey.jungle -e -r -w -l 3 -o bin/Meridian.iq -y developer_key.der
+python3 tools/check_package_settings.py bin/Meridian.iq
 git rev-parse --short HEAD                 # the commit to tag in step 5
 ```
 
-`-e` exports the Store package for every watch in the manifest and `-r` makes a release build (no debug information). This is the same build CI runs, so it should pass if CI did. Ignore the warning about the launcher icon being resized.
+`-e` exports the Store package for every watch in the manifest and `-r` makes a release build (no debug information). This is the same build CI runs, so it should pass if CI did. Ignore the warning about the launcher icon being resized. `check_package_settings.py` then checks every build in the package, as CI does: its settings file, the Wrist down group on MIP screens only, and the watch face editor code on Connect IQ 6.0.3 watches. It must end with "Package OK".
 
 ## 3. Try it
 
