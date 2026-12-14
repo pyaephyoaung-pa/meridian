@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Complications;
 import Toybox.Lang;
 import Toybox.System;
@@ -21,6 +22,20 @@ class MeridianDelegate extends WatchUi.WatchFaceDelegate {
     // than the watch allows, so it stops them; the view drops the hand
     function onPowerBudgetExceeded(powerInfo as WatchUi.WatchFacePowerInfo) as Void {
         _view.onPowerBudgetExceeded();
+    }
+
+    // Garmin's watch face editor (MeridianEditor.mc): a style or accent
+    // color picked there shows on the face right away, as it is browsed
+    (:editor)
+    function onWatchFaceConfigEdited(options as {
+                :configId as Application.WatchFaceConfig.Id,
+                :type as WatchUi.WatchFaceConfigType?,
+                :committed as Boolean
+            }) as Void {
+        var id = options[:configId] as Application.WatchFaceConfig.Id?;
+        if (id != null && MeridianEditor.sync(id, true)) {
+            MeridianSettings.apply();
+        }
     }
 
     function onPress(evt as WatchUi.ClickEvent) as Boolean {
