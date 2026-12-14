@@ -4,7 +4,8 @@ name: Build
 # compiles the watch face with strict type checking (-l 3) for a few
 # representative device profiles, so a change that breaks one screen type or
 # font path fails here instead of in the simulator, then the Store package
-# for every watch in the manifest, which catches an API one model lacks, and
+# for every watch in the manifest, which catches an API one model lacks,
+# checks that package watch by watch (tools/check_package_settings.py), and
 # finally runs the unit tests in the simulator.
 #
 # Needs one repository secret (Settings > Secrets and variables > Actions):
@@ -164,6 +165,18 @@ jobs:
             echo "::error::Build failed for:$failed"
             exit 1
           fi
+
+      # The build passes even when a watch's settings file in the Store
+      # package is missing or incomplete, or a watch that has Garmin's watch
+      # face editor was left out of the editor list in monkey.jungle; check
+      # every build in the package. The .iq is a 7-Zip file since SDK 9.3.
+      - name: Check the Store package
+        run: |
+          if ! command -v bsdtar >/dev/null && ! command -v 7z >/dev/null; then
+            sudo apt-get update -q && sudo apt-get install -y -q libarchive-tools
+          fi
+          python3 tools/check_package_settings.py bin/Meridian.iq --devices "$HOME/.Garmin/ConnectIQ/Devices"
+          echo "| Store package (settings, editor, part numbers) | ✅ |" >> "$GITHUB_STEP_SUMMARY"
 
       # The unit tests run in Garmin's simulator on a virtual display, in an
       # Ubuntu 22.04 container (pinned by digest): the Linux simulator links
