@@ -6,7 +6,8 @@ import Toybox.WatchUi;
 
 // Press and hold a subdial to open the native glance/widget of the metric
 // it shows (chosen in settings), or the date to open the calendar when
-// the line under it shows the next event.
+// the line under it shows the next event (or the sunrise glance, on a
+// watch that has one, when it shows the sun times).
 // onPress is the touch-and-hold event; a running watch face gets no plain
 // taps (WatchFaceDelegate.onTap only fires in watch face config mode).
 class MeridianDelegate extends WatchUi.WatchFaceDelegate {
@@ -48,8 +49,13 @@ class MeridianDelegate extends WatchUi.WatchFaceDelegate {
             // A register takes the press even when its metric has no glance
             // (distance): the date area overlaps the side registers' tops
             type = Meridian.COMPLICATIONS[Meridian.slotMetric(slot)] as Complications.Type?;
-        } else if (Meridian.dateSlot() == Meridian.D_EVENT && Meridian.inDateArea(xy[0], xy[1], k)) {
-            type = Complications.COMPLICATION_TYPE_CALENDAR_EVENTS;
+        } else if (Meridian.inDateArea(xy[0], xy[1], k)) {
+            var line = Meridian.dateSlot();
+            if (line == Meridian.D_EVENT) {
+                type = Complications.COMPLICATION_TYPE_CALENDAR_EVENTS;
+            } else if (line == Meridian.D_SUN) {
+                type = Complications.COMPLICATION_TYPE_SUNRISE;
+            }
         }
 
         // Not on a register or the date, a metric without a glance

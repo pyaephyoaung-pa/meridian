@@ -4,7 +4,7 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">ENERGÍA</string>
     <string id="SettingsGroupTitle">Apariencia</string>
-    <string id="SettingsHelp">Con el acento Marfil, el segundero sigue en color champán. Los iconos de estado junto a las 12 indican si el teléfono está desconectado, las notificaciones sin leer, No molestar y las alarmas activadas.</string>
+    <string id="SettingsHelp">Con el acento Marfil, el segundero sigue en color champán. Los iconos de estado junto a las 12 indican si el teléfono está desconectado, las notificaciones sin leer, No molestar y las alarmas activadas. Aunque desactives «Etiquetas de los indicadores», la batería baja del reloj sigue mostrando BAJA.</string>
     <string id="AccentTitle">Color de acento</string>
     <string id="AccentChampagne">Champán</string>
     <string id="AccentIvory">Marfil</string>
@@ -14,6 +14,11 @@
     <string id="AccentGold">Oro</string>
     <string id="AccentLavender">Lavanda</string>
     <string id="AccentSilver">Plata</string>
+    <string id="GaugeColorTitle">Color de los indicadores</string>
+    <string id="GaugeColorMetric">Color de cada dato</string>
+    <string id="GaugeColorAccent">Color de acento</string>
+    <string id="GaugeColorIvory">Marfil</string>
+    <string id="ShowLabelsTitle">Etiquetas de los indicadores</string>
     <string id="ShowSecondsTitle">Segundero</string>
     <string id="StatusIconsTitle">Iconos de estado</string>
     <string id="StyleSecondsIcons">Segundero e iconos</string>
@@ -22,6 +27,9 @@
     <string id="StyleHandsOnly">Solo agujas</string>
     <string id="WristDownTitle">Muñeca bajada</string>
     <string id="WristDownHelp">Al bajar la muñeca, el reloj solo vuelve a dibujar la esfera una vez por minuto y el segundero desaparece. Activa esta opción para que siga avanzando cada segundo. Consume más batería y requiere que el segundero esté activado en «Apariencia». Si el reloj detecta que consume demasiada energía, vuelve a ocultar el segundero.</string>
+    <string id="AlwaysOnTitle">Pantalla siempre activa</string>
+    <string id="AlwaysOnHelp">Si la pantalla del reloj permanece siempre encendida, con la muñeca bajada la esfera muestra las agujas, la fecha y una línea atenuada con los valores de los tres indicadores. Desactiva «Valores con pantalla siempre activa» para mostrar solo las agujas y la fecha (y los iconos de estado, si están activados), lo que enciende menos píxeles.</string>
+    <string id="AodMetricsTitle">Valores con pantalla siempre activa</string>
     <string id="LabelBattery">BATERÍA</string>
     <string id="LabelBatteryLow">BAJA</string>
 
@@ -75,15 +83,20 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">Ventana de fecha</string>
-    <string id="DateWindowHelp">La ventana de las 12 siempre muestra el día y la fecha; elige una línea para mostrar debajo. La hora digital y la segunda zona horaria siguen el ajuste de 12/24 horas del reloj. La segunda zona horaria es un desfase fijo respecto a UTC y no cambia con el horario de verano; ponle un nombre corto de hasta 5 letras (por ejemplo, NYC) o deja el nombre vacío para mostrar el desfase. El próximo evento viene del calendario del reloj; en relojes táctiles, mantenlo pulsado para abrir el calendario. -- significa que no hay ningún evento próximo.</string>
+    <string id="DateWindowHelp">La ventana de las 12 siempre muestra el día y la fecha; elige una línea para mostrar debajo. La hora digital, la segunda zona horaria y las horas del sol siguen el ajuste de 12/24 horas del reloj. Para la segunda zona horaria, elige una ciudad para seguir su horario de verano, o «Desfase UTC fijo» para un desfase que nunca cambia. Ponle un nombre corto de hasta 5 letras o deja el nombre vacío para mostrar el código de la ciudad (por ejemplo, NYC) o el desfase. «Amanecer y atardecer» muestra el que llega antes, tal como lo calcula el reloj para el lugar donde estás. El próximo evento viene del calendario del reloj; en relojes táctiles, mantenlo pulsado para abrir el calendario. -- significa que no hay ningún evento próximo o aún no hay hora del sol.</string>
     <string id="DateSlotTitle">Línea bajo la fecha</string>
     <string id="DateSlotDate">Nada</string>
     <string id="DateSlotTime">Hora digital</string>
     <string id="DateSlotZone">Segunda zona horaria</string>
     <string id="DateSlotEvent">Próximo evento del calendario</string>
+    <string id="DateSlotSun">Amanecer y atardecer</string>
     <string id="ZoneOffsetTitle">Segunda zona horaria (desfase UTC)</string>
+    <string id="ZoneCityTitle">Segunda zona horaria</string>
+    <string id="ZoneCityFixed">Desfase UTC fijo</string>
     <string id="ZoneLabelTitle">Nombre de la segunda zona horaria</string>
     <string id="LabelNext">PRÓX.</string>
+    <string id="LabelSunrise">AMANECER</string>
+    <string id="LabelSunset">ATARDECER</string>
     <!-- Second time zone offsets (settings list). Not translated. -->
     <string id="ZoneUtcM720">UTC−12</string>
     <string id="ZoneUtcM660">UTC−11</string>
@@ -123,4 +136,43 @@
     <string id="ZoneUtcP765">UTC+12:45</string>
     <string id="ZoneUtcP780">UTC+13</string>
     <string id="ZoneUtcP840">UTC+14</string>
+    <!-- Second time zone cities (settings list, ZoneCity), in Meridian.CITY_CODES order -->
+    <string id="CityHNL">Honolulu</string>
+    <string id="CityANC">Anchorage</string>
+    <string id="CityLAX">Los Ángeles</string>
+    <string id="CityDEN">Denver</string>
+    <string id="CityPHX">Phoenix</string>
+    <string id="CityCHI">Chicago</string>
+    <string id="CityMEX">Ciudad de México</string>
+    <string id="CityNYC">Nueva York</string>
+    <string id="CitySCL">Santiago de Chile</string>
+    <string id="CitySAO">São Paulo</string>
+    <string id="CityBUE">Buenos Aires</string>
+    <string id="CityLON">Londres</string>
+    <string id="CityPAR">París</string>
+    <string id="CityBER">Berlín</string>
+    <string id="CityCAI">El Cairo</string>
+    <string id="CityATH">Atenas</string>
+    <string id="CityJNB">Johannesburgo</string>
+    <string id="CityIST">Estambul</string>
+    <string id="CityMOW">Moscú</string>
+    <string id="CityDXB">Dubái</string>
+    <string id="CityKHI">Karachi</string>
+    <string id="CityDEL">Nueva Delhi</string>
+    <string id="CityKTM">Katmandú</string>
+    <string id="CityDAC">Daca</string>
+    <string id="CityRGN">Rangún</string>
+    <string id="CityBKK">Bangkok</string>
+    <string id="CityJKT">Yakarta</string>
+    <string id="CitySIN">Singapur</string>
+    <string id="CityHKG">Hong Kong</string>
+    <string id="CityBJS">Pekín</string>
+    <string id="CityTPE">Taipéi</string>
+    <string id="CityPER">Perth</string>
+    <string id="CitySEL">Seúl</string>
+    <string id="CityTYO">Tokio</string>
+    <string id="CityADL">Adelaida</string>
+    <string id="CityBNE">Brisbane</string>
+    <string id="CitySYD">Sídney</string>
+    <string id="CityAKL">Auckland</string>
 </strings>

@@ -6,15 +6,25 @@
     <property id="LowPowerSeconds" type="boolean">false</property>
     <!-- Phone disconnected, notifications, Do Not Disturb and alarm icons near 12 -->
     <property id="ShowStatusIcons" type="boolean">true</property>
+    <!-- Gauge arcs and icons: Meridian.G_* (0 each metric's color, 1 accent, 2 ivory) -->
+    <property id="GaugeColor" type="number">0</property>
+    <!-- The registers' labels; off, a low battery still shows LOW -->
+    <property id="ShowLabels" type="boolean">true</property>
+    <!-- AMOLED watches: the always-on row of the three metrics. Its setting
+         is only offered on AMOLED watches (resources-amoled). -->
+    <property id="AodMetrics" type="boolean">true</property>
     <!-- Metric per register; values are Meridian.M_* (0 heart rate,
          1 Body Battery, 2 watch battery, ... 18 solar intensity; see MeridianView.mc) -->
     <property id="GaugeLeft" type="number">0</property>
     <property id="GaugeRight" type="number">1</property>
     <property id="GaugeBottom" type="number">2</property>
     <!-- Date window at 12; values are Meridian.D_* (0 date, 1 digital time,
-         2 second time zone, 3 next calendar event) -->
+         2 second time zone, 3 next calendar event, 4 sunrise and sunset) -->
     <property id="DateSlot" type="number">0</property>
-    <!-- Second time zone: minutes from UTC, and an optional short name -->
+    <!-- Second time zone: a city that follows its daylight saving rule
+         (1 .. Meridian.CITY_CODES.size(), in that order), or 0 for the
+         fixed offset in minutes from UTC; and an optional short name -->
+    <property id="ZoneCity" type="number">0</property>
     <property id="ZoneOffset" type="number">0</property>
     <property id="ZoneLabel" type="string"></property>
 </properties>

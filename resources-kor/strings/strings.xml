@@ -4,7 +4,7 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">에너지</string>
     <string id="SettingsGroupTitle">표시</string>
-    <string id="SettingsHelp">아이보리 강조 색상에서는 초침이 샴페인 색으로 유지됩니다. 12시 근처의 상태 아이콘은 휴대폰 연결 끊김, 읽지 않은 알림, 방해 금지, 설정된 알람을 표시합니다.</string>
+    <string id="SettingsHelp">아이보리 강조 색상에서는 초침이 샴페인 색으로 유지됩니다. 12시 근처의 상태 아이콘은 휴대폰 연결 끊김, 읽지 않은 알림, 방해 금지, 설정된 알람을 표시합니다. ‘게이지 라벨’을 꺼도 시계 배터리가 부족하면 ‘부족’이 표시됩니다.</string>
     <string id="AccentTitle">강조 색상</string>
     <string id="AccentChampagne">샴페인</string>
     <string id="AccentIvory">아이보리</string>
@@ -14,6 +14,11 @@
     <string id="AccentGold">골드</string>
     <string id="AccentLavender">라벤더</string>
     <string id="AccentSilver">실버</string>
+    <string id="GaugeColorTitle">게이지 색상</string>
+    <string id="GaugeColorMetric">항목별 색상</string>
+    <string id="GaugeColorAccent">강조 색상</string>
+    <string id="GaugeColorIvory">아이보리</string>
+    <string id="ShowLabelsTitle">게이지 라벨</string>
     <string id="ShowSecondsTitle">초침</string>
     <string id="StatusIconsTitle">상태 아이콘</string>
     <string id="StyleSecondsIcons">초침과 아이콘</string>
@@ -22,6 +27,9 @@
     <string id="StyleHandsOnly">시곗바늘만</string>
     <string id="WristDownTitle">손목을 내렸을 때</string>
     <string id="WristDownHelp">손목을 내리면 시계가 1분에 한 번만 화면을 다시 그리므로 초침이 사라집니다. 이 옵션을 켜면 초침이 매초 계속 움직입니다. 배터리 소모가 늘어나며, ‘표시’에서 초침이 켜져 있어야 합니다. 전력 소모가 너무 많다고 시계가 판단하면 초침이 다시 숨겨집니다.</string>
+    <string id="AlwaysOnTitle">상시 표시</string>
+    <string id="AlwaysOnHelp">시계 화면이 항상 켜지도록 설정되어 있으면, 손목을 내리고 있는 동안 바늘, 날짜, 그리고 세 게이지의 값을 흐리게 보여 주는 줄이 표시됩니다. ‘상시 표시 수치’를 끄면 바늘과 날짜(켜져 있으면 상태 아이콘도)만 표시되어 켜지는 픽셀이 줄어듭니다.</string>
+    <string id="AodMetricsTitle">상시 표시 수치</string>
     <string id="LabelBattery">배터리</string>
     <string id="LabelBatteryLow">부족</string>
 
@@ -75,15 +83,20 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">날짜 창</string>
-    <string id="DateWindowHelp">12시 창에는 항상 요일과 날짜가 표시됩니다. 그 아래에 표시할 줄을 선택합니다. 디지털 시간과 두 번째 시간대는 시계의 12/24시간 설정을 따릅니다. 두 번째 시간대는 UTC 기준 고정 시차이며 서머타임에 맞춰 바뀌지 않습니다. 5자 이하의 짧은 이름(예: NYC)을 붙이거나, 이름을 비워 두면 시차가 표시됩니다. 다음 일정은 시계의 캘린더에서 가져옵니다. 터치스크린 시계에서는 길게 누르면 캘린더가 열립니다. --는 예정된 일정이 없다는 뜻입니다.</string>
+    <string id="DateWindowHelp">12시 창에는 항상 요일과 날짜가 표시됩니다. 그 아래에 표시할 줄을 선택합니다. 디지털 시간, 두 번째 시간대, 일출·일몰 시각은 시계의 12/24시간 설정을 따릅니다. 두 번째 시간대에서 도시를 선택하면 그 도시의 서머타임을 따르고, ‘UTC 고정 시차’를 선택하면 시차가 바뀌지 않습니다. 5자 이하의 짧은 이름을 붙이거나, 이름을 비워 두면 도시 코드(예: NYC)나 시차가 표시됩니다. ‘일출과 일몰’은 시계가 현재 위치를 기준으로 계산한 시각 중 다음에 오는 것을 표시합니다. 다음 일정은 시계의 캘린더에서 가져옵니다. 터치스크린 시계에서는 길게 누르면 캘린더가 열립니다. --는 예정된 일정이 없거나 아직 일출·일몰 시각이 없다는 뜻입니다.</string>
     <string id="DateSlotTitle">날짜 아래 줄</string>
     <string id="DateSlotDate">없음</string>
     <string id="DateSlotTime">디지털 시간</string>
     <string id="DateSlotZone">두 번째 시간대</string>
     <string id="DateSlotEvent">다음 캘린더 일정</string>
+    <string id="DateSlotSun">일출과 일몰</string>
     <string id="ZoneOffsetTitle">두 번째 시간대(UTC 시차)</string>
+    <string id="ZoneCityTitle">두 번째 시간대</string>
+    <string id="ZoneCityFixed">UTC 고정 시차</string>
     <string id="ZoneLabelTitle">두 번째 시간대 이름</string>
     <string id="LabelNext">다음</string>
+    <string id="LabelSunrise">일출</string>
+    <string id="LabelSunset">일몰</string>
     <!-- Second time zone offsets (settings list). Not translated. -->
     <string id="ZoneUtcM720">UTC−12</string>
     <string id="ZoneUtcM660">UTC−11</string>
@@ -123,4 +136,43 @@
     <string id="ZoneUtcP765">UTC+12:45</string>
     <string id="ZoneUtcP780">UTC+13</string>
     <string id="ZoneUtcP840">UTC+14</string>
+    <!-- Second time zone cities (settings list, ZoneCity), in Meridian.CITY_CODES order -->
+    <string id="CityHNL">호놀룰루</string>
+    <string id="CityANC">앵커리지</string>
+    <string id="CityLAX">로스앤젤레스</string>
+    <string id="CityDEN">덴버</string>
+    <string id="CityPHX">피닉스</string>
+    <string id="CityCHI">시카고</string>
+    <string id="CityMEX">멕시코시티</string>
+    <string id="CityNYC">뉴욕</string>
+    <string id="CitySCL">산티아고</string>
+    <string id="CitySAO">상파울루</string>
+    <string id="CityBUE">부에노스아이레스</string>
+    <string id="CityLON">런던</string>
+    <string id="CityPAR">파리</string>
+    <string id="CityBER">베를린</string>
+    <string id="CityCAI">카이로</string>
+    <string id="CityATH">아테네</string>
+    <string id="CityJNB">요하네스버그</string>
+    <string id="CityIST">이스탄불</string>
+    <string id="CityMOW">모스크바</string>
+    <string id="CityDXB">두바이</string>
+    <string id="CityKHI">카라치</string>
+    <string id="CityDEL">뉴델리</string>
+    <string id="CityKTM">카트만두</string>
+    <string id="CityDAC">다카</string>
+    <string id="CityRGN">양곤</string>
+    <string id="CityBKK">방콕</string>
+    <string id="CityJKT">자카르타</string>
+    <string id="CitySIN">싱가포르</string>
+    <string id="CityHKG">홍콩</string>
+    <string id="CityBJS">베이징</string>
+    <string id="CityTPE">타이베이</string>
+    <string id="CityPER">퍼스</string>
+    <string id="CitySEL">서울</string>
+    <string id="CityTYO">도쿄</string>
+    <string id="CityADL">애들레이드</string>
+    <string id="CityBNE">브리즈번</string>
+    <string id="CitySYD">시드니</string>
+    <string id="CityAKL">오클랜드</string>
 </strings>

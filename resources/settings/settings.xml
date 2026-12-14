@@ -86,6 +86,16 @@
                 <listEntry value="7">@Strings.AccentSilver</listEntry>
             </settingConfig>
         </setting>
+        <setting propertyKey="@Properties.GaugeColor" title="@Strings.GaugeColorTitle">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.GaugeColorMetric</listEntry>
+                <listEntry value="1">@Strings.GaugeColorAccent</listEntry>
+                <listEntry value="2">@Strings.GaugeColorIvory</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.ShowLabels" title="@Strings.ShowLabelsTitle">
+            <settingConfig type="boolean"/>
+        </setting>
         <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
             <settingConfig type="boolean"/>
         </setting>
@@ -100,6 +110,50 @@
                 <listEntry value="1">@Strings.DateSlotTime</listEntry>
                 <listEntry value="2">@Strings.DateSlotZone</listEntry>
                 <listEntry value="3">@Strings.DateSlotEvent</listEntry>
+                <listEntry value="4">@Strings.DateSlotSun</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.ZoneCity" title="@Strings.ZoneCityTitle">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.ZoneCityFixed</listEntry>
+                <listEntry value="1">@Strings.CityHNL</listEntry>
+                <listEntry value="2">@Strings.CityANC</listEntry>
+                <listEntry value="3">@Strings.CityLAX</listEntry>
+                <listEntry value="4">@Strings.CityDEN</listEntry>
+                <listEntry value="5">@Strings.CityPHX</listEntry>
+                <listEntry value="6">@Strings.CityCHI</listEntry>
+                <listEntry value="7">@Strings.CityMEX</listEntry>
+                <listEntry value="8">@Strings.CityNYC</listEntry>
+                <listEntry value="9">@Strings.CitySCL</listEntry>
+                <listEntry value="10">@Strings.CitySAO</listEntry>
+                <listEntry value="11">@Strings.CityBUE</listEntry>
+                <listEntry value="12">@Strings.CityLON</listEntry>
+                <listEntry value="13">@Strings.CityPAR</listEntry>
+                <listEntry value="14">@Strings.CityBER</listEntry>
+                <listEntry value="15">@Strings.CityCAI</listEntry>
+                <listEntry value="16">@Strings.CityATH</listEntry>
+                <listEntry value="17">@Strings.CityJNB</listEntry>
+                <listEntry value="18">@Strings.CityIST</listEntry>
+                <listEntry value="19">@Strings.CityMOW</listEntry>
+                <listEntry value="20">@Strings.CityDXB</listEntry>
+                <listEntry value="21">@Strings.CityKHI</listEntry>
+                <listEntry value="22">@Strings.CityDEL</listEntry>
+                <listEntry value="23">@Strings.CityKTM</listEntry>
+                <listEntry value="24">@Strings.CityDAC</listEntry>
+                <listEntry value="25">@Strings.CityRGN</listEntry>
+                <listEntry value="26">@Strings.CityBKK</listEntry>
+                <listEntry value="27">@Strings.CityJKT</listEntry>
+                <listEntry value="28">@Strings.CitySIN</listEntry>
+                <listEntry value="29">@Strings.CityHKG</listEntry>
+                <listEntry value="30">@Strings.CityBJS</listEntry>
+                <listEntry value="31">@Strings.CityTPE</listEntry>
+                <listEntry value="32">@Strings.CityPER</listEntry>
+                <listEntry value="33">@Strings.CitySEL</listEntry>
+                <listEntry value="34">@Strings.CityTYO</listEntry>
+                <listEntry value="35">@Strings.CityADL</listEntry>
+                <listEntry value="36">@Strings.CityBNE</listEntry>
+                <listEntry value="37">@Strings.CitySYD</listEntry>
+                <listEntry value="38">@Strings.CityAKL</listEntry>
             </settingConfig>
         </setting>
         <setting propertyKey="@Properties.ZoneOffset" title="@Strings.ZoneOffsetTitle">

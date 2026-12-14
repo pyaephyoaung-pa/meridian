@@ -89,7 +89,51 @@ module Meridian {
     const D_TIME  = 1;    // digital time
     const D_ZONE  = 2;    // second time zone: label + time there
     const D_EVENT = 3;    // next calendar event, from Garmin's calendar complication
-    const DATE_SLOT_COUNT = 4;
+    const D_SUN   = 4;    // the next sunrise or sunset, from Garmin's complications
+    const DATE_SLOT_COUNT = 5;
+    // Which of the two D_SUN shows (sunEvent)
+    const SUN_NONE = -1;
+    const SUN_RISE = 0;
+    const SUN_SET  = 1;
+
+    // Second time zone cities (setting ZoneCity; 0 is "Fixed UTC offset",
+    // ZoneOffset, and city i is value i + 1, so never reorder them; add new
+    // ones at the end). Each has a short code, shown when the zone has no
+    // name of its own, its standard offset in minutes from UTC, and the
+    // daylight saving rule it follows (DST_*). The codes are IATA city or
+    // airport codes, in capitals, which the Forerunner 255's label fonts
+    // have (tools/check_resources.py checks them).
+    const DST_NONE  = 0;
+    const DST_US    = 1;   // US and Canada: 2nd Sunday of March to 1st Sunday of November, 2:00 local
+    const DST_EU    = 2;   // EU and UK: last Sunday of March to last Sunday of October, 1:00 UTC
+    const DST_AU    = 3;   // south-east Australia: 1st Sunday of October to 1st Sunday of April, 2:00 standard
+    const DST_NZ    = 4;   // New Zealand: last Sunday of September to 1st Sunday of April, 2:00 standard
+    const DST_CHILE = 5;   // Chile: 1st Sunday from September 2 (4:00 UTC) to 1st Sunday from April 2 (3:00 UTC)
+    const DST_EGYPT = 6;   // Egypt: last Friday of April, 0:00, to last Thursday of October, 24:00 local
+    const CITY_CODES = [
+        "HNL", "ANC", "LAX", "DEN", "PHX", "CHI", "MEX", "NYC", "SCL", "SAO",
+        "BUE", "LON", "PAR", "BER", "CAI", "ATH", "JNB", "IST", "MOW", "DXB",
+        "KHI", "DEL", "KTM", "DAC", "RGN", "BKK", "JKT", "SIN", "HKG", "BJS",
+        "TPE", "PER", "SEL", "TYO", "ADL", "BNE", "SYD", "AKL"
+    ];
+    const CITY_STD = [
+        -600, -540, -480, -420, -420, -360, -360, -300, -240, -180,
+        -180, 0, 60, 60, 120, 120, 120, 180, 180, 240,
+        300, 330, 345, 360, 390, 420, 420, 480, 480, 480,
+        480, 480, 540, 540, 570, 600, 600, 720
+    ];
+    const CITY_DST = [
+        DST_NONE, DST_US, DST_US, DST_US, DST_NONE, DST_US, DST_NONE, DST_US, DST_CHILE, DST_NONE,
+        DST_NONE, DST_EU, DST_EU, DST_EU, DST_EGYPT, DST_EU, DST_NONE, DST_NONE, DST_NONE, DST_NONE,
+        DST_NONE, DST_NONE, DST_NONE, DST_NONE, DST_NONE, DST_NONE, DST_NONE, DST_NONE, DST_NONE, DST_NONE,
+        DST_NONE, DST_NONE, DST_NONE, DST_NONE, DST_AU, DST_NONE, DST_AU, DST_NZ
+    ];
+    // Color of the registers' gauge arcs and icons (setting GaugeColor);
+    // the values are the setting's list values, so never renumber them
+    const G_METRIC = 0;   // each metric its own color (METRIC_COLORS)
+    const G_ACCENT = 1;   // the accent color
+    const G_IVORY  = 2;   // ivory, like the values
+    const GAUGE_COLOR_COUNT = 3;
     // Date window center and height in design px, shared with the
     // delegate's hit test
     const DATE_Y = 119.0;
@@ -219,6 +263,27 @@ module Meridian {
         return (v instanceof Number && v >= 0 && v < DATE_SLOT_COUNT) ? v : D_DATE;
     }
 
+    // 0 for the fixed UTC offset, else the city's index + 1 (CITY_CODES)
+    function zoneCity() as Number {
+        var v = Application.Properties.getValue("ZoneCity");
+        return (v instanceof Number && v >= 0 && v <= CITY_CODES.size()) ? v : 0;
+    }
+
+    function gaugeColorMode() as Number {
+        var v = Application.Properties.getValue("GaugeColor");
+        return (v instanceof Number && v >= 0 && v < GAUGE_COLOR_COUNT) ? v : G_METRIC;
+    }
+
+    // A register's gauge and icon color: its metric's own, or one color
+    // for all three (GaugeColor). The low-battery amber is applied on top.
+    function gaugeColor(mode as Number, metricColor as Number, accent as Number,
+                        ivory as Number) as Number {
+        if (mode == G_ACCENT) {
+            return accent;
+        }
+        return (mode == G_IVORY) ? ivory : metricColor;
+    }
+
     // ---- Press hit areas (screen px; k = screen px per design px) ----
 
     // The register under a press: 0 left, 1 right, 2 bottom, -1 none. Hit
@@ -286,6 +351,96 @@ module Meridian {
         var a = (min < 0) ? -min : min;
         var t = "UTC" + ((min < 0) ? "-" : "+") + (a / 60).toString();
         return (a % 60 == 0) ? t : t + ":" + (a % 60).format("%02d");
+    }
+
+    // ---- Second time zone and sun times (pure; covered by MeridianTests.mc) ----
+
+    // Days from 1970-01-01 to a date (proleptic Gregorian; month 1-12)
+    function daysFromCivil(y as Number, m as Number, d as Number) as Number {
+        var yy = (m <= 2) ? y - 1 : y;
+        var era = ((yy >= 0) ? yy : yy - 399) / 400;
+        var yoe = yy - era * 400;
+        var doy = (153 * ((m + 9) % 12) + 2) / 5 + d - 1;
+        return era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468;
+    }
+
+    // Day of the week of a day from daysFromCivil: 0 Sunday .. 6 Saturday
+    function weekday(days as Number) as Number {
+        return (days % 7 + 11) % 7;
+    }
+
+    // The first weekday wd on or after day d of a month, as daysFromCivil
+    function onOrAfter(y as Number, m as Number, d as Number, wd as Number) as Number {
+        var days = daysFromCivil(y, m, d);
+        return days + (wd - weekday(days) + 7) % 7;
+    }
+
+    // The last weekday wd of a month, as daysFromCivil
+    function lastOf(y as Number, m as Number, wd as Number) as Number {
+        var next = (m == 12) ? daysFromCivil(y + 1, 1, 1) : daysFromCivil(y, m + 1, 1);
+        return next - 7 + (wd - weekday(next - 7) + 7) % 7;
+    }
+
+    // Whether daylight saving is on under a DST_* rule at utcMin (minutes
+    // since 1970, UTC) in year y (UTC; every rule's changes are well away
+    // from New Year). std: the zone's standard offset in minutes.
+    function isDst(rule as Number, std as Number, utcMin as Number, y as Number) as Boolean {
+        var on;    // start and end, minutes since 1970 UTC
+        var off;
+        if (rule == DST_US) {
+            on = onOrAfter(y, 3, 8, 0) * 1440 + 120 - std;
+            off = onOrAfter(y, 11, 1, 0) * 1440 + 60 - std;
+        } else if (rule == DST_EU) {
+            on = lastOf(y, 3, 0) * 1440 + 60;
+            off = lastOf(y, 10, 0) * 1440 + 60;
+        } else if (rule == DST_EGYPT) {
+            on = lastOf(y, 4, 5) * 1440 - std;
+            off = lastOf(y, 10, 4) * 1440 + 1440 - std - 60;
+        } else if (rule == DST_AU || rule == DST_NZ || rule == DST_CHILE) {
+            // Southern hemisphere: on from the start to the end of the next
+            // year, so off between this year's end and start
+            if (rule == DST_CHILE) {
+                on = onOrAfter(y, 9, 2, 0) * 1440 + 240;
+                off = onOrAfter(y, 4, 2, 0) * 1440 + 180;
+            } else {
+                on = ((rule == DST_AU) ? onOrAfter(y, 10, 1, 0) : lastOf(y, 9, 0)) * 1440 + 120 - std;
+                off = onOrAfter(y, 4, 1, 0) * 1440 + 120 - std;
+            }
+            return utcMin < off || utcMin >= on;
+        } else {
+            return false;
+        }
+        return utcMin >= on && utcMin < off;
+    }
+
+    // A city's offset from UTC in minutes at utcMin (see isDst)
+    function cityOffset(city as Number, utcMin as Number, y as Number) as Number {
+        var std = CITY_STD[city] as Number;
+        return isDst(CITY_DST[city] as Number, std, utcMin, y) ? std + 60 : std;
+    }
+
+    // Which sun time comes next after now (all seconds since local
+    // midnight; rise and set are today's, null when unknown): SUN_RISE,
+    // SUN_SET or SUN_NONE. The one due soonest, counting past midnight, so
+    // after sunset it is the sunrise (tomorrow's is within a minute or two
+    // of today's) and a sunset after midnight still comes before it.
+    function sunEvent(now as Number, rise as Number?, set as Number?) as Number {
+        if (rise == null) {
+            return (set == null) ? SUN_NONE : SUN_SET;
+        }
+        if (set == null) {
+            return SUN_RISE;
+        }
+        return ((rise - now + 86400) % 86400 <= (set - now + 86400) % 86400) ? SUN_RISE : SUN_SET;
+    }
+
+    // A register's label (setting ShowLabels): with labels off, only a low
+    // battery's (it isn't shown in color alone)
+    function registerLabel(show as Boolean, low as Boolean, label as String, lowLabel as String) as String {
+        if (low) {
+            return lowLabel;
+        }
+        return show ? label : "";
     }
 
     // Spaces, tabs and line breaks off both ends
@@ -411,7 +566,6 @@ class MeridianView extends WatchUi.WatchFace {
     private const C_TICK_5    = 0xA39C8E;  // gauge end-of-scale tick
     private const C_TICK_HOUR = 0xD6CEBD;  // 5-minute marks on the minute track
     private const C_SUB_RING  = 0x1C1B18;  // subdial inner hairline (decorative)
-    private const C_DATE_EDGE = 0x3A3731;  // date window border (decorative)
     private const C_CHAMPAGNE = 0xD4B37A;
     // Always-on
     private const C_AOD_DOT   = 0x6B665C;
@@ -588,8 +742,6 @@ class MeridianView extends WatchUi.WatchFace {
     private const LABEL_DY    = 54.0;    // just below the gauge's bottom opening, clear of its end caps
     private const LABEL_MAX_W = 96.0;    // widest label before it is tightened (BATTERY fits as is)
     private const DATE_Y      = Meridian.DATE_Y;
-    private const DATE_H      = Meridian.DATE_H;
-    private const DATE_PAD    = 12.0;
     private const DATE_GAP    = 8.0;
     // Where the line under the window has its lowest ink, below its center,
     // as a share of its font's height (digits and capitals, no descenders):
@@ -639,7 +791,6 @@ class MeridianView extends WatchUi.WatchFace {
     private var _cTickMin   as Number = 0;
     private var _cTick5     as Number = 0;
     private var _cTickHour  as Number = 0;
-    private var _cDateEdge  as Number = 0;
     private var _cChampagne as Number = 0;
     private var _accents      as Array<Number> = [] as Array<Number>;
     private var _metricColors as Array<Number> = [] as Array<Number>;
@@ -648,6 +799,8 @@ class MeridianView extends WatchUi.WatchFace {
     private var _handAccent as Number = 0xD4B37A;   // seconds hand + cap: never ivory-on-ivory
     private var _showSeconds as Boolean = true;
     private var _showStatus as Boolean = true;
+    private var _gaugeMode as Number = 0;          // Meridian.G_*
+    private var _aodMetrics as Boolean = true;     // always-on row of the three metrics
     // Status icons shown: bit per ST_*, and the unread notification count
     private var _status as Number = 0;
     private var _notifyCount as Number = 0;
@@ -724,8 +877,15 @@ class MeridianView extends WatchUi.WatchFace {
     private var _dateSlot as Number = 0;
     private var _zoneOffset as Number = 0;       // minutes from UTC
     private var _zoneLabel as String = "UTC";
+    private var _zoneCity as Number = 0;         // ZoneCity: 0 the fixed offset, else city index + 1
+    private var _zoneUntil as Number = 0;        // the city's offset is good until this minute (UTC)
     private var _lblNext as String = "NEXT";
+    private var _lblSunrise as String = "SUNRISE";
+    private var _lblSunset as String = "SUNSET";
     private var _eventText as String? = null;    // next calendar event, as Garmin formats it
+    private var _sunrise as Number? = null;      // today's sun times, seconds after local midnight
+    private var _sunset as Number? = null;
+    private var _showLabels as Boolean = true;   // the registers' labels (setting ShowLabels)
 
     // Sizes of the per-metric tables, which must each have METRIC_COUNT
     // entries (a short one crashes on the watch), then of the two accent
@@ -763,6 +923,8 @@ class MeridianView extends WatchUi.WatchFace {
         _lblLow = WatchUi.loadResource(Rez.Strings.LabelBatteryLow) as String;
         _decimalSep = WatchUi.loadResource(Rez.Strings.DecimalSeparator) as String;
         _lblNext = WatchUi.loadResource(Rez.Strings.LabelNext) as String;
+        _lblSunrise = WatchUi.loadResource(Rez.Strings.LabelSunrise) as String;
+        _lblSunset = WatchUi.loadResource(Rez.Strings.LabelSunset) as String;
         setUnitLabels();
         loadLabelFonts();
         _fontScale = Meridian.fontScale();
@@ -793,7 +955,6 @@ class MeridianView extends WatchUi.WatchFace {
             _cTickMin   = 0xAAAAAA;
             _cTick5     = 0xAAAAAA;
             _cTickHour  = 0xFFFFFF;
-            _cDateEdge  = 0x555555;
             _cChampagne = MIP_ACCENTS[0] as Number;
             _accents      = MIP_ACCENTS as Array<Number>;
             _metricColors = MIP_METRIC_COLORS as Array<Number>;
@@ -807,7 +968,6 @@ class MeridianView extends WatchUi.WatchFace {
             _cTickMin   = C_TICK_MIN;
             _cTick5     = C_TICK_5;
             _cTickHour  = C_TICK_HOUR;
-            _cDateEdge  = C_DATE_EDGE;
             _cChampagne = C_CHAMPAGNE;
             _accents      = ACCENTS as Array<Number>;
             _metricColors = METRIC_COLORS as Array<Number>;
@@ -832,6 +992,13 @@ class MeridianView extends WatchUi.WatchFace {
         _frameValid = false;
         var status = Application.Properties.getValue("ShowStatusIcons");
         _showStatus = !(status instanceof Boolean) || status;
+        _gaugeMode = Meridian.gaugeColorMode();
+        var labels = Application.Properties.getValue("ShowLabels");
+        _showLabels = !(labels instanceof Boolean) || labels;
+        // Offered on AMOLED watches only (resources-amoled); MIP watches
+        // keep the full face in low power and never draw the always-on view
+        var aodMetrics = Application.Properties.getValue("AodMetrics");
+        _aodMetrics = !(aodMetrics instanceof Boolean) || aodMetrics;
         _status = 0;
         _notifyCount = 0;
 
@@ -843,11 +1010,13 @@ class MeridianView extends WatchUi.WatchFace {
         loadDateSlot();
     }
 
-    // Date window setting, the second time zone and, for the next event,
-    // the calendar complication (after MeridianData.setSlots, which
-    // unsubscribes from all)
+    // Date window setting, the second time zone and, for the next event
+    // and the sun times, their complications (after MeridianData.setSlots,
+    // which unsubscribes from all)
     private function loadDateSlot() as Void {
         _dateSlot = Meridian.dateSlot();
+        _zoneCity = Meridian.zoneCity();
+        _zoneUntil = 0;
         var off = Application.Properties.getValue("ZoneOffset");
         _zoneOffset = (off instanceof Number && off >= ZONE_MIN && off <= ZONE_MAX) ? off : 0;
         var name = "";
@@ -858,9 +1027,23 @@ class MeridianView extends WatchUi.WatchFace {
                 name = name.substring(0, 5) as String;
             }
         }
-        _zoneLabel = (name.length() > 0) ? name : Meridian.utcText(_zoneOffset);
+        if (name.length() > 0) {
+            _zoneLabel = name;
+        } else if (_zoneCity > 0) {
+            _zoneLabel = Meridian.CITY_CODES[_zoneCity - 1] as String;
+        } else {
+            _zoneLabel = Meridian.utcText(_zoneOffset);
+        }
 
         _eventText = null;
+        _sunrise = null;
+        _sunset = null;
+        if (_dateSlot == Meridian.D_SUN && (Toybox has :Complications)) {
+            // Each is null when the watch has no such complication or no
+            // time for it yet (it needs to know where you are)
+            _sunrise = subscribeSeconds(Complications.COMPLICATION_TYPE_SUNRISE);
+            _sunset = subscribeSeconds(Complications.COMPLICATION_TYPE_SUNSET);
+        }
         if (_dateSlot == Meridian.D_EVENT && (Toybox has :Complications)) {
             // false or a throw: no calendar complication on this
             // device/firmware, so the window shows "--"
@@ -996,8 +1179,15 @@ class MeridianView extends WatchUi.WatchFace {
     // Complication pushes: the calendar for the date window, the metrics on
     // the face (see MeridianData.setSlots)
     function onComplicationChanged(id as Complications.Id) as Void {
-        if (_dateSlot == Meridian.D_EVENT && id.getType() == Complications.COMPLICATION_TYPE_CALENDAR_EVENTS) {
+        var type = id.getType();
+        if (_dateSlot == Meridian.D_EVENT && type == Complications.COMPLICATION_TYPE_CALENDAR_EVENTS) {
             _eventText = complicationText(id);
+            refreshDate();
+        } else if (_dateSlot == Meridian.D_SUN && type == Complications.COMPLICATION_TYPE_SUNRISE) {
+            _sunrise = complicationSeconds(id);
+            refreshDate();
+        } else if (_dateSlot == Meridian.D_SUN && type == Complications.COMPLICATION_TYPE_SUNSET) {
+            _sunset = complicationSeconds(id);
             refreshDate();
         }
         _data.onComplicationChanged(id);
@@ -1156,7 +1346,7 @@ class MeridianView extends WatchUi.WatchFace {
             // Low battery is spelled out, not only shown in amber
             var low = _battLow && m == Meridian.M_BATTERY;
             drawSubdialFrame(dc, Meridian.SLOT_X[i] as Float, Meridian.SLOT_Y[i] as Float,
-                low ? _lblLow : _labels[m], low ? _cAmber : _cAsh);
+                Meridian.registerLabel(_showLabels, low, _labels[m], _lblLow), low ? _cAmber : _cAsh);
         }
         drawDateWindow(dc);
         drawStatusIcons(dc, true, _cAsh, _cIvory);
@@ -1186,7 +1376,8 @@ class MeridianView extends WatchUi.WatchFace {
         dc.setPenWidth(1);
     }
 
-    // Static part of a register: hairline ring, gauge track, end-of-scale tick, label
+    // Static part of a register: hairline ring, gauge track, end-of-scale
+    // tick, label (none when empty: setting ShowLabels)
     private function drawSubdialFrame(dc as Dc, dx as Float, dy as Float, label as String,
                                       labelColor as Number) as Void {
         var cx = X(dx);
@@ -1217,6 +1408,9 @@ class MeridianView extends WatchUi.WatchFace {
         dc.setPenWidth(pen(2.0));
         dc.drawLine(cx + r0 * c, cy + r0 * s, cx + r1 * c, cy + r1 * s);
         dc.setPenWidth(1);
+        if (label.length() == 0) {
+            return;
+        }
 
         // A label wider than the register (long metric names, translations)
         // loses its letter-spacing first, then drops to the smaller font
@@ -1240,7 +1434,7 @@ class MeridianView extends WatchUi.WatchFace {
             // Watch battery: amber (and the "LOW" label) at 20% or less of the value shown
             var low = _battLow && m == Meridian.M_BATTERY;
             drawSubdialValue(dc, Meridian.SLOT_X[i] as Float, Meridian.SLOT_Y[i] as Float, frac,
-                low ? _cAmber : _metricColors[m], m,
+                low ? _cAmber : Meridian.gaugeColor(_gaugeMode, _metricColors[m], _accent, _cIvory), m,
                 valueText(dc, m, _valueFont, VALUE_MAX_W * _k), low ? _cAmber : _cIvory,
                 (m == Meridian.M_BATTERY) ? frac : 0.0);
         }
@@ -1287,15 +1481,14 @@ class MeridianView extends WatchUi.WatchFace {
     }
 
     // Date window at 12: "TUE" (ash, tracked) + "1 Dec" (accent), sized to the text
+    // The date and the line under it, without a frame (until 1.9.0 a
+    // rounded box was drawn around the date; the always-on view never had
+    // one). The window's height (Meridian.DATE_H) still places the line
+    // and the date's press area.
     private function drawDateWindow(dc as Dc) as Void {
         drawLine(dc, [_lineFont, _dayFont] as Array<Meridian.Font>,
             [Meridian.LINE_PX * _fontScale, DAY_PX * _fontScale] as Array<Float>, _cIvory);
-        var w = drawDateText(dc, DATE_Y, _dateFont, _accent);
-        var bw = w + 2 * DATE_PAD * _k;
-        var bh = DATE_H * _k * ((_fontScale > 1.0) ? _fontScale : 1.0);
-        dc.setColor(_cDateEdge, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
-        dc.drawRoundedRectangle(X(Meridian.C) - bw / 2, Y(DATE_Y) - bh / 2, bw, bh, 6 * _k);
+        drawDateText(dc, DATE_Y, _dateFont, _accent);
     }
 
     // The window's text centered at design y: the weekday tracked in ash,
@@ -1528,7 +1721,28 @@ class MeridianView extends WatchUi.WatchFace {
         drawLine(dc, [_aodFont] as Array<Meridian.Font>, [AOD_PX * _fontScale] as Array<Float>, C_AOD_LINE);
         drawStatusIcons(dc, false, C_ASH, C_ASH);
 
-        // Metrics row, in the registers' order (left, right, bottom)
+        // Metrics row (setting AodMetrics)
+        if (_aodMetrics) {
+            drawAodMetrics(dc);
+        }
+
+        // Outlined hands, no seconds
+        var hourDeg = (clock.hour % 12 + clock.min / 60.0) * 30.0;
+        var minDeg = clock.min * 6.0;
+        dc.setColor(C_AOD_LINE, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(pen(1.5));
+        outline(dc, handPoints(HOUR_HAND, hourDeg));
+        outline(dc, handPoints(MINUTE_HAND, minDeg));
+        dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(X(Meridian.C), Y(Meridian.C), 4 * _k);
+        dc.setColor(C_AOD_LINE, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(X(Meridian.C), Y(Meridian.C), 4 * _k);
+        dc.setPenWidth(1);
+    }
+
+    // Always-on row of the three registers' metrics, in their order (left,
+    // right, bottom): icon and value each, centered
+    private function drawAodMetrics(dc as Dc) as Void {
         var iconSize = 20 * _k;
         var iconGap = 8 * _k;
         var itemGap = 26 * _k;
@@ -1556,19 +1770,6 @@ class MeridianView extends WatchUi.WatchFace {
             drawStr(dc, x, y, _aodFont, texts[j], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             x += textW[j] + itemGap;
         }
-
-        // Outlined hands, no seconds
-        var hourDeg = (clock.hour % 12 + clock.min / 60.0) * 30.0;
-        var minDeg = clock.min * 6.0;
-        dc.setColor(C_AOD_LINE, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(pen(1.5));
-        outline(dc, handPoints(HOUR_HAND, hourDeg));
-        outline(dc, handPoints(MINUTE_HAND, minDeg));
-        dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(X(Meridian.C), Y(Meridian.C), 4 * _k);
-        dc.setColor(C_AOD_LINE, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(X(Meridian.C), Y(Meridian.C), 4 * _k);
-        dc.setPenWidth(1);
     }
 
     // =====================================================================
@@ -1871,7 +2072,17 @@ class MeridianView extends WatchUi.WatchFace {
         if (_dateSlot == Meridian.D_TIME) {
             line = Meridian.timeText(info.hour as Number, info.min as Number, ds.is24Hour);
         } else if (_dateSlot == Meridian.D_ZONE) {
-            // Fixed offset from UTC: no daylight saving there
+            // A city's offset follows its daylight saving rule; it is worked
+            // out again at the next quarter hour (every change is on one).
+            // The fixed offset never changes.
+            if (_zoneCity > 0) {
+                var utcMin = now.value() / 60;
+                if (utcMin >= _zoneUntil) {
+                    var year = Gregorian.utcInfo(now, Time.FORMAT_SHORT).year as Number;
+                    _zoneOffset = Meridian.cityOffset(_zoneCity - 1, utcMin, year);
+                    _zoneUntil = (utcMin / 15 + 1) * 15;
+                }
+            }
             var z = Gregorian.utcInfo(now.add(new Time.Duration(_zoneOffset * 60)), Time.FORMAT_SHORT);
             label = _zoneLabel;
             line = Meridian.timeText(z.hour as Number, z.min as Number, ds.is24Hour);
@@ -1879,6 +2090,12 @@ class MeridianView extends WatchUi.WatchFace {
             label = _lblNext;
             var ev = _eventText;
             line = (ev != null) ? ev : "--";
+        } else if (_dateSlot == Meridian.D_SUN) {
+            var sun = Meridian.sunEvent((info.hour as Number) * 3600 + (info.min as Number) * 60
+                + (info.sec as Number), _sunrise, _sunset);
+            var t = (sun == Meridian.SUN_SET) ? _sunset : _sunrise;
+            label = (sun == Meridian.SUN_SET) ? _lblSunset : _lblSunrise;
+            line = (t != null) ? Meridian.timeText(t / 3600, (t % 3600) / 60, ds.is24Hour) : "--";
         }
         if (!day.equals(_dayText) || !num.equals(_numText)
                 || !label.equals(_lineLabel) || !line.equals(_lineText)) {
@@ -1922,6 +2139,33 @@ class MeridianView extends WatchUi.WatchFace {
             }
         }
         return options[last];
+    }
+
+    // Subscribes to a sun time's complication and returns its value now
+    private function subscribeSeconds(type as Complications.Type) as Number? {
+        try {
+            var id = new Complications.Id(type);
+            if (Complications.subscribeToUpdates(id)) {
+                return complicationSeconds(id);
+            }
+        } catch (e) {
+            // no such complication on this device/firmware
+        }
+        return null;
+    }
+
+    // A sun time's complication value: seconds after local midnight, or null
+    private function complicationSeconds(id as Complications.Id) as Number? {
+        try {
+            var v = Complications.getComplication(id).value;
+            if (v instanceof Number || v instanceof Float || v instanceof Long) {
+                var n = v.toNumber();
+                return (n >= 0 && n < 86400) ? n : null;
+            }
+        } catch (e) {
+            // complication unavailable on this device/firmware
+        }
+        return null;
     }
 
     // A complication's value as text (the calendar's next event), or null

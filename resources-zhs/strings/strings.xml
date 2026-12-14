@@ -4,7 +4,7 @@
     <string id="LabelHeartRate">BPM</string>
     <string id="LabelBodyBattery">能量</string>
     <string id="SettingsGroupTitle">外观</string>
-    <string id="SettingsHelp">使用象牙色强调色时，秒针保持香槟色。12点附近的状态图标显示手机未连接、未读通知、勿扰模式和已设置的闹钟。</string>
+    <string id="SettingsHelp">使用象牙色强调色时，秒针保持香槟色。12点附近的状态图标显示手机未连接、未读通知、勿扰模式和已设置的闹钟。关闭“仪表标签”后，手表电量低时仍会显示“电量低”。</string>
     <string id="AccentTitle">强调色</string>
     <string id="AccentChampagne">香槟色</string>
     <string id="AccentIvory">象牙色</string>
@@ -14,6 +14,11 @@
     <string id="AccentGold">金色</string>
     <string id="AccentLavender">薰衣草紫</string>
     <string id="AccentSilver">银色</string>
+    <string id="GaugeColorTitle">仪表颜色</string>
+    <string id="GaugeColorMetric">各项数据颜色</string>
+    <string id="GaugeColorAccent">强调色</string>
+    <string id="GaugeColorIvory">象牙色</string>
+    <string id="ShowLabelsTitle">仪表标签</string>
     <string id="ShowSecondsTitle">秒针</string>
     <string id="StatusIconsTitle">状态图标</string>
     <string id="StyleSecondsIcons">秒针和图标</string>
@@ -22,6 +27,9 @@
     <string id="StyleHandsOnly">仅指针</string>
     <string id="WristDownTitle">放下手腕时</string>
     <string id="WristDownHelp">放下手腕后，手表每分钟只重绘一次表盘，秒针会消失。开启此选项可让秒针继续每秒走动。这会增加耗电，并且需要在“外观”中开启秒针。如果手表判断耗电过多，会再次隐藏秒针。</string>
+    <string id="AlwaysOnTitle">屏幕常亮</string>
+    <string id="AlwaysOnHelp">当手表屏幕设置为常亮时，放下手腕后表盘会显示指针、日期，以及一行调暗的三个仪表数值。关闭“常亮时显示数值”后只显示指针和日期（如已开启，也显示状态图标），点亮的像素更少。</string>
+    <string id="AodMetricsTitle">常亮时显示数值</string>
     <string id="LabelBattery">电池</string>
     <string id="LabelBatteryLow">电量低</string>
 
@@ -75,15 +83,20 @@
 
     <!-- Date window at 12 (settings), and its label for the next event -->
     <string id="DateWindowTitle">日期窗</string>
-    <string id="DateWindowHelp">12点位置的窗口始终显示星期和日期；可选择在其下方显示的一行内容。数字时间和第二时区遵循手表的12/24小时制设置。第二时区是与UTC的固定时差，不随夏令时调整；可以为其设置不超过5个字符的简称（如NYC），或留空以显示时差。下一个日程来自手表的日历；在触摸屏手表上，长按即可打开日历。“--”表示没有即将到来的日程。</string>
+    <string id="DateWindowHelp">12点位置的窗口始终显示星期和日期；可选择在其下方显示的一行内容。数字时间、第二时区和日出日落时间遵循手表的12/24小时制设置。第二时区选择城市时会随该城市的夏令时调整；选择“固定UTC时差”则时差始终不变。可以为其设置不超过5个字符的简称，或留空以显示城市代码（如NYC）或时差。“日出和日落”显示手表根据你所在位置计算的下一个时间。下一个日程来自手表的日历；在触摸屏手表上，长按即可打开日历。“--”表示没有即将到来的日程，或暂无日出日落时间。</string>
     <string id="DateSlotTitle">日期下方的一行</string>
     <string id="DateSlotDate">无</string>
     <string id="DateSlotTime">数字时间</string>
     <string id="DateSlotZone">第二时区</string>
     <string id="DateSlotEvent">下一个日历日程</string>
+    <string id="DateSlotSun">日出和日落</string>
     <string id="ZoneOffsetTitle">第二时区（UTC时差）</string>
+    <string id="ZoneCityTitle">第二时区</string>
+    <string id="ZoneCityFixed">固定UTC时差</string>
     <string id="ZoneLabelTitle">第二时区名称</string>
     <string id="LabelNext">下个</string>
+    <string id="LabelSunrise">日出</string>
+    <string id="LabelSunset">日落</string>
     <!-- Second time zone offsets (settings list). Not translated. -->
     <string id="ZoneUtcM720">UTC−12</string>
     <string id="ZoneUtcM660">UTC−11</string>
@@ -123,4 +136,43 @@
     <string id="ZoneUtcP765">UTC+12:45</string>
     <string id="ZoneUtcP780">UTC+13</string>
     <string id="ZoneUtcP840">UTC+14</string>
+    <!-- Second time zone cities (settings list, ZoneCity), in Meridian.CITY_CODES order -->
+    <string id="CityHNL">檀香山</string>
+    <string id="CityANC">安克雷奇</string>
+    <string id="CityLAX">洛杉矶</string>
+    <string id="CityDEN">丹佛</string>
+    <string id="CityPHX">菲尼克斯</string>
+    <string id="CityCHI">芝加哥</string>
+    <string id="CityMEX">墨西哥城</string>
+    <string id="CityNYC">纽约</string>
+    <string id="CitySCL">圣地亚哥</string>
+    <string id="CitySAO">圣保罗</string>
+    <string id="CityBUE">布宜诺斯艾利斯</string>
+    <string id="CityLON">伦敦</string>
+    <string id="CityPAR">巴黎</string>
+    <string id="CityBER">柏林</string>
+    <string id="CityCAI">开罗</string>
+    <string id="CityATH">雅典</string>
+    <string id="CityJNB">约翰内斯堡</string>
+    <string id="CityIST">伊斯坦布尔</string>
+    <string id="CityMOW">莫斯科</string>
+    <string id="CityDXB">迪拜</string>
+    <string id="CityKHI">卡拉奇</string>
+    <string id="CityDEL">新德里</string>
+    <string id="CityKTM">加德满都</string>
+    <string id="CityDAC">达卡</string>
+    <string id="CityRGN">仰光</string>
+    <string id="CityBKK">曼谷</string>
+    <string id="CityJKT">雅加达</string>
+    <string id="CitySIN">新加坡</string>
+    <string id="CityHKG">香港</string>
+    <string id="CityBJS">北京</string>
+    <string id="CityTPE">台北</string>
+    <string id="CityPER">珀斯</string>
+    <string id="CitySEL">首尔</string>
+    <string id="CityTYO">东京</string>
+    <string id="CityADL">阿德莱德</string>
+    <string id="CityBNE">布里斯班</string>
+    <string id="CitySYD">悉尼</string>
+    <string id="CityAKL">奥克兰</string>
 </strings>
