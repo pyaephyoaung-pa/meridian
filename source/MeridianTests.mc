@@ -109,7 +109,7 @@ function testLineRoom(logger as Logger) as Boolean {
     // Default text size on the 454 px design (ink down to y 171)
     var r1 = Meridian.lineRoom(171.0);
     logger.debug("room at 171: " + r1);
-    Test.assert(near(r1, 154.0) || (r1 > 153.9 && r1 < 154.1));
+    Test.assert(r1 > 153.9 && r1 < 154.1);
     // 1.4x text sits lower: narrower, still room for a time (90 px there)
     var r2 = Meridian.lineRoom(189.4);
     logger.debug("room at 189.4: " + r2);
@@ -444,8 +444,10 @@ function testRomanNumerals(logger as Logger) as Boolean {
     }
     var viii = Meridian.romanQuads("VIII");
     Test.assert((viii[viii.size() - 1][2] - viii[0][0] - 38.5).abs() < 0.001);
-    // On the track, half of VIII stays clear of the next minute tick
-    var tick = Meridian.ROMAN_R * Math.sin(Math.toRadians(6.0));
+    // On the track, half of VIII stays clear of the next minute tick, 6°
+    // away, where it is nearest the numeral's center line: its inner end
+    // (drawDial: r 211, pen 1.4)
+    var tick = 211.0 * Math.sin(Math.toRadians(6.0)) - 0.7;
     Test.assert(tick - 19.25 > 2.0);
     return true;
 }

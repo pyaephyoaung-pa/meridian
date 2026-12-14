@@ -148,9 +148,9 @@ module Meridian {
     // in place of its hour's mark on the minute track (r 211-219), like the
     // numbers: r 193-221; letters ROMAN_H tall, V and X ROMAN_W wide,
     // strokes ROMAN_STROKE wide (as heavy as the bars), and ROMAN_GAP
-    // between letters. VIII, the widest, is 38.5 px: it clears the minute
-    // ticks on either side (22.5 px from its center along the track) by
-    // about 2.5 px.
+    // between letters. VIII, the widest, is 38.5 px: the minute ticks on
+    // either side start 22 px from its center line (r 211), so it clears
+    // them by about 2 px.
     const ROMAN_R      = 207.0;
     const ROMAN_H      = 28.0;
     const ROMAN_W      = 16.0;
@@ -421,7 +421,8 @@ module Meridian {
     }
 
     // The watch's Font Scale setting, clamped to what the layout fits.
-    // Shared with the delegate, whose date window hit area grows with it.
+    // The delegate's date hit area doesn't follow it: inDateArea covers
+    // the line at the largest text size.
     const SCALE_MIN = 0.8;
     const SCALE_MAX = 1.4;
 
@@ -1488,9 +1489,9 @@ class MeridianView extends WatchUi.WatchFace {
             fillDesignRect(dc, 230.5, 20.0, 6.0, 32.0, 0.0);
         }
 
-        // 1..11 o'clock: ivory indices, 7 px wide, or numerals over the same
-        // ring. Neither can grow in length: inward they'd touch the label
-        // under the 6 o'clock register, outward the minute track.
+        // 1..11 o'clock: ivory indices, 7 px wide, or numerals on the minute
+        // track. The indices can't grow in length: inward they'd touch the
+        // label under the 6 o'clock register, outward the minute track.
         dc.setColor(_cIvory, Graphics.COLOR_TRANSPARENT);
         for (var h = 1; h < 12; h++) {
             if (Meridian.isRomanHour(_hourMarks, h)) {
@@ -1516,7 +1517,7 @@ class MeridianView extends WatchUi.WatchFace {
         }
         var r = Meridian.arabicRadius((w / 2) as Float, (ht / 2) as Float, h);
         var a = Math.toRadians(h * 30.0);
-        dc.drawText(X(Meridian.C + r * Math.sin(a)), Y(Meridian.C - r * Math.cos(a)), font, text,
+        drawStr(dc, X(Meridian.C + r * Math.sin(a)), Y(Meridian.C - r * Math.cos(a)), font, text,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
@@ -1641,11 +1642,11 @@ class MeridianView extends WatchUi.WatchFace {
         dc.fillCircle(cx + r * Math.cos(a), cy - r * Math.sin(a), capR);
     }
 
-    // Date window at 12: "TUE" (ash, tracked) + "1 Dec" (accent), sized to the text
-    // The date and the line under it, without a frame (until 1.9.0 a
-    // rounded box was drawn around the date; the always-on view never had
-    // one). The window's height (Meridian.DATE_H) still places the line
-    // and the date's press area.
+    // The date at 12, "TUE" (ash, tracked) and "1 Dec" (accent), and the
+    // line under it, without a frame (until 1.9.0 a rounded box was drawn
+    // around the date; the always-on view never had one). The window's
+    // height (Meridian.DATE_H) still places the line and the date's press
+    // area.
     private function drawDateWindow(dc as Dc) as Void {
         drawLine(dc, [_lineFont, _dayFont] as Array<Meridian.Font>,
             [Meridian.LINE_PX * _fontScale, DAY_PX * _fontScale] as Array<Float>, _cIvory);
@@ -1683,8 +1684,9 @@ class MeridianView extends WatchUi.WatchFace {
         } else if (Meridian.isTimeText(text)) {
             // Digits and a colon: the label font has them (the Forerunner
             // 255's bundled one only has capitals, digits and some marks)
-            fonts = fonts.add(_labelFont);
-            px = px.add(LABEL_PX * labelScale());
+            // Copies, so the caller's arrays stay as they were
+            fonts = fonts.slice(0, null).add(_labelFont);
+            px = px.slice(0, null).add(LABEL_PX * labelScale());
         }
         var label = _lineLabel;
         var labelFonts = [_labelFont, _labelFont, _labelFontSmall] as Array<Meridian.Font>;

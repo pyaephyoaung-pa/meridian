@@ -62,6 +62,9 @@ class MeridianData {
     // The slow metrics (altitude and up) are read once a minute, not every
     // second in high power; this says a read is due
     private var _slowDue as Boolean = true;
+    // Bit per slow metric whose complication pushed a new value since the
+    // last update: read at the next one, without the other slow metrics
+    private var _pushedDue as Number = 0;
 
     function initialize() {
         var n = Meridian.METRIC_COUNT;
@@ -116,7 +119,7 @@ class MeridianData {
         for (var i = 0; i < 3; i++) {
             var m = _slots[i];
             var v = _val[m];
-            if (_slowDue || m < Meridian.M_ALTITUDE) {
+            if (_slowDue || m < Meridian.M_ALTITUDE || (_pushedDue & (1 << m)) != 0) {
                 if (info == null && activityMetric(m)) {
                     info = ActivityMonitor.getInfo();
                 }
@@ -128,6 +131,7 @@ class MeridianData {
             }
         }
         _slowDue = false;
+        _pushedDue = 0;
         return low;
     }
 
@@ -139,10 +143,10 @@ class MeridianData {
             if (pushedMetric(m) && Meridian.COMPLICATIONS[m] == t) {
                 _live[m] = complicationNumber(id);
                 // VO2 max, recovery and solar are slow metrics, read once a
-                // minute: use the new value now. The others are read every
-                // update anyway.
+                // minute: read this one at the next update. The others are
+                // read every update anyway.
                 if (m >= Meridian.M_VO2MAX) {
-                    _slowDue = true;
+                    _pushedDue |= 1 << m;
                 }
             }
         }
