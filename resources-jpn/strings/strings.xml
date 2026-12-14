@@ -14,6 +14,10 @@
     <string id="AccentGold">ゴールド</string>
     <string id="AccentLavender">ラベンダー</string>
     <string id="AccentSilver">シルバー</string>
+    <string id="GaugeColorTitle">ゲージの色</string>
+    <string id="GaugeColorMetric">項目ごとの色</string>
+    <string id="GaugeColorAccent">アクセントカラー</string>
+    <string id="GaugeColorIvory">アイボリー</string>
     <string id="ShowSecondsTitle">秒針</string>
     <string id="StatusIconsTitle">ステータスアイコン</string>
     <string id="StyleSecondsIcons">秒針とアイコン</string>
@@ -22,6 +26,9 @@
     <string id="StyleHandsOnly">針のみ</string>
     <string id="WristDownTitle">手首を下ろしたとき</string>
     <string id="WristDownHelp">手首を下ろすと、ウォッチは文字盤を1分に1回だけ描き直すため、秒針が消えます。オンにすると、秒針が毎秒動き続けます。バッテリーの消費が増えます。「表示」で秒針をオンにしておく必要があります。消費電力が多すぎるとウォッチが判断した場合は、秒針は再び非表示になります。</string>
+    <string id="AlwaysOnTitle">常時表示</string>
+    <string id="AlwaysOnHelp">ウォッチの画面が常時表示に設定されていると、手首を下ろしている間、文字盤には針、日付、3つのゲージの値を薄く並べた行が表示されます。「常時表示の数値」をオフにすると、針と日付（オンの場合はステータスアイコンも）だけを表示し、点灯するピクセルが減ります。</string>
+    <string id="AodMetricsTitle">常時表示の数値</string>
     <string id="LabelBattery">電池</string>
     <string id="LabelBatteryLow">残量低下</string>
 

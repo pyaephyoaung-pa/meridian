@@ -6,6 +6,11 @@
     <property id="LowPowerSeconds" type="boolean">false</property>
     <!-- Phone disconnected, notifications, Do Not Disturb and alarm icons near 12 -->
     <property id="ShowStatusIcons" type="boolean">true</property>
+    <!-- Gauge arcs and icons: Meridian.G_* (0 each metric's color, 1 accent, 2 ivory) -->
+    <property id="GaugeColor" type="number">0</property>
+    <!-- AMOLED watches: the always-on row of the three metrics. Its setting
+         is only offered on AMOLED watches (resources-amoled). -->
+    <property id="AodMetrics" type="boolean">true</property>
     <!-- Metric per register; values are Meridian.M_* (0 heart rate,
          1 Body Battery, 2 watch battery, ... 18 solar intensity; see MeridianView.mc) -->
     <property id="GaugeLeft" type="number">0</property>

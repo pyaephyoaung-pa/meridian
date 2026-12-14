@@ -14,6 +14,10 @@
     <string id="AccentGold">Oro</string>
     <string id="AccentLavender">Lavanda</string>
     <string id="AccentSilver">Argento</string>
+    <string id="GaugeColorTitle">Colore degli indicatori</string>
+    <string id="GaugeColorMetric">Colore di ogni dato</string>
+    <string id="GaugeColorAccent">Colore d'accento</string>
+    <string id="GaugeColorIvory">Avorio</string>
     <string id="ShowSecondsTitle">Lancetta dei secondi</string>
     <string id="StatusIconsTitle">Icone di stato</string>
     <string id="StyleSecondsIcons">Secondi e icone</string>
@@ -22,6 +26,9 @@
     <string id="StyleHandsOnly">Solo lancette</string>
     <string id="WristDownTitle">Polso abbassato</string>
     <string id="WristDownHelp">Quando abbassi il polso, l'orologio ridisegna il quadrante solo una volta al minuto e la lancetta dei secondi scompare. Attiva questa opzione per farla avanzare ogni secondo. Consuma più batteria e richiede che la lancetta dei secondi sia attiva in «Aspetto». Se l'orologio rileva che consuma troppa energia, nasconde di nuovo la lancetta dei secondi.</string>
+    <string id="AlwaysOnTitle">Display sempre attivo</string>
+    <string id="AlwaysOnHelp">Se il display dell'orologio resta sempre acceso, a polso abbassato il quadrante mostra le lancette, la data e una riga attenuata con i valori dei tre indicatori. Disattiva «Valori con display sempre attivo» per mostrare solo le lancette e la data (e le icone di stato, se sono attive): si accendono meno pixel.</string>
+    <string id="AodMetricsTitle">Valori con display sempre attivo</string>
     <string id="LabelBattery">BATTERIA</string>
     <string id="LabelBatteryLow">BASSA</string>
 

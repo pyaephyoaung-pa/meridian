@@ -1,0 +1,12 @@
+<settings>
+    <!-- AMOLED watches only (monkey.jungle adds resources-amoled to their
+         resource path). This group is added after the ones in
+         resources/settings/settings.xml. MIP watches keep the full face when
+         the wrist is down and never show the always-on view, so they don't
+         get it; they get the Wrist down group (resources-mip) instead. -->
+    <group id="alwaysOn" title="@Strings.AlwaysOnTitle" description="@Strings.AlwaysOnHelp">
+        <setting propertyKey="@Properties.AodMetrics" title="@Strings.AodMetricsTitle">
+            <settingConfig type="boolean"/>
+        </setting>
+    </group>
+</settings>

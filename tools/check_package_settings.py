@@ -12,7 +12,8 @@ package's own manifest.xml and checks each build in it (one per part number):
   resources/settings/settings.xml (Garmin Connect builds the settings page
   from it);
 - on MIP screens it also offers the "Wrist down" group
-  (resources-mip/settings/settings.xml), and on AMOLED screens it doesn't;
+  (resources-mip/settings/settings.xml), on AMOLED screens the "Always-on"
+  group (resources-amoled/settings/settings.xml), and neither the other's;
 - builds for Connect IQ 6.0.3 or newer have the watch face editor code
   (MeridianDelegate.onWatchFaceConfigEdited) and older ones don't, so a
   watch missing from the editor list in monkey.jungle fails here: without
@@ -43,6 +44,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 IQ = "{http://www.garmin.com/xml/connectiq}"
 EDITOR_MIN_CIQ = (6, 0, 3)
 EDITOR_SYMBOL = "onWatchFaceConfigEdited"
+GROUP_NAMES = {"mip": "Wrist down", "amoled": "Always-on"}
 DEVICE_DIRS = [
     "~/Library/Application Support/Garmin/ConnectIQ/Devices",  # macOS
     "~/.Garmin/ConnectIQ/Devices",                             # Linux
@@ -131,6 +133,7 @@ def main():
 
     base_keys = setting_keys(os.path.join(ROOT, "resources", "settings", "settings.xml"))
     mip_keys = setting_keys(os.path.join(ROOT, "resources-mip", "settings", "settings.xml"))
+    amoled_keys = setting_keys(os.path.join(ROOT, "resources-amoled", "settings", "settings.xml"))
     watch_ids = [p.get("id") for p in
                  ET.parse(os.path.join(ROOT, "manifest.xml")).getroot().iter(IQ + "product")]
 
@@ -141,8 +144,8 @@ def main():
         tmp = tempfile.mkdtemp(prefix="meridian-iq-")
         pkg, kind = tmp, unpack(args.package, tmp)
     try:
-        problems, notes, summary = check(pkg, base_keys, mip_keys, watch_ids,
-                                         find_devices(args.devices))
+        problems, notes, summary = check(pkg, base_keys, {"mip": mip_keys, "amoled": amoled_keys},
+                                         watch_ids, find_devices(args.devices))
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -164,7 +167,8 @@ def main():
     print("Package OK")
 
 
-def check(pkg, base_keys, mip_keys, watch_ids, device_dir):
+def check(pkg, base_keys, screen_keys, watch_ids, device_dir):
+    """screen_keys: display type -> the keys of its own settings group."""
     problems, notes, summary = [], [], []
     manifest = os.path.join(pkg, "manifest.xml")
     if not os.path.isfile(manifest):
@@ -190,7 +194,8 @@ def check(pkg, base_keys, mip_keys, watch_ids, device_dir):
 
     built = set()
     have_debug = 0
-    mip_builds = editor_builds = 0
+    group_builds = {d: 0 for d in screen_keys}
+    editor_builds = 0
     for prod in products:
         part = prod.get("partNumber")
         built.add(part)
@@ -214,15 +219,16 @@ def check(pkg, base_keys, mip_keys, watch_ids, device_dir):
                 lacking = [k for k in base_keys if k not in keys]
                 if lacking:
                     problems.append("%s: settings lack %s" % (part, ", ".join(lacking)))
-                has_mip = all(k in keys for k in mip_keys)
-                mip_builds += has_mip
                 display = screen.get(part)
-                if display == "mip" and not has_mip:
-                    problems.append("%s (MIP): settings lack the Wrist down group (%s)"
-                                    % (part, ", ".join(mip_keys)))
-                elif display and display != "mip" and any(k in keys for k in mip_keys):
-                    problems.append("%s (%s): settings have the MIP-only Wrist down group"
-                                    % (part, display))
+                for d, own in screen_keys.items():
+                    has = all(k in keys for k in own)
+                    group_builds[d] += has
+                    if display == d and not has:
+                        problems.append("%s (%s): settings lack its %s group (%s)"
+                                        % (part, d, GROUP_NAMES[d], ", ".join(own)))
+                    elif display and display != d and any(k in keys for k in own):
+                        problems.append("%s (%s): settings have the %s-only %s group"
+                                        % (part, display, d, GROUP_NAMES[d]))
 
         debug = os.path.join(pkg, os.path.dirname(prod.get("filename") or ""), "debug.xml")
         if os.path.isfile(debug):
@@ -253,10 +259,11 @@ def check(pkg, base_keys, mip_keys, watch_ids, device_dir):
                    % (len(products),
                       " for %d watches" % len(devices) if devices else "",
                       len(base_keys), ", ".join(base_keys)))
-    mip_screens = sum(1 for p in built if screen.get(p) == "mip")
-    summary.append("Wrist down group (%s): %d builds%s"
-                   % (", ".join(mip_keys), mip_builds,
-                      "; %d have MIP screens" % mip_screens if devices else ""))
+    for d, own in screen_keys.items():
+        screens = sum(1 for p in built if screen.get(p) == d)
+        summary.append("%s group (%s): %d builds%s"
+                       % (GROUP_NAMES[d], ", ".join(own), group_builds[d],
+                          "; %d have %s screens" % (screens, d) if devices else ""))
     if have_debug:
         summary.append("watch face editor: %d builds (Connect IQ %s and newer)"
                        % (editor_builds, ".".join(map(str, EDITOR_MIN_CIQ))))

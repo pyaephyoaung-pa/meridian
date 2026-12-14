@@ -38,6 +38,10 @@
     <string id="AccentGold">Gold</string>
     <string id="AccentLavender">Lavender</string>
     <string id="AccentSilver">Silver</string>
+    <string id="GaugeColorTitle">Gauge color</string>
+    <string id="GaugeColorMetric">Each metric's color</string>
+    <string id="GaugeColorAccent">Accent color</string>
+    <string id="GaugeColorIvory">Ivory</string>
     <string id="ShowSecondsTitle">Seconds hand</string>
     <string id="StatusIconsTitle">Status icons</string>
     <!-- Styles in Garmin's watch face editor (resources/configs/watchface.xml) -->
@@ -48,6 +52,10 @@
     <!-- MIP watches only (resources-mip): seconds hand in low power -->
     <string id="WristDownTitle">Wrist down</string>
     <string id="WristDownHelp">When you lower your wrist, the watch redraws the face only once a minute, so the seconds hand disappears. Turn this on to keep it moving every second. It uses more battery, and needs Seconds hand on under Appearance. If the watch finds it uses too much power, it hides the seconds hand again.</string>
+    <!-- AMOLED watches only (resources-amoled): the always-on metrics row -->
+    <string id="AlwaysOnTitle">Always-on</string>
+    <string id="AlwaysOnHelp">When your watch's display is set to stay on (Always On), the face shows the hands, the date and a dim row with the three gauges' values while your wrist is down. Turn Always-on metrics off to show only the hands and the date (and the status icons, if they're on), which lights fewer pixels.</string>
+    <string id="AodMetricsTitle">Always-on metrics</string>
 
     <!-- Register labels on the face. Keep them short: they sit under each
          register, no wider than the register itself (BATTERY is about the

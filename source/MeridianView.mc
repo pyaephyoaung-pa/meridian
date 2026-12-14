@@ -90,6 +90,12 @@ module Meridian {
     const D_ZONE  = 2;    // second time zone: label + time there
     const D_EVENT = 3;    // next calendar event, from Garmin's calendar complication
     const DATE_SLOT_COUNT = 4;
+    // Color of the registers' gauge arcs and icons (setting GaugeColor);
+    // the values are the setting's list values, so never renumber them
+    const G_METRIC = 0;   // each metric its own color (METRIC_COLORS)
+    const G_ACCENT = 1;   // the accent color
+    const G_IVORY  = 2;   // ivory, like the values
+    const GAUGE_COLOR_COUNT = 3;
     // Date window center and height in design px, shared with the
     // delegate's hit test
     const DATE_Y = 119.0;
@@ -217,6 +223,21 @@ module Meridian {
     function dateSlot() as Number {
         var v = Application.Properties.getValue("DateSlot");
         return (v instanceof Number && v >= 0 && v < DATE_SLOT_COUNT) ? v : D_DATE;
+    }
+
+    function gaugeColorMode() as Number {
+        var v = Application.Properties.getValue("GaugeColor");
+        return (v instanceof Number && v >= 0 && v < GAUGE_COLOR_COUNT) ? v : G_METRIC;
+    }
+
+    // A register's gauge and icon color: its metric's own, or one color
+    // for all three (GaugeColor). The low-battery amber is applied on top.
+    function gaugeColor(mode as Number, metricColor as Number, accent as Number,
+                        ivory as Number) as Number {
+        if (mode == G_ACCENT) {
+            return accent;
+        }
+        return (mode == G_IVORY) ? ivory : metricColor;
     }
 
     // ---- Press hit areas (screen px; k = screen px per design px) ----
@@ -648,6 +669,8 @@ class MeridianView extends WatchUi.WatchFace {
     private var _handAccent as Number = 0xD4B37A;   // seconds hand + cap: never ivory-on-ivory
     private var _showSeconds as Boolean = true;
     private var _showStatus as Boolean = true;
+    private var _gaugeMode as Number = 0;          // Meridian.G_*
+    private var _aodMetrics as Boolean = true;     // always-on row of the three metrics
     // Status icons shown: bit per ST_*, and the unread notification count
     private var _status as Number = 0;
     private var _notifyCount as Number = 0;
@@ -832,6 +855,11 @@ class MeridianView extends WatchUi.WatchFace {
         _frameValid = false;
         var status = Application.Properties.getValue("ShowStatusIcons");
         _showStatus = !(status instanceof Boolean) || status;
+        _gaugeMode = Meridian.gaugeColorMode();
+        // Offered on AMOLED watches only (resources-amoled); MIP watches
+        // keep the full face in low power and never draw the always-on view
+        var aodMetrics = Application.Properties.getValue("AodMetrics");
+        _aodMetrics = !(aodMetrics instanceof Boolean) || aodMetrics;
         _status = 0;
         _notifyCount = 0;
 
@@ -1240,7 +1268,7 @@ class MeridianView extends WatchUi.WatchFace {
             // Watch battery: amber (and the "LOW" label) at 20% or less of the value shown
             var low = _battLow && m == Meridian.M_BATTERY;
             drawSubdialValue(dc, Meridian.SLOT_X[i] as Float, Meridian.SLOT_Y[i] as Float, frac,
-                low ? _cAmber : _metricColors[m], m,
+                low ? _cAmber : Meridian.gaugeColor(_gaugeMode, _metricColors[m], _accent, _cIvory), m,
                 valueText(dc, m, _valueFont, VALUE_MAX_W * _k), low ? _cAmber : _cIvory,
                 (m == Meridian.M_BATTERY) ? frac : 0.0);
         }
@@ -1528,7 +1556,28 @@ class MeridianView extends WatchUi.WatchFace {
         drawLine(dc, [_aodFont] as Array<Meridian.Font>, [AOD_PX * _fontScale] as Array<Float>, C_AOD_LINE);
         drawStatusIcons(dc, false, C_ASH, C_ASH);
 
-        // Metrics row, in the registers' order (left, right, bottom)
+        // Metrics row (setting AodMetrics)
+        if (_aodMetrics) {
+            drawAodMetrics(dc);
+        }
+
+        // Outlined hands, no seconds
+        var hourDeg = (clock.hour % 12 + clock.min / 60.0) * 30.0;
+        var minDeg = clock.min * 6.0;
+        dc.setColor(C_AOD_LINE, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(pen(1.5));
+        outline(dc, handPoints(HOUR_HAND, hourDeg));
+        outline(dc, handPoints(MINUTE_HAND, minDeg));
+        dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(X(Meridian.C), Y(Meridian.C), 4 * _k);
+        dc.setColor(C_AOD_LINE, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(X(Meridian.C), Y(Meridian.C), 4 * _k);
+        dc.setPenWidth(1);
+    }
+
+    // Always-on row of the three registers' metrics, in their order (left,
+    // right, bottom): icon and value each, centered
+    private function drawAodMetrics(dc as Dc) as Void {
         var iconSize = 20 * _k;
         var iconGap = 8 * _k;
         var itemGap = 26 * _k;
@@ -1556,19 +1605,6 @@ class MeridianView extends WatchUi.WatchFace {
             drawStr(dc, x, y, _aodFont, texts[j], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             x += textW[j] + itemGap;
         }
-
-        // Outlined hands, no seconds
-        var hourDeg = (clock.hour % 12 + clock.min / 60.0) * 30.0;
-        var minDeg = clock.min * 6.0;
-        dc.setColor(C_AOD_LINE, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(pen(1.5));
-        outline(dc, handPoints(HOUR_HAND, hourDeg));
-        outline(dc, handPoints(MINUTE_HAND, minDeg));
-        dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(X(Meridian.C), Y(Meridian.C), 4 * _k);
-        dc.setColor(C_AOD_LINE, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(X(Meridian.C), Y(Meridian.C), 4 * _k);
-        dc.setPenWidth(1);
     }
 
     // =====================================================================

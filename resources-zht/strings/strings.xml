@@ -14,6 +14,10 @@
     <string id="AccentGold">金色</string>
     <string id="AccentLavender">薰衣草紫</string>
     <string id="AccentSilver">銀色</string>
+    <string id="GaugeColorTitle">儀表顏色</string>
+    <string id="GaugeColorMetric">各項數據顏色</string>
+    <string id="GaugeColorAccent">強調色</string>
+    <string id="GaugeColorIvory">象牙色</string>
     <string id="ShowSecondsTitle">秒針</string>
     <string id="StatusIconsTitle">狀態圖示</string>
     <string id="StyleSecondsIcons">秒針和圖示</string>
@@ -22,6 +26,9 @@
     <string id="StyleHandsOnly">僅指針</string>
     <string id="WristDownTitle">放下手腕時</string>
     <string id="WristDownHelp">放下手腕後，手錶每分鐘只重繪一次錶面，秒針會消失。開啟此選項可讓秒針繼續每秒走動。這會增加耗電，且需要在「外觀」中開啟秒針。如果手錶判斷耗電過多，會再次隱藏秒針。</string>
+    <string id="AlwaysOnTitle">螢幕常亮</string>
+    <string id="AlwaysOnHelp">當手錶螢幕設定為常亮時，放下手腕後錶面會顯示指針、日期，以及一行調暗的三個儀表數值。關閉「常亮時顯示數值」後只顯示指針和日期（如已開啟，也顯示狀態圖示），點亮的像素更少。</string>
+    <string id="AodMetricsTitle">常亮時顯示數值</string>
     <string id="LabelBattery">電池</string>
     <string id="LabelBatteryLow">電量低</string>
 

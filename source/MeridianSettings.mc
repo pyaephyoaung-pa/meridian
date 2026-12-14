@@ -37,6 +37,15 @@ module MeridianSettings {
         ] as Array<ResourceId>;
     }
 
+    // settings.xml: GaugeColor
+    function gaugeColorNames() as Array<ResourceId> {
+        return [
+            Rez.Strings.GaugeColorMetric,
+            Rez.Strings.GaugeColorAccent,
+            Rez.Strings.GaugeColorIvory
+        ] as Array<ResourceId>;
+    }
+
     // settings.xml: GaugeLeft
     function metricNames() as Array<ResourceId> {
         return [
@@ -131,6 +140,9 @@ module MeridianSettings {
             var names = accentNames();
             return [range(names.size()), names];
         }
+        if (key.equals("GaugeColor")) {
+            return [range(Meridian.GAUGE_COLOR_COUNT), gaugeColorNames()];
+        }
         if (key.equals("DateSlot")) {
             return [range(Meridian.DATE_SLOT_COUNT), dateSlotNames()];
         }
@@ -148,7 +160,7 @@ module MeridianSettings {
         if (slot >= 0) {
             return (Meridian.SLOT_DEFAULTS as Array<Number>)[slot];
         }
-        return 0;    // AccentColor champagne, DateSlot date only, ZoneOffset UTC
+        return 0;    // AccentColor champagne, GaugeColor each metric's, DateSlot date only, ZoneOffset UTC
     }
 
     // Index in choices(key) of the current value
@@ -174,7 +186,8 @@ module MeridianSettings {
     }
 
     // MIP watches (no burn-in protection) get the Wrist down setting, as
-    // in resources-mip/settings/settings.xml
+    // in resources-mip/settings/settings.xml; AMOLED watches the Always-on
+    // one, as in resources-amoled/settings/settings.xml
     function isMip() as Boolean {
         var ds = System.getDeviceSettings();
         return !((ds has :requiresBurnInProtection) && ds.requiresBurnInProtection);
@@ -198,11 +211,15 @@ class MeridianSettingsMenu extends WatchUi.Menu2 {
     function initialize() {
         Menu2.initialize({ :title => Rez.Strings.AppName });
         addPick("AccentColor", Rez.Strings.AccentTitle);
+        addPick("GaugeColor", Rez.Strings.GaugeColorTitle);
         addToggle("ShowSeconds", Rez.Strings.ShowSecondsTitle, true);
         if (MeridianSettings.isMip()) {
             addToggle("LowPowerSeconds", Rez.Strings.WristDownTitle, false);
         }
         addToggle("ShowStatusIcons", Rez.Strings.StatusIconsTitle, true);
+        if (!MeridianSettings.isMip()) {
+            addToggle("AodMetrics", Rez.Strings.AodMetricsTitle, true);
+        }
         addPick("GaugeLeft", Rez.Strings.GaugeLeftTitle);
         addPick("GaugeRight", Rez.Strings.GaugeRightTitle);
         addPick("GaugeBottom", Rez.Strings.GaugeBottomTitle);

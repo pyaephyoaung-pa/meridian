@@ -181,7 +181,7 @@ function testSecondsBox(logger as Logger) as Boolean {
 // default (check_resources.py compares the lists with settings.xml)
 (:test)
 function testSettingsMenuLists(logger as Logger) as Boolean {
-    var keys = ["AccentColor", "GaugeLeft", "GaugeRight", "GaugeBottom", "DateSlot", "ZoneOffset"] as Array<String>;
+    var keys = ["AccentColor", "GaugeColor", "GaugeLeft", "GaugeRight", "GaugeBottom", "DateSlot", "ZoneOffset"] as Array<String>;
     for (var i = 0; i < keys.size(); i++) {
         var c = MeridianSettings.choices(keys[i]);
         if (c[0].size() != c[1].size() || c[0].size() == 0) {
@@ -192,6 +192,8 @@ function testSettingsMenuLists(logger as Logger) as Boolean {
     Test.assert(MeridianSettings.choices("GaugeLeft")[0].size() == Meridian.METRIC_COUNT);
     Test.assert(MeridianSettings.choices("DateSlot")[0].size() == Meridian.DATE_SLOT_COUNT);
     Test.assert(MeridianSettings.choices("AccentColor")[0].size() == 8);
+    Test.assert(MeridianSettings.choices("GaugeColor")[0].size() == Meridian.GAUGE_COLOR_COUNT);
+    Test.assert(MeridianSettings.defaultValue("GaugeColor") == Meridian.G_METRIC);
     Test.assert(MeridianSettings.defaultValue("GaugeLeft") == 0);
     Test.assert(MeridianSettings.defaultValue("GaugeRight") == 1);
     Test.assert(MeridianSettings.defaultValue("GaugeBottom") == 2);
@@ -361,5 +363,18 @@ function testEditorMapping(logger as Logger) as Boolean {
     Test.assert(!MeridianEditor.showsSeconds(MeridianEditor.STYLE_HANDS_ONLY));
     Test.assert(!MeridianEditor.showsIcons(MeridianEditor.STYLE_HANDS_ONLY));
     Test.assert(MeridianEditor.accentIndex(null) == -1);
+    return true;
+}
+
+(:test)
+function testGaugeColor(logger as Logger) as Boolean {
+    var metric = 0x6DB5E3;
+    var accent = 0xD4B37A;
+    var ivory = 0xEDE6D6;
+    Test.assert(Meridian.gaugeColor(Meridian.G_METRIC, metric, accent, ivory) == metric);
+    Test.assert(Meridian.gaugeColor(Meridian.G_ACCENT, metric, accent, ivory) == accent);
+    Test.assert(Meridian.gaugeColor(Meridian.G_IVORY, metric, accent, ivory) == ivory);
+    // The list values are the setting's: never renumbered
+    Test.assert(Meridian.G_METRIC == 0 && Meridian.G_ACCENT == 1 && Meridian.G_IVORY == 2);
     return true;
 }

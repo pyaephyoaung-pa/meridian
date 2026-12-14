@@ -14,6 +14,10 @@
     <string id="AccentGold">Or</string>
     <string id="AccentLavender">Lavande</string>
     <string id="AccentSilver">Argent</string>
+    <string id="GaugeColorTitle">Couleur des jauges</string>
+    <string id="GaugeColorMetric">Couleur de chaque mesure</string>
+    <string id="GaugeColorAccent">Couleur d'accent</string>
+    <string id="GaugeColorIvory">Ivoire</string>
     <string id="ShowSecondsTitle">Trotteuse</string>
     <string id="StatusIconsTitle">Icônes d'état</string>
     <string id="StyleSecondsIcons">Trotteuse et icônes</string>
@@ -22,6 +26,9 @@
     <string id="StyleHandsOnly">Aiguilles seules</string>
     <string id="WristDownTitle">Poignet baissé</string>
     <string id="WristDownHelp">Quand vous baissez le poignet, la montre ne redessine le cadran qu'une fois par minute et la trotteuse disparaît. Activez cette option pour qu'elle continue d'avancer chaque seconde. Elle consomme plus de batterie et nécessite que la trotteuse soit activée dans « Apparence ». Si la montre estime qu'elle consomme trop d'énergie, elle masque à nouveau la trotteuse.</string>
+    <string id="AlwaysOnTitle">Affichage permanent</string>
+    <string id="AlwaysOnHelp">Si l'écran de votre montre reste allumé en permanence, le cadran affiche, poignet baissé, les aiguilles, la date et une ligne atténuée avec les valeurs des trois jauges. Désactivez « Valeurs en affichage permanent » pour n'afficher que les aiguilles et la date (et les icônes d'état si elles sont activées), ce qui allume moins de pixels.</string>
+    <string id="AodMetricsTitle">Valeurs en affichage permanent</string>
     <string id="LabelBattery">BATTERIE</string>
     <string id="LabelBatteryLow">FAIBLE</string>
 

@@ -14,6 +14,10 @@
     <string id="AccentGold">Oro</string>
     <string id="AccentLavender">Lavanda</string>
     <string id="AccentSilver">Plata</string>
+    <string id="GaugeColorTitle">Color de los indicadores</string>
+    <string id="GaugeColorMetric">Color de cada dato</string>
+    <string id="GaugeColorAccent">Color de acento</string>
+    <string id="GaugeColorIvory">Marfil</string>
     <string id="ShowSecondsTitle">Segundero</string>
     <string id="StatusIconsTitle">Iconos de estado</string>
     <string id="StyleSecondsIcons">Segundero e iconos</string>
@@ -22,6 +26,9 @@
     <string id="StyleHandsOnly">Solo agujas</string>
     <string id="WristDownTitle">Muñeca bajada</string>
     <string id="WristDownHelp">Al bajar la muñeca, el reloj solo vuelve a dibujar la esfera una vez por minuto y el segundero desaparece. Activa esta opción para que siga avanzando cada segundo. Consume más batería y requiere que el segundero esté activado en «Apariencia». Si el reloj detecta que consume demasiada energía, vuelve a ocultar el segundero.</string>
+    <string id="AlwaysOnTitle">Pantalla siempre activa</string>
+    <string id="AlwaysOnHelp">Si la pantalla del reloj permanece siempre encendida, con la muñeca bajada la esfera muestra las agujas, la fecha y una línea atenuada con los valores de los tres indicadores. Desactiva «Valores con pantalla siempre activa» para mostrar solo las agujas y la fecha (y los iconos de estado, si están activados), lo que enciende menos píxeles.</string>
+    <string id="AodMetricsTitle">Valores con pantalla siempre activa</string>
     <string id="LabelBattery">BATERÍA</string>
     <string id="LabelBatteryLow">BAJA</string>
 
