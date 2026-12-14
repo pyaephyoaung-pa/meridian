@@ -389,7 +389,8 @@ function testGaugeColor(logger as Logger) as Boolean {
 
 // Which hours get a numeral, which are turned around, the watchmakers'
 // IIII, and the numerals' strokes: symmetric about the center, within
-// ROMAN_H, at most 41 px wide (VIII), I a bar and V and X two strokes
+// ROMAN_H, at most 38.5 px wide (VIII, between two minute ticks), I a
+// bar and V and X two strokes
 (:test)
 function testRomanNumerals(logger as Logger) as Boolean {
     for (var h = 0; h < 12; h++) {
@@ -436,13 +437,16 @@ function testRomanNumerals(logger as Logger) as Boolean {
                 }
             }
         }
-        if ((minX + maxX).abs() > 0.001 || maxX - minX > 41.001) {
+        if ((minX + maxX).abs() > 0.001 || maxX - minX > 38.501) {
             logger.debug(text + " x " + minX + ".." + maxX);
             return false;
         }
     }
     var viii = Meridian.romanQuads("VIII");
-    Test.assert((viii[viii.size() - 1][2] - viii[0][0] - 41.0).abs() < 0.001);
+    Test.assert((viii[viii.size() - 1][2] - viii[0][0] - 38.5).abs() < 0.001);
+    // On the track, half of VIII stays clear of the next minute tick
+    var tick = Meridian.ROMAN_R * Math.sin(Math.toRadians(6.0));
+    Test.assert(tick - 19.25 > 2.0);
     return true;
 }
 

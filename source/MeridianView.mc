@@ -145,14 +145,17 @@ module Meridian {
     // The numerals, 12 first, with the watchmakers' IIII for 4
     const ROMAN = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
     // Numeral geometry, design px: centered at ROMAN_R from the dial center,
-    // over the ring the bars take (r 177-207); letters ROMAN_H tall, V and X
-    // ROMAN_W wide, strokes ROMAN_STROKE wide (as heavy as the bars), and
-    // ROMAN_GAP between letters. VIII, the widest, is 41 px.
-    const ROMAN_R      = 192.0;
+    // in place of its hour's mark on the minute track (r 211-219), like the
+    // numbers: r 193-221; letters ROMAN_H tall, V and X ROMAN_W wide,
+    // strokes ROMAN_STROKE wide (as heavy as the bars), and ROMAN_GAP
+    // between letters. VIII, the widest, is 38.5 px: it clears the minute
+    // ticks on either side (22.5 px from its center along the track) by
+    // about 2.5 px.
+    const ROMAN_R      = 207.0;
     const ROMAN_H      = 28.0;
-    const ROMAN_W      = 17.0;
+    const ROMAN_W      = 16.0;
     const ROMAN_STROKE = 5.0;
-    const ROMAN_GAP    = 3.0;
+    const ROMAN_GAP    = 2.5;
     // Date window center and height in design px, shared with the
     // delegate's hit test
     const DATE_Y = 119.0;
@@ -1458,8 +1461,8 @@ class MeridianView extends WatchUi.WatchFace {
         var numbers = (_hourMarks == Meridian.H_ARABIC);
         for (var i = 0; i < 60; i++) {
             var five = (i % 5 == 0);
-            // The numbers take the hours' places on the track
-            if (five && numbers) {
+            // Numbers and numerals take their hours' places on the track
+            if (five && (numbers || Meridian.isRomanHour(_hourMarks, i / 5))) {
                 continue;
             }
             dc.setColor(five ? _cTickHour : _cTickMin, Graphics.COLOR_TRANSPARENT);
