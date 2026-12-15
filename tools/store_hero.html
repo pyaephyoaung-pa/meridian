@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+  The Store's 1440x720 hero image: the name and a short line on the left, a 454 px
+  simulator capture of the face on the right, framed like the cover. Pass
+  ?dial=<capture.png>&fonts=<folder with RobotoCondensed-Bold.ttf and -Regular.ttf>
+  (absolute paths; the SDK Manager puts the fonts in ConnectIQ/Fonts) and save the
+  page with headless Chrome, as RELEASE.md's "Hero image" shows.
+-->
+<html><head><meta charset="utf-8"><title>Meridian hero</title>
+<script>
+  const q = new URLSearchParams(location.search);
+  const fonts = "file://" + q.get("fonts") + "/";
+  document.write("<style>" +
+    "@font-face { font-family: RC; font-weight: 700; src: url('" + fonts + "RobotoCondensed-Bold.ttf'); }" +
+    "@font-face { font-family: RC; font-weight: 400; src: url('" + fonts + "RobotoCondensed-Regular.ttf'); }" +
+    "</style>");
+</script>
+<style>
+html, body { margin: 0; padding: 0; background: #070605; }
+.c { position: relative; width: 1440px; height: 720px; overflow: hidden; font-family: RC, sans-serif;
+     background:
+       radial-gradient(circle 600px at 1030px 340px, rgba(201, 167, 116, 0.05) 0%, rgba(201, 167, 116, 0.04) 55%,
+                       rgba(201, 167, 116, 0.02) 68%, rgba(201, 167, 116, 0.01) 86%, rgba(201, 167, 116, 0) 100%),
+       radial-gradient(circle at 0% 0%, #15130f 0%, #0e0d0a 45%, #090806 70%, #070605 100%); }
+.title { position: absolute; left: 106px; top: 175px; margin: 0; color: #c9a774;
+         font-weight: 700; font-size: 112px; line-height: 140px; letter-spacing: 15.7px; }
+.rule { position: absolute; left: 112px; top: 331px; width: 72px; height: 3px; background: #927954; }
+.sub { position: absolute; left: 112px; top: 365px; margin: 0; color: #ede6d6;
+       font-weight: 400; font-size: 40px; line-height: 50px; }
+.dev { position: absolute; left: 112px; top: 498px; margin: 0; color: #9a9384;
+       font-weight: 400; font-size: 27px; line-height: 36px; letter-spacing: 0.06em; }
+.bezel { position: absolute; left: 720px; top: 50px; width: 620px; height: 620px; border-radius: 50%;
+         box-sizing: border-box; background: #1b1915; border: 1.5px solid #6a5a3e;
+         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); }
+.dial { position: absolute; left: 733px; top: 63px; width: 594px; height: 594px; border-radius: 50%;
+        overflow: hidden; background: #000; }
+.dial img { width: 594px; height: 594px; display: block; }
+</style></head><body>
+<div class="c">
+  <p class="title">MERIDIAN</p>
+  <div class="rule"></div>
+  <p class="sub">Analog face with three sub-dials<br>you set up yourself</p>
+  <p class="dev">Round AMOLED &amp; MIP Garmin watches</p>
+  <div class="bezel"></div>
+  <div class="dial"><img id="dial" alt=""></div>
+</div>
+<script>document.getElementById("dial").src = q.get("dial");</script>
+</body></html>
