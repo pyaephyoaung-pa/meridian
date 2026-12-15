@@ -264,6 +264,7 @@ tools/check_resources.py         checks settings lists, the on-watch menu, trans
 tools/check_package_settings.py  checks each watch's build in the Store package: settings, editor code (CI)
 tools/ci_unit_tests.sh           runs the unit tests in the simulator on a virtual display (CI)
 tools/run_tests.sh               builds and runs the unit tests in the simulator locally; exit 1 on a failure
+tools/store_cover.html           frames a simulator capture as the Store's 500×500 cover (RELEASE.md)
 ```
 
 To regenerate the label fonts (Roboto Condensed comes with the SDK Manager's device fonts):

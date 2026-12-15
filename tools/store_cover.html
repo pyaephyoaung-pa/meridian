@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!--
+  The Store's 500x500 cover image: a 454 px simulator capture of the face, framed
+  as in the 1.0 cover. Pass the capture's path after "?" and save the page with
+  headless Chrome, as RELEASE.md's "Cover image" shows.
+-->
+<html><head><meta charset="utf-8"><title>Meridian cover</title><style>
+html, body { margin: 0; padding: 0; background: #070605; }
+.c { position: relative; width: 500px; height: 500px; overflow: hidden;
+     background: radial-gradient(circle at 30% 15%, #19160f 0%, #15130e 40%, #100e0a 70%, #070605 100%); }
+.bezel { position: absolute; left: 29px; top: 29px; width: 442px; height: 442px; border-radius: 50%;
+         box-sizing: border-box; background: #1b1915; border: 1.5px solid #6a5a3e;
+         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+.dial { position: absolute; left: 40px; top: 40px; width: 420px; height: 420px; border-radius: 50%;
+        overflow: hidden; background: #000; }
+.dial img { width: 420px; height: 420px; display: block; }
+</style></head><body>
+<div class="c"><div class="bezel"></div><div class="dial"><img id="dial" alt=""></div></div>
+<script>document.getElementById("dial").src = decodeURIComponent(location.search.slice(1));</script>
+</body></html>
