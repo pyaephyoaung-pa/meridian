@@ -47,6 +47,7 @@ On the Store, signed in as the developer, open Meridian → **Manage Your App �
    - **What's New:** plain text, one `- ` item per change, with a blank line between items. Say what a user will notice, not how it was done.
    - **Screen images:** up to 5, each JPG, PNG or GIF under 150 KB. Choosing a file for a slot replaces that slot's image. See [Store images](#store-images).
    - **Cover image:** one 500×500 JPG, PNG or GIF under 300 KB. It stands for Meridian in the Store's lists, so update it when the face's look changes. See [Cover image](#cover-image).
+   - **Hero image:** one 1440×720 JPG, PNG or GIF under 2048 KB, which the Store uses to advertise the app on phones. Update it with the cover. See [Hero image](#hero-image).
 3. **Submit** publishes the version. The new text shows on the Store at once. The version number on the public page changes only after Garmin has processed the package, which can take a while. To confirm the upload, check **Latest app version** on the Upload New Version page.
 
 To change only the text or the images, without a new version, use **Manage Your App → Edit Details**. It's the same form as step 2, and **Submit** saves it.
@@ -110,3 +111,20 @@ rm -rf "$P"
 ```
 
 `--disable-gpu` draws in software, so the same capture always gives the same file (with the GPU on, some pixels came out slightly different). The separate `--user-data-dir` keeps the headless Chrome away from your own Chrome profile.
+
+### Hero image
+
+The hero is a 1440×720 PNG, committed as `store/hero-vXY-1440x720.png`: "MERIDIAN", a short line and the watches on the left, and on the right the same capture as the cover, framed the same way. `tools/store_hero.html` lays it out in the 1.0 hero's places, in Roboto Condensed from the SDK Manager's fonts. Change its text there if what it says goes out of date. It takes two absolute paths, URL-encoded: the capture, and the folder with `RobotoCondensed-Bold.ttf` and `RobotoCondensed-Regular.ttf`. This gives about 460 KB:
+
+```bash
+enc() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$1"; }
+FONTS="$HOME/Library/Application Support/Garmin/ConnectIQ/Fonts"
+P="$(mktemp -d)"
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars \
+  --user-data-dir="$P" --force-device-scale-factor=1 --window-size=1440,720 --virtual-time-budget=3000 \
+  --screenshot="$PWD/store/hero-vXY-1440x720.png" \
+  "file://$PWD/tools/store_hero.html?dial=$(enc /path/to/capture.png)&fonts=$(enc "$FONTS")"
+rm -rf "$P"
+```
+
+`--virtual-time-budget` gives the fonts time to load before the screenshot. If the text comes out in a plain sans-serif, the font folder is wrong.
