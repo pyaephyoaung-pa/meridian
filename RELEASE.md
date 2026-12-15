@@ -46,7 +46,10 @@ On the Store, signed in as the developer, open Meridian → **Manage Your App �
    - **Description:** paste the README's Store description, if it changed.
    - **What's New:** plain text, one `- ` item per change, with a blank line between items. Say what a user will notice, not how it was done.
    - **Screen images:** up to 5, each JPG, PNG or GIF under 150 KB. Choosing a file for a slot replaces that slot's image. See [Store images](#store-images).
+   - **Cover image:** one 500×500 JPG, PNG or GIF under 300 KB. It stands for Meridian in the Store's lists, so update it when the face's look changes. See [Cover image](#cover-image).
 3. **Submit** publishes the version. The new text shows on the Store at once. The version number on the public page changes only after Garmin has processed the package, which can take a while. To confirm the upload, check **Latest app version** on the Upload New Version page.
+
+To change only the text or the images, without a new version, use **Manage Your App → Edit Details**. It's the same form as step 2, and **Submit** saves it.
 
 ## 5. Tag and release on GitHub
 
@@ -84,12 +87,26 @@ The Store images are 500×500 JPG of the face alone on black, at 10:08:37 on "SU
 1. Make a throwaway copy of the project, outside the repository, with fixed values:
    - the registers (`Meridian.settingMetric`), the date line (`dateSlot`), text size 1.0 and the accent color;
    - the seconds hand on, the status icons (`refreshStatus`) and the date strings (`refreshDate`);
-   - the clock in `onUpdate`, and the metric values and goals in `MeridianData.update`, in metric units.
+   - the clock in `onUpdate`, and the metric values and goals in `MeridianData.update`, in metric units. Set `MeridianData`'s unit flags to metric too: the simulator's own setting can be statute, which turns the distance label into "MI".
 
    Build it with `-l 0`, since the patches don't need to type-check.
-2. Run it in the simulator and use **File → Save Screen Capture**. It saves the exact screen pixels (454 px on the Venu 4, 260 px on the fēnix 7) to a file you choose, which is much cleaner than a window screenshot.
+2. Run it in the simulator and use **File → Save Screen Capture**. It saves the exact screen pixels (454 px on the Venu 4, 260 px on the fēnix 7) to a file you choose, which is much cleaner than a window screenshot. Look at each capture: a stuck simulator still saves one, showing only a blue triangle. If it does, quit and reopen the simulator and capture again.
 3. Scale and convert the capture. This gives about 55 KB, well under the Store's 150 KB:
 
    ```bash
    sips -z 500 500 -s format jpeg -s formatOptions 92 capture.png --out store/screen-vXY-1-name.jpg
    ```
+
+### Cover image
+
+The cover is a 500×500 PNG, committed as `store/cover-vXY-500x500.png`. It's a Venu 4 capture as above, in the champagne accent with the default registers and no status icons, framed by `tools/store_cover.html` the same way as the 1.0 cover: the dial 420 px wide, inside a thin ring with a gold edge, on a dark warm background. Save the page with headless Chrome, passing the capture's absolute path after `?`. This gives about 110 KB, under the Store's 300 KB:
+
+```bash
+P="$(mktemp -d)"
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars \
+  --user-data-dir="$P" --force-device-scale-factor=1 --window-size=500,500 \
+  --screenshot="$PWD/store/cover-vXY-500x500.png" "file://$PWD/tools/store_cover.html?/path/to/capture.png"
+rm -rf "$P"
+```
+
+`--disable-gpu` draws in software, so the same capture always gives the same file (with the GPU on, some pixels came out slightly different). The separate `--user-data-dir` keeps the headless Chrome away from your own Chrome profile.
