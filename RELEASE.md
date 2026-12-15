@@ -109,4 +109,4 @@ P="$(mktemp -d)"
 rm -rf "$P"
 ```
 
-`--disable-gpu` makes the result the same from run to run. The separate `--user-data-dir` keeps the headless Chrome away from your own Chrome profile.
+`--disable-gpu` draws in software, so the same capture always gives the same file (with the GPU on, some pixels came out slightly different). The separate `--user-data-dir` keeps the headless Chrome away from your own Chrome profile.
