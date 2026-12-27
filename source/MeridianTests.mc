@@ -1,4 +1,5 @@
 import Toybox.Application;
+import Toybox.Complications;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
@@ -371,6 +372,12 @@ function testEditorMapping(logger as Logger) as Boolean {
     Test.assert(MeridianEditor.showsIcons(MeridianEditor.STYLE_ICONS));
     Test.assert(!MeridianEditor.showsSeconds(MeridianEditor.STYLE_HANDS_ONLY));
     Test.assert(!MeridianEditor.showsIcons(MeridianEditor.STYLE_HANDS_ONLY));
+    return true;
+}
+
+// Only in the builds with the editor code: accentIndex is annotated :editor
+(:test, :editor)
+function testEditorAccent(logger as Logger) as Boolean {
     Test.assert(MeridianEditor.accentIndex(null) == -1);
     return true;
 }
@@ -678,5 +685,63 @@ function testBehindMenu(logger as Logger) as Boolean {
     Test.assert(!before);
     Test.assert(fromList);
     Test.assert(!app.isBehindMenu());
+    return true;
+}
+
+// The editor's gauges: a complication gives its metric, and only choices
+// that changed on the watch replace the phone app's
+(:test)
+function testEditorGauges(logger as Logger) as Boolean {
+    Test.assert(MeridianEditor.metricOf(null) == -1);
+    Test.assert(MeridianEditor.metricOf(Complications.COMPLICATION_TYPE_DATE) == -1);
+    Test.assert(MeridianEditor.metricOf(Complications.COMPLICATION_TYPE_CALORIES) == Meridian.M_CALORIES);
+    Test.assert(MeridianEditor.metricOf(42 as Complications.Type) == Meridian.M_SLEEP);
+    Test.assert(MeridianEditor.metricOf(Complications.COMPLICATION_TYPE_SOLAR_INPUT) == Meridian.M_SOLAR);
+
+    var none = [-1, -1, -1, -1, -1];
+    var now = [2, 1, 0, 1, 2];
+    // First start, and the first after an update from accent and style only
+    Test.assert(sameNumbers(MeridianEditor.changes([], MeridianEditor.DEFAULTS), none));
+    Test.assert(sameNumbers(MeridianEditor.changes([2, 1], now), none));
+    // The editor gives no gauges until it is first opened: its defaults
+    // then don't replace the gauges chosen in Customize or the phone app,
+    // but a pick does
+    Test.assert(sameNumbers(MeridianEditor.changes([2, 1, -1, -1, -1], now), none));
+    Test.assert(sameNumbers(MeridianEditor.changes([2, 1, -1, -1, -1], [2, 1, 0, 4, 2]), [-1, -1, -1, 4, -1]));
+    // Browsing away from the editor's last choice and back picks it again;
+    // settings not browsed in this visit are left alone
+    var browsed = MeridianEditor.picked(none, [-1, -1, 5, -1, -1], [2, 1, 5, 1, 2]);
+    Test.assert(sameNumbers(browsed, [-1, -1, 5, -1, -1]));
+    Test.assert(sameNumbers(MeridianEditor.picked(browsed, none, [2, 1, 0, 1, 2]), [-1, -1, 0, -1, -1]));
+    Test.assert(sameNumbers(MeridianEditor.picked(none, none, now), none));
+    Test.assert(sameNumbers(MeridianEditor.changes([0, 1], now), [2, -1, -1, -1, -1]));
+    // One gauge edited: the others keep the phone app's metric
+    Test.assert(sameNumbers(MeridianEditor.changes(now, [2, 1, 4, 1, 2]), [-1, -1, 4, -1, -1]));
+    // The editor opened or saved with nothing picked: nothing is copied
+    Test.assert(sameNumbers(MeridianEditor.changes(now, now), none));
+    // Nothing given: the last choice is remembered
+    Test.assert(sameNumbers(MeridianEditor.seen(now, [3, 1, -1, 1, 2]), [3, 1, 0, 1, 2]));
+    Test.assert(sameNumbers(MeridianEditor.seen([2, 1], now), now));
+    return true;
+}
+
+// A choice browsed in the editor shows on the face without being stored:
+// dropped when the editor is left without applying
+(:test)
+function testEditorPreview(logger as Logger) as Boolean {
+    var key = Meridian.SLOT_KEYS[0] as String;
+    var stored = Application.Properties.getValue(key);
+    var saved = Meridian.settingMetric(0);
+    var other = (saved == Meridian.M_STEPS) ? Meridian.M_CALORIES : Meridian.M_STEPS;
+    Test.assert(MeridianEditor.previewed(MeridianEditor.ACCENT) == -1);
+    MeridianEditor._preview = [-1, -1, other, -1, -1] as Array<Number>;
+    var shown = Meridian.settingMetric(0);
+    var untouched = Meridian.settingMetric(1);
+    var after = Application.Properties.getValue(key);
+    MeridianEditor._preview = null;
+    Test.assert(shown == other);
+    Test.assert(untouched == Meridian.settingMetric(1));
+    Test.assert(("" + after).equals("" + stored));
+    Test.assert(Meridian.settingMetric(0) == saved);
     return true;
 }

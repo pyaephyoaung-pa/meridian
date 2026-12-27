@@ -26,7 +26,9 @@
 6. Garmin's watch face editor (resources/configs/watchface.xml) offers the
    accent colors of the AccentColor list, with the same labels in the same
    order and the colors in MeridianEditor.COLORS, and styles 1-4, which
-   MeridianEditor.mc maps to the seconds hand and status icons.
+   MeridianEditor.mc maps to the seconds hand and status icons. Data 1-3
+   (the gauges) each offer every metric with a complication of its own, in
+   Meridian.COMPLICATIONS order, with that gauge's default metric marked default.
 
 Runs in CI before the build; exits 1 with a list of problems.
 """
@@ -58,12 +60,12 @@ def metric_count():
     return int(m.group(1))
 
 
-def const_list(name):
-    """The items of a const array in source/MeridianView.mc, as text."""
-    src = open(path("source", "MeridianView.mc"), encoding="utf-8").read()
+def const_list(name, file="MeridianView.mc"):
+    """The items of a const array in a source file, as text."""
+    src = open(path("source", file), encoding="utf-8").read()
     m = re.search(r"const\s+%s\s*=\s*\[(.*?)\];" % name, src, re.S)
     if not m:
-        sys.exit(f"{name} not found in source/MeridianView.mc")
+        sys.exit(f"{name} not found in source/{file}")
     return [i.strip().strip('"') for i in m.group(1).split(",") if i.strip()]
 
 
@@ -145,6 +147,26 @@ def check_editor(problems):
     have = [int(v, 16) for v in re.findall(r"0x[0-9A-Fa-f]+", m.group(1))] if m else None
     if have != [c for _, c in colors]:
         problems.append("MeridianEditor.mc: COLORS differ from the accent colors in watchface.xml")
+    view = open(path("source", "MeridianView.mc"), encoding="utf-8").read()
+    body = re.sub(r"//.*", "", re.search(r"const COMPLICATIONS = \[(.*?)\]", view, re.S).group(1))
+    metrics = ["COMPLICATION_TYPE_SLEEP_SCORE" if i.strip().startswith("42") else i.strip().split(".")[-1]
+               for i in body.split(",")]
+    offered = [t for i, t in enumerate(metrics) if t != "null" and metrics.index(t) == i]
+    defaults = [metrics[int(i)] for i in const_list("SLOT_DEFAULTS")]
+    gauges = {c.get("id"): [((t.text or "").strip().split(".")[-1], t.get("default") == "true")
+                            for t in c.iter("type")] for c in conf.iter("complication")}
+    if sorted(gauges) != ["1", "2", "3"]:
+        problems.append(f"watchface.xml: data ids {sorted(gauges)}, MeridianEditor.mc expects 1, 2, 3")
+    style = [s.get("id") for s in conf.iter("style") if s.get("default") == "true"]
+    color = [i for i, c in enumerate(conf.find(".//accentColors")) if c.get("default") == "true"]
+    if [str(i) for i in color] + style + const_list("SLOT_DEFAULTS") != const_list("DEFAULTS", "MeridianEditor.mc"):
+        problems.append("MeridianEditor.mc: DEFAULTS differ from the defaults in watchface.xml")
+    for i, default in enumerate(defaults):
+        types = gauges.get(str(i + 1), [])
+        if [t for t, _ in types] != offered:
+            problems.append(f"watchface.xml: data {i + 1} types differ from Meridian.COMPLICATIONS")
+        if [t for t, d in types if d] != [default]:
+            problems.append(f"watchface.xml: data {i + 1} default is not {default}")
 
 
 def main():

@@ -237,6 +237,10 @@ module Meridian {
     }
 
     function settingMetric(slot as Number) as Number {
+        var preview = MeridianEditor.previewed(MeridianEditor.GAUGES + slot);
+        if (preview >= 0) {
+            return preview;
+        }
         var v = Application.Properties.getValue(SLOT_KEYS[slot] as String);
         if (v instanceof Number && v >= 0 && v < METRIC_COUNT) {
             return v;
@@ -1076,7 +1080,10 @@ class MeridianView extends WatchUi.WatchFace {
     }
 
     function loadSettings() as Void {
-        var idx = Application.Properties.getValue("AccentColor");
+        // Browsed in the watch face editor, not applied yet (-1: nothing)
+        var accent = MeridianEditor.previewed(MeridianEditor.ACCENT);
+        var style = MeridianEditor.previewed(MeridianEditor.STYLE);
+        var idx = (accent >= 0) ? accent : Application.Properties.getValue("AccentColor");
         if (!(idx instanceof Number) || idx < 0 || idx >= _accents.size()) {
             idx = 0;
         }
@@ -1084,7 +1091,8 @@ class MeridianView extends WatchUi.WatchFace {
         // An ivory seconds hand would match the ivory hour and minute hands
         _handAccent = (idx == ACCENT_IVORY) ? _cChampagne : _accent;
         var secs = Application.Properties.getValue("ShowSeconds");
-        _showSeconds = !(secs instanceof Boolean) || secs;
+        _showSeconds = (style >= 0) ? MeridianEditor.showsSeconds(style)
+            : (!(secs instanceof Boolean) || secs);
         var lowSecs = Application.Properties.getValue("LowPowerSeconds");
         _lowSeconds = _mip && _showSeconds && (lowSecs instanceof Boolean) && lowSecs;
         if (!_lowSeconds) {
@@ -1092,7 +1100,8 @@ class MeridianView extends WatchUi.WatchFace {
         }
         _frameValid = false;
         var status = Application.Properties.getValue("ShowStatusIcons");
-        _showStatus = !(status instanceof Boolean) || status;
+        _showStatus = (style >= 0) ? MeridianEditor.showsIcons(style)
+            : (!(status instanceof Boolean) || status);
         _gaugeMode = Meridian.gaugeColorMode();
         _hourMarks = Meridian.hourMarksMode();
         var labels = Application.Properties.getValue("ShowLabels");
