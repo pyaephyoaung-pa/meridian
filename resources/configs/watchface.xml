@@ -1,8 +1,8 @@
 <resources>
     <!-- Garmin's own watch face editor, on the fēnix 8, Venu 4 and other
-         newer watches. These watches don't offer the Customize menu
-         (MeridianSettings.mc) for Connect IQ faces: press and hold the face
-         and choose Edit, or edit it from the watch face list. The style
+         newer watches. The watch face list offers it next to the Customize
+         menu (MeridianSettings.mc), which these watches show for every face
+         with this file. The style
          sets the seconds hand and status icons, the accent color the
          accent; source/MeridianEditor.mc copies a choice into the same
          properties as the phone app. The accent colors follow the

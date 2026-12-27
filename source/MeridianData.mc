@@ -39,6 +39,9 @@ class MeridianData {
     // and stress are sampled every few minutes; Pulse Ox mostly overnight, so
     // last night's reading still counts the next day
     private const HISTORY_MAX_AGE  = 2 * 3600;    // s
+    // Heart rate changes by the minute and is sampled every minute or two on
+    // the wrist: an older sample means the watch is off it
+    private const HEART_RATE_MAX_AGE = 10 * 60;   // s
     private const PULSE_OX_MAX_AGE = 24 * 3600;   // s
 
     // Device units (Settings > System > Units), re-read once a minute by
@@ -584,13 +587,13 @@ class MeridianData {
         return null;
     }
 
-    // Newest heart rate sample, unless it is older than HISTORY_MAX_AGE
+    // Newest heart rate sample, unless it is older than HEART_RATE_MAX_AGE
     // (watch off the wrist): an old reading never passes for a current one
     private function historyHeartRate() as Number? {
         var sample = ActivityMonitor.getHeartRateHistory(1, true).next();
         if (sample != null) {
             var when = sample.when;
-            if (when != null && Time.now().value() - when.value() > HISTORY_MAX_AGE) {
+            if (when != null && Time.now().value() - when.value() > HEART_RATE_MAX_AGE) {
                 return null;
             }
             var hr = sample.heartRate;

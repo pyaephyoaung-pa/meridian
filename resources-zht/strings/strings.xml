@@ -14,6 +14,10 @@
     <string id="AccentGold">金色</string>
     <string id="AccentLavender">薰衣草紫</string>
     <string id="AccentSilver">銀色</string>
+    <string id="SaveTitle">儲存</string>
+    <string id="SaveNone">無變更</string>
+    <string id="SavePending">尚未儲存</string>
+    <string id="WayBack">向右滑動返回</string>
     <string id="GaugeColorTitle">儀表顏色</string>
     <string id="GaugeColorMetric">各項數據顏色</string>
     <string id="GaugeColorAccent">強調色</string>
