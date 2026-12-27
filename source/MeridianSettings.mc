@@ -6,9 +6,18 @@ import Toybox.WatchUi;
 // On-watch settings: press and hold the face (or hold UP on watches
 // without a touchscreen) and choose Customize. The menu offers the same
 // choices as the Connect IQ app (resources/settings/settings.xml) and
-// writes the same properties, so both stay in step; the face shows a
-// change as soon as it runs again. The second time zone name needs
-// typing, so it stays in the phone app.
+// writes the same properties, so both stay in step. Choices are kept in
+// memory until Save, the menu's first item, is chosen; leaving without it
+// drops them (the next menu starts afresh). It isn't called Apply: the
+// watch's own list, one level up, has an Apply that sets the watch face.
+// The second time zone name needs typing, so it stays in the phone app.
+//
+// Watches with Garmin's watch face editor (MeridianEditor.mc) run the menu
+// in an app of its own, with the face under it. Closing the menu leaves
+// that face on screen, and the app can't close it: on a Venu 4, System.exit
+// does nothing and a second popView isn't allowed. One more swipe right
+// goes back to the watch's list, so the face says so (MeridianView).
+// Offering no menu is worse: these watches show Customize all the same.
 //
 // tools/check_resources.py checks the lists below against settings.xml
 // (the labels, in the same order, and ZONE_OFFSETS against its values),
@@ -227,10 +236,82 @@ module MeridianSettings {
                      // ZoneCity the fixed offset, ZoneOffset UTC
     }
 
+    // Choices made in the open menu and not saved yet, by property
+    var _draft as Dictionary<String, Number or Boolean> = {} as Dictionary<String, Number or Boolean>;
+
+    // The value the menu shows: the unsaved choice, else the property
+    function valueOf(key as String) as Object? {
+        var d = _draft[key];
+        return (d != null) ? d : Application.Properties.getValue(key);
+    }
+
+    // Keeps a choice until Save or until the menu is left; back to the
+    // saved value is no change
+    function choose(key as String, value as Number or Boolean) as Void {
+        var saved = Application.Properties.getValue(key);
+        if (saved != null && value.equals(saved)) {
+            _draft.remove(key);
+        } else {
+            _draft.put(key, value);
+        }
+    }
+
+    function hasChanges() as Boolean {
+        return _draft.size() > 0;
+    }
+
+    function discard() as Void {
+        _draft = {} as Dictionary<String, Number or Boolean>;
+    }
+
+    // Saved choices the next start still has to read (see save)
+    const SAVED_KEY = "MenuSaved";
+
+    // Writes the choices into the properties. The watch may start the
+    // face again before it has stored the properties of this run (seen on a
+    // Venu 4: the old color after Save), so they also go to storage, for
+    // syncAtStart.
+    function save() as Void {
+        // Together with those saved before that no start has read yet
+        var saved = Application.Storage.getValue(SAVED_KEY);
+        var all = (saved instanceof Dictionary) ? saved as Dictionary<String, Number or Boolean>
+            : {} as Dictionary<String, Number or Boolean>;
+        var keys = _draft.keys();
+        for (var i = 0; i < keys.size(); i++) {
+            all.put(keys[i] as String, _draft[keys[i]] as Number or Boolean);
+        }
+        Application.Storage.setValue(SAVED_KEY, all as Application.Storage.ValueType);
+        writeAll(_draft);
+        discard();
+        apply();
+    }
+
+    // When the face starts: the last choices saved in the menu, once
+    function syncAtStart() as Void {
+        var saved = Application.Storage.getValue(SAVED_KEY);
+        if (saved instanceof Dictionary) {
+            writeAll(saved as Dictionary<String, Number or Boolean>);
+            forgetSaved();
+        }
+    }
+
+    // A change in the phone app is newer than what the menu saved
+    function forgetSaved() as Void {
+        Application.Storage.deleteValue(SAVED_KEY);
+    }
+
+    function writeAll(choices as Dictionary<String, Number or Boolean>) as Void {
+        var keys = choices.keys();
+        for (var i = 0; i < keys.size(); i++) {
+            var key = keys[i] as String;
+            Application.Properties.setValue(key, choices[key] as Number or Boolean);
+        }
+    }
+
     // Index in choices(key) of the current value
     function currentIndex(key as String) as Number {
         var values = choices(key)[0];
-        var v = Application.Properties.getValue(key);
+        var v = valueOf(key);
         var i = (v instanceof Number) ? values.indexOf(v) : -1;
         if (i < 0) {
             i = values.indexOf(defaultValue(key));
@@ -245,7 +326,7 @@ module MeridianSettings {
 
     // A boolean setting as the face reads it: unset means the default
     function isOn(key as String, dflt as Boolean) as Boolean {
-        var v = Application.Properties.getValue(key);
+        var v = valueOf(key);
         return (v instanceof Boolean) ? v : dflt;
     }
 
@@ -263,7 +344,7 @@ module MeridianSettings {
     function apply() as Void {
         var app = Application.getApp();
         if (app instanceof MeridianApp) {
-            app.onSettingsChanged();
+            app.reloadSettings();
         }
     }
 }
@@ -272,8 +353,13 @@ module MeridianSettings {
 // a toggle switches in place
 class MeridianSettingsMenu extends WatchUi.Menu2 {
 
+    // The Save item's id; the others have their property's name
+    static const SAVE_ID = "Save";
+
     function initialize() {
         Menu2.initialize({ :title => Rez.Strings.AppName });
+        MeridianSettings.discard();
+        addItem(new WatchUi.MenuItem(Rez.Strings.SaveTitle, Rez.Strings.SaveNone, SAVE_ID, null));
         addPick("AccentColor", Rez.Strings.AccentTitle);
         addPick("GaugeColor", Rez.Strings.GaugeColorTitle);
         addToggle("ShowLabels", Rez.Strings.ShowLabelsTitle, true);
@@ -302,6 +388,21 @@ class MeridianSettingsMenu extends WatchUi.Menu2 {
         addItem(new WatchUi.ToggleMenuItem(title, null, key, MeridianSettings.isOn(key, dflt), null));
     }
 
+    // After a choice: Save says whether something waits for it, and comes
+    // into focus so that it isn't missed
+    function showPending() as Void {
+        setFocus(0);
+        showSave(MeridianSettings.hasChanges() ? Rez.Strings.SavePending : Rez.Strings.SaveNone);
+    }
+
+    function showSave(state as ResourceId) as Void {
+        var item = getItem(0);
+        if (item != null) {
+            item.setSubLabel(state);
+        }
+        WatchUi.requestUpdate();
+    }
+
     // After a pick: show the new value under the setting's name
     function refreshSubLabel(key as String) as Void {
         var idx = findItemById(key);
@@ -326,10 +427,17 @@ class MeridianSettingsDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var key = item.getId() as String;
+        if (key.equals(MeridianSettingsMenu.SAVE_ID)) {
+            if (MeridianSettings.hasChanges()) {
+                MeridianSettings.save();
+            }
+            WatchUi.popView(WatchUi.SLIDE_RIGHT);
+            return;
+        }
         if (item instanceof WatchUi.ToggleMenuItem) {
             // The item has already switched
-            Application.Properties.setValue(key, (item as WatchUi.ToggleMenuItem).isEnabled());
-            MeridianSettings.apply();
+            MeridianSettings.choose(key, (item as WatchUi.ToggleMenuItem).isEnabled());
+            _menu.showPending();
             return;
         }
         var pick = new MeridianPickMenu(key, item.getLabel());
@@ -365,9 +473,9 @@ class MeridianPickDelegate extends WatchUi.Menu2InputDelegate {
         var values = MeridianSettings.choices(_key)[0];
         var i = item.getId() as Number;
         if (i >= 0 && i < values.size()) {
-            Application.Properties.setValue(_key, values[i]);
-            MeridianSettings.apply();
+            MeridianSettings.choose(_key, values[i]);
             _parent.refreshSubLabel(_key);
+            _parent.showPending();
         }
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }

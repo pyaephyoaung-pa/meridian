@@ -953,6 +953,7 @@ class MeridianView extends WatchUi.WatchFace {
     private var _lowSecondsOk as Boolean = true;
     private var _frame as Graphics.BufferedBitmap? = null;
     private var _frameValid as Boolean = false;   // the screen shows _frame and a hand
+    private var _wayBack as Boolean = false;      // left on screen by the Customize menu
     private var _secBox as Array<Number> = [0, 0, 0, 0] as Array<Number>;
 
     // The metrics on the face, their units and gauge fractions
@@ -1186,7 +1187,24 @@ class MeridianView extends WatchUi.WatchFace {
     }
 
     function onShow() as Void {
+        var app = Application.getApp();
+        _wayBack = (app instanceof MeridianApp) && app.isBehindMenu();
         refreshFontScale();
+    }
+
+    // The way out of the face left on screen when the Customize menu closes
+    // (see MeridianSettings.mc)
+    private function drawWayBack(dc as Dc) as Void {
+        var text = WatchUi.loadResource(Rez.Strings.WayBack) as String;
+        var font = Graphics.FONT_XTINY;
+        var x = dc.getWidth() / 2;
+        var y = dc.getHeight() / 2;
+        var h = dc.getFontHeight(font) * 3 / 2;
+        var w = dc.getTextWidthInPixels(text, font) + h;
+        dc.setColor(C_IVORY, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x - w / 2, y - h / 2, w, h, h / 2);
+        dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // Re-reads the watch's Font Scale setting; rebuilds fonts when it changed.
@@ -1324,7 +1342,7 @@ class MeridianView extends WatchUi.WatchFace {
         _ox = 0.0;
         _oy = 0.0;
         _frameValid = false;
-        if (mode == MODE_LOW && _lowSeconds && _lowSecondsOk) {
+        if (mode == MODE_LOW && _lowSeconds && _lowSecondsOk && !_wayBack) {
             var frame = frameBuffer(dc);
             if (frame != null) {
                 var fdc = frame.getDc();
@@ -1346,6 +1364,9 @@ class MeridianView extends WatchUi.WatchFace {
         drawStaticLayer(dc);
         drawSubdialValues(dc);
         drawHands(dc, clock, mode == MODE_ON);
+        if (_wayBack) {
+            drawWayBack(dc);
+        }
     }
 
     // MIP low power with the seconds hand on: called each second. Redraws

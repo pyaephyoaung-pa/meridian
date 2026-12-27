@@ -14,6 +14,10 @@
     <string id="AccentGold">골드</string>
     <string id="AccentLavender">라벤더</string>
     <string id="AccentSilver">실버</string>
+    <string id="SaveTitle">저장</string>
+    <string id="SaveNone">변경 사항 없음</string>
+    <string id="SavePending">아직 저장 안 됨</string>
+    <string id="WayBack">오른쪽으로 밀기</string>
     <string id="GaugeColorTitle">게이지 색상</string>
     <string id="GaugeColorMetric">항목별 색상</string>
     <string id="GaugeColorAccent">강조 색상</string>

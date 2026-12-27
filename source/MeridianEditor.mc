@@ -3,7 +3,7 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 // Garmin's own watch face editor (API 5.1: fēnix 8, Venu 4 and other newer
-// watches), which these watches use instead of the Customize menu in
+// watches), which these watches offer next to the Customize menu in
 // MeridianSettings.mc. resources/configs/watchface.xml offers a style
 // (seconds hand and status icons) and the accent color. A choice made there
 // is copied into the same properties as the phone app, so the face reads

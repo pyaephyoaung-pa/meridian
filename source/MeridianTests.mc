@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
@@ -586,5 +587,96 @@ function testRegisterLabel(logger as Logger) as Boolean {
     // A low battery is spelled out even with labels off
     Test.assert(Meridian.registerLabel(true, true, "BATTERY", "LOW").equals("LOW"));
     Test.assert(Meridian.registerLabel(false, true, "BATTERY", "LOW").equals("LOW"));
+    return true;
+}
+
+// Customize menu: choices wait for Save
+(:test)
+function testSettingsDraft(logger as Logger) as Boolean {
+    var key = "HourMarks";
+    var before = MeridianSettings.currentIndex(key);
+    var stored = Application.Properties.getValue(key);
+    var other = (before == 0) ? 1 : 0;
+    MeridianSettings.discard();
+    Test.assert(!MeridianSettings.hasChanges());
+    MeridianSettings.choose(key, other);
+    var shown = MeridianSettings.currentIndex(key);
+    var changed = MeridianSettings.hasChanges();
+    var during = Application.Properties.getValue(key);
+    // Picking the saved value again leaves nothing to save
+    if (stored instanceof Number) {
+        MeridianSettings.choose(key, stored);
+        Test.assert(!MeridianSettings.hasChanges());
+        MeridianSettings.choose(key, other);
+    }
+    MeridianSettings.discard();
+    Test.assert(shown == other);
+    Test.assert(changed);
+    Test.assert(("" + during).equals("" + stored));
+    Test.assert(MeridianSettings.currentIndex(key) == before);
+    return true;
+}
+
+// Saved choices reach the next start even if it reads old properties,
+// and only that one: a later change in the phone app stays
+(:test)
+function testSettingsSave(logger as Logger) as Boolean {
+    var key = "HourMarks";
+    var before = MeridianSettings.currentIndex(key);
+    var other = (before == 0) ? 1 : 0;
+    MeridianSettings.discard();
+    MeridianSettings.choose(key, other);
+    MeridianSettings.save();
+    var applied = MeridianSettings.currentIndex(key);
+    var pending = MeridianSettings.hasChanges();
+    Application.Properties.setValue(key, before);    // what a too early start reads
+    MeridianSettings.syncAtStart();
+    var started = MeridianSettings.currentIndex(key);
+    Application.Properties.setValue(key, before);    // changed in the phone app
+    MeridianSettings.syncAtStart();
+    var later = MeridianSettings.currentIndex(key);
+    // Saved twice in one visit: both reach the next start
+    var date = MeridianSettings.currentIndex("DateSlot");
+    var otherDate = (date == 0) ? 1 : 0;
+    MeridianSettings.choose(key, other);
+    MeridianSettings.save();
+    MeridianSettings.choose("DateSlot", otherDate);
+    MeridianSettings.save();
+    Application.Properties.setValue(key, before);
+    Application.Properties.setValue("DateSlot", date);
+    MeridianSettings.syncAtStart();
+    var both = MeridianSettings.currentIndex(key) == other
+        && MeridianSettings.currentIndex("DateSlot") == otherDate;
+    // Changed in the phone app before the next start: the phone's stays
+    MeridianSettings.choose(key, before);
+    MeridianSettings.save();
+    Application.Properties.setValue(key, other);
+    (Application.getApp() as MeridianApp).onSettingsChanged();
+    MeridianSettings.syncAtStart();
+    var phone = MeridianSettings.currentIndex(key);
+    Application.Properties.setValue(key, before);
+    Application.Properties.setValue("DateSlot", date);
+    Test.assert(both);
+    Test.assert(phone == other);
+    Test.assert(applied == other);
+    Test.assert(!pending);
+    Test.assert(started == other);
+    Test.assert(later == before);
+    return true;
+}
+
+// The hint to swipe back shows only on the face that the watch face list
+// started, once the Customize menu over it has opened
+(:test)
+function testBehindMenu(logger as Logger) as Boolean {
+    var app = Application.getApp() as MeridianApp;
+    app.onStart({ :launchedFromWatchFaceSettingsEditor => true });
+    var before = app.isBehindMenu();
+    app.getSettingsView();
+    var fromList = app.isBehindMenu();
+    app.onStart(null);
+    Test.assert(!before);
+    Test.assert(fromList);
+    Test.assert(!app.isBehindMenu());
     return true;
 }

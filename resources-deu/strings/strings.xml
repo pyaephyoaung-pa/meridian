@@ -14,6 +14,10 @@
     <string id="AccentGold">Gold</string>
     <string id="AccentLavender">Lavendel</string>
     <string id="AccentSilver">Silber</string>
+    <string id="SaveTitle">Speichern</string>
+    <string id="SaveNone">Keine Änderungen</string>
+    <string id="SavePending">Noch nicht gespeichert</string>
+    <string id="WayBack">Nach rechts wischen</string>
     <string id="GaugeColorTitle">Farbe der Anzeigen</string>
     <string id="GaugeColorMetric">Farbe je Messwert</string>
     <string id="GaugeColorAccent">Akzentfarbe</string>

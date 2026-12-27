@@ -14,6 +14,10 @@
     <string id="AccentGold">ゴールド</string>
     <string id="AccentLavender">ラベンダー</string>
     <string id="AccentSilver">シルバー</string>
+    <string id="SaveTitle">保存</string>
+    <string id="SaveNone">変更なし</string>
+    <string id="SavePending">未保存</string>
+    <string id="WayBack">右にスワイプ</string>
     <string id="GaugeColorTitle">ゲージの色</string>
     <string id="GaugeColorMetric">項目ごとの色</string>
     <string id="GaugeColorAccent">アクセントカラー</string>

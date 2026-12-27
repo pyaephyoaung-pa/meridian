@@ -38,6 +38,10 @@
     <string id="AccentGold">Gold</string>
     <string id="AccentLavender">Lavender</string>
     <string id="AccentSilver">Silver</string>
+    <string id="SaveTitle">Save</string>
+    <string id="SaveNone">No changes</string>
+    <string id="SavePending">Not saved yet</string>
+    <string id="WayBack">Swipe right to go back</string>
     <string id="GaugeColorTitle">Gauge color</string>
     <string id="GaugeColorMetric">Each metric's color</string>
     <string id="GaugeColorAccent">Accent color</string>
