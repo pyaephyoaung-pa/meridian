@@ -25,8 +25,9 @@ class MeridianDelegate extends WatchUi.WatchFaceDelegate {
         _view.onPowerBudgetExceeded();
     }
 
-    // Garmin's watch face editor (MeridianEditor.mc): a style or accent
-    // color picked there shows on the face right away, as it is browsed
+    // Garmin's watch face editor (MeridianEditor.mc): a style, accent color
+    // or gauge metric picked there shows on the face right away, as it is
+    // browsed, and is saved once it is applied
     (:editor)
     function onWatchFaceConfigEdited(options as {
                 :configId as Application.WatchFaceConfig.Id,
@@ -34,9 +35,36 @@ class MeridianDelegate extends WatchUi.WatchFaceDelegate {
                 :committed as Boolean
             }) as Void {
         var id = options[:configId] as Application.WatchFaceConfig.Id?;
-        if (id != null && MeridianEditor.sync(id, true)) {
+        if (id != null && MeridianEditor.edited(id, options[:type] == null, options[:committed] == true)) {
             MeridianSettings.apply();
         }
+    }
+
+    // In the editor: a tap on a gauge selects it
+    (:editor)
+    function onTap(evt as WatchUi.ClickEvent) as Boolean {
+        var xy = evt.getCoordinates();
+        var slot = Meridian.pressedRegister(xy[0], xy[1], System.getDeviceSettings().screenWidth / Meridian.SIZE);
+        if (slot < 0) {
+            return false;
+        }
+        try {
+            setSelectedComplication(slot + 1);
+            return true;
+        } catch (e) {
+            return false;    // not in the editor
+        }
+    }
+
+    // In the editor: what to highlight for the gauge being edited
+    (:editor)
+    function getComplicationDrawable(ref as Application.WatchFaceConfig.ComplicationRef)
+            as WatchUi.Drawable or WatchUi.ComplicationDrawableRef or Null {
+        var id = ref.uniqueIdentifier;
+        if (id == null || id < 1 || id > 3) {
+            return null;
+        }
+        return new MeridianGaugeRing(id - 1, System.getDeviceSettings().screenWidth / Meridian.SIZE);
     }
 
     function onPress(evt as WatchUi.ClickEvent) as Boolean {
