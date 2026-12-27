@@ -210,7 +210,7 @@ Only the metrics on the face are read or subscribed to (`MeridianData.mc`). Hear
 
 | Value | API |
 |---|---|
-| Heart rate | `Activity.getActivityInfo().currentHeartRate`, falling back to the latest `ActivityMonitor` heart-rate sample (read at most once a minute) |
+| Heart rate | `Activity.getActivityInfo().currentHeartRate`, falling back to the latest `ActivityMonitor` heart-rate sample (read at most once a minute). A sample older than 10 minutes (the watch is off the wrist) shows `--` instead |
 | Body Battery, stress, Pulse Ox | Their complications via `Complications.subscribeToUpdates`, falling back to `SensorHistory` (Body Battery, stress, oxygen saturation history; read at most once a minute). A history sample older than 2 hours (Pulse Ox: 24 hours, as it is mostly measured overnight) shows `--` instead |
 | Respiration | `ActivityMonitor.getInfo().respirationRate`, falling back to the respiration complication |
 | Sleep score | Sleep score complication only |
