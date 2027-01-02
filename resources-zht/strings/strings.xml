@@ -50,6 +50,7 @@
     <string id="GaugeRightTitle">右側儀表（3 點）</string>
     <string id="GaugeBottomTitle">下方儀表（6 點）</string>
     <string id="CalorieGoalTitle">卡路里目標</string>
+    <string id="CalorieGoalType">輸入數字</string>
     <string id="MetricHeartRate">心率</string>
     <string id="MetricBodyBattery">Body Battery</string>
     <string id="MetricBattery">手錶電量</string>

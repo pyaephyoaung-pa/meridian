@@ -12,7 +12,8 @@ import Toybox.WatchUi;
 // watch's own list, one level up, has an Apply that sets the watch face.
 // The second time zone name needs typing, so it stays in the phone app.
 // The calorie goal is a number in the phone app (any whole number in
-// range); here it is a list of them in steps of Meridian.CALORIE_GOAL_STEP.
+// range); here it is a list of them in steps of Meridian.CALORIE_GOAL_STEP,
+// with an item above it that opens a keypad for any other (MeridianKeypad.mc).
 //
 // Watches with Garmin's watch face editor (MeridianEditor.mc) run the menu
 // in an app of its own, with the face under it. Closing the menu leaves
@@ -494,16 +495,29 @@ class MeridianSettingsDelegate extends WatchUi.Menu2InputDelegate {
     }
 }
 
-// One list setting's choices, with the current one in focus
+// One list setting's choices, with the current one in focus. The calorie
+// goal's start with the item for typing one, which shows the current goal
+// and has the focus: the list is long, and nobody would scroll up to it.
 class MeridianPickMenu extends WatchUi.Menu2 {
+
+    // The typing item's id; the choices have their index
+    static const TYPE_ID = -1;
 
     function initialize(key as String, title as String) {
         Menu2.initialize({ :title => title });
+        var typing = key.equals(MeridianSettings.CALORIE_GOAL);
+        if (typing) {
+            addItem(new WatchUi.MenuItem(Rez.Strings.CalorieGoalType,
+                MeridianSettings.currentLabel(key), TYPE_ID, null));
+        }
         var n = MeridianSettings.choices(key)[0].size();
         for (var i = 0; i < n; i++) {
             addItem(new WatchUi.MenuItem(MeridianSettings.choiceLabel(key, i), null, i, null));
         }
-        setFocus(MeridianSettings.currentIndex(key));
+        // Opens at the top by itself; setFocus(0) would scroll the title away
+        if (!typing) {
+            setFocus(MeridianSettings.currentIndex(key));
+        }
     }
 }
 
@@ -519,8 +533,13 @@ class MeridianPickDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        var values = MeridianSettings.choices(_key)[0];
         var i = item.getId() as Number;
+        if (i == MeridianPickMenu.TYPE_ID) {
+            var pad = new MeridianKeypadView(MeridianSettings.calorieGoalValue());
+            WatchUi.pushView(pad, new MeridianKeypadDelegate(pad, item, _parent), WatchUi.SLIDE_LEFT);
+            return;
+        }
+        var values = MeridianSettings.choices(_key)[0];
         if (i >= 0 && i < values.size()) {
             MeridianSettings.choose(_key, values[i]);
             _parent.refreshSubLabel(_key);

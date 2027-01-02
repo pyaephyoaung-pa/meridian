@@ -50,6 +50,7 @@
     <string id="GaugeRightTitle">Jauge droite (3 h)</string>
     <string id="GaugeBottomTitle">Jauge du bas (6 h)</string>
     <string id="CalorieGoalTitle">Objectif de calories</string>
+    <string id="CalorieGoalType">Saisir un nombre</string>
     <string id="MetricHeartRate">Fréquence cardiaque</string>
     <string id="MetricBodyBattery">Body Battery</string>
     <string id="MetricBattery">Batterie de la montre</string>

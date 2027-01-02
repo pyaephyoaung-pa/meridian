@@ -50,6 +50,7 @@
     <string id="GaugeRightTitle">Rechtermeter (3 uur)</string>
     <string id="GaugeBottomTitle">Ondermeter (6 uur)</string>
     <string id="CalorieGoalTitle">Caloriedoel</string>
+    <string id="CalorieGoalType">Getal invoeren</string>
     <string id="MetricHeartRate">Hartslag</string>
     <string id="MetricBodyBattery">Body Battery</string>
     <string id="MetricBattery">Horlogebatterij</string>

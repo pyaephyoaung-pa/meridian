@@ -50,6 +50,7 @@
     <string id="GaugeRightTitle">Rechte Anzeige (3 Uhr)</string>
     <string id="GaugeBottomTitle">Untere Anzeige (6 Uhr)</string>
     <string id="CalorieGoalTitle">Kalorienziel</string>
+    <string id="CalorieGoalType">Zahl eingeben</string>
     <string id="MetricHeartRate">Herzfrequenz</string>
     <string id="MetricBodyBattery">Body Battery</string>
     <string id="MetricBattery">Uhrakku</string>

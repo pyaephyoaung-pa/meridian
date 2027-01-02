@@ -50,6 +50,7 @@
     <string id="GaugeRightTitle">右ゲージ（3時）</string>
     <string id="GaugeBottomTitle">下ゲージ（6時）</string>
     <string id="CalorieGoalTitle">カロリー目標</string>
+    <string id="CalorieGoalType">数値を入力</string>
     <string id="MetricHeartRate">心拍数</string>
     <string id="MetricBodyBattery">Body Battery</string>
     <string id="MetricBattery">ウォッチのバッテリー</string>
