@@ -11,6 +11,8 @@ import Toybox.WatchUi;
 // drops them (the next menu starts afresh). It isn't called Apply: the
 // watch's own list, one level up, has an Apply that sets the watch face.
 // The second time zone name needs typing, so it stays in the phone app.
+// The calorie goal is a number in the phone app (any whole number in
+// range); here it is a list of them in steps of Meridian.CALORIE_GOAL_STEP.
 //
 // Watches with Garmin's watch face editor (MeridianEditor.mc) run the menu
 // in an app of its own, with the face under it. Closing the menu leaves
@@ -23,6 +25,9 @@ import Toybox.WatchUi;
 // (the labels, in the same order, and ZONE_OFFSETS against its values),
 // and that every setting there has an item in MeridianSettingsMenu.
 module MeridianSettings {
+
+    // The one number setting: its choices are numbers, labelled "2500 kcal"
+    const CALORIE_GOAL = "CalorieGoal";
 
     // Values of the ZoneOffset list: minutes from UTC
     const ZONE_OFFSETS = [
@@ -200,8 +205,31 @@ module MeridianSettings {
         return a;
     }
 
-    // The values and labels a list setting offers, in settings.xml order
+    // The calorie goals the menu offers: CALORIE_GOAL_MIN .. MAX
+    function calorieGoals() as Array<Number> {
+        var a = [] as Array<Number>;
+        for (var v = Meridian.CALORIE_GOAL_MIN; v <= Meridian.CALORIE_GOAL_MAX; v += Meridian.CALORIE_GOAL_STEP) {
+            a.add(v);
+        }
+        return a;
+    }
+
+    function kcalText(v as Number) as String {
+        return v.format("%d") + " kcal";
+    }
+
+    // The calorie goal the menu shows, as the face reads it: the unsaved
+    // choice, else the property
+    function calorieGoalValue() as Number {
+        return Meridian.calorieGoalOf(valueOf(CALORIE_GOAL));
+    }
+
+    // The values and labels a list setting offers, in settings.xml order.
+    // The calorie goal has no label resources: see kcalText.
     function choices(key as String) as [Array<Number>, Array<ResourceId>] {
+        if (key.equals(CALORIE_GOAL)) {
+            return [calorieGoals(), [] as Array<ResourceId>];
+        }
         if (key.equals("AccentColor")) {
             var names = accentNames();
             return [range(names.size()), names];
@@ -231,6 +259,9 @@ module MeridianSettings {
         var slot = (Meridian.SLOT_KEYS as Array<String>).indexOf(key);
         if (slot >= 0) {
             return (Meridian.SLOT_DEFAULTS as Array<Number>)[slot];
+        }
+        if (key.equals(CALORIE_GOAL)) {
+            return Meridian.CALORIE_GOAL_DEFAULT;
         }
         return 0;    // AccentColor champagne, GaugeColor each metric's, HourMarks bars, DateSlot date only,
                      // ZoneCity the fixed offset, ZoneOffset UTC
@@ -308,8 +339,13 @@ module MeridianSettings {
         }
     }
 
-    // Index in choices(key) of the current value
+    // Index in choices(key) of the current value. A calorie goal typed in
+    // the phone app that isn't on the menu's list: the nearest one.
     function currentIndex(key as String) as Number {
+        if (key.equals(CALORIE_GOAL)) {
+            return (calorieGoalValue() - Meridian.CALORIE_GOAL_MIN + Meridian.CALORIE_GOAL_STEP / 2)
+                / Meridian.CALORIE_GOAL_STEP;
+        }
         var values = choices(key)[0];
         var v = valueOf(key);
         var i = (v instanceof Number) ? values.indexOf(v) : -1;
@@ -319,9 +355,21 @@ module MeridianSettings {
         return (i < 0) ? 0 : i;
     }
 
-    // Label of the current value, for the menu item's sub-label
-    function currentLabel(key as String) as ResourceId {
+    // Label of the current value, for the menu item's sub-label. The
+    // calorie goal shows its own value, also one typed in the phone app.
+    function currentLabel(key as String) as String or ResourceId {
+        if (key.equals(CALORIE_GOAL)) {
+            return kcalText(calorieGoalValue());
+        }
         return choices(key)[1][currentIndex(key)];
+    }
+
+    // Label of choice i of a list setting
+    function choiceLabel(key as String, i as Number) as String or ResourceId {
+        if (key.equals(CALORIE_GOAL)) {
+            return kcalText(Meridian.CALORIE_GOAL_MIN + i * Meridian.CALORIE_GOAL_STEP);
+        }
+        return choices(key)[1][i];
     }
 
     // A boolean setting as the face reads it: unset means the default
@@ -375,6 +423,7 @@ class MeridianSettingsMenu extends WatchUi.Menu2 {
         addPick("GaugeLeft", Rez.Strings.GaugeLeftTitle);
         addPick("GaugeRight", Rez.Strings.GaugeRightTitle);
         addPick("GaugeBottom", Rez.Strings.GaugeBottomTitle);
+        addPick(MeridianSettings.CALORIE_GOAL, Rez.Strings.CalorieGoalTitle);
         addPick("DateSlot", Rez.Strings.DateSlotTitle);
         addPick("ZoneCity", Rez.Strings.ZoneCityTitle);
         addPick("ZoneOffset", Rez.Strings.ZoneOffsetTitle);
@@ -450,9 +499,9 @@ class MeridianPickMenu extends WatchUi.Menu2 {
 
     function initialize(key as String, title as String) {
         Menu2.initialize({ :title => title });
-        var names = MeridianSettings.choices(key)[1];
-        for (var i = 0; i < names.size(); i++) {
-            addItem(new WatchUi.MenuItem(names[i], null, i, null));
+        var n = MeridianSettings.choices(key)[0].size();
+        for (var i = 0; i < n; i++) {
+            addItem(new WatchUi.MenuItem(MeridianSettings.choiceLabel(key, i), null, i, null));
         }
         setFocus(MeridianSettings.currentIndex(key));
     }

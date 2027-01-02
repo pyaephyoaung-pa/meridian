@@ -72,6 +72,10 @@
                 <listEntry value="18">@Strings.MetricSolar</listEntry>
             </settingConfig>
         </setting>
+        <!-- Meridian.CALORIE_GOAL_MIN .. CALORIE_GOAL_MAX -->
+        <setting propertyKey="@Properties.CalorieGoal" title="@Strings.CalorieGoalTitle">
+            <settingConfig type="numeric" min="1000" max="6000"/>
+        </setting>
     </group>
     <group id="appearance" title="@Strings.SettingsGroupTitle" description="@Strings.SettingsHelp">
         <setting propertyKey="@Properties.AccentColor" title="@Strings.AccentTitle">

@@ -21,6 +21,10 @@
     <property id="GaugeLeft" type="number">0</property>
     <property id="GaugeRight" type="number">1</property>
     <property id="GaugeBottom" type="number">2</property>
+    <!-- Full KCAL gauge, in kcal: Connect IQ has no calorie goal (ActivityMonitor.Info
+         has step, floor and intensity goals only). Meridian.CALORIE_GOAL_MIN .. _MAX,
+         the on-watch list in steps of Meridian.CALORIE_GOAL_STEP. -->
+    <property id="CalorieGoal" type="number">3000</property>
     <!-- Date window at 12; values are Meridian.D_* (0 date, 1 digital time,
          2 second time zone, 3 next calendar event, 4 sunrise and sunset) -->
     <property id="DateSlot" type="number">0</property>

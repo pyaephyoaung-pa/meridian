@@ -45,10 +45,11 @@
 
     <!-- Gauges (settings) and the new register labels; units stay in English -->
     <string id="GaugesTitle">게이지</string>
-    <string id="GaugesHelp">각 게이지에 표시할 항목을 선택하세요. 터치스크린 시계에서는 게이지를 길게 누르면 해당 항목의 Garmin 글랜스가 열립니다. 에너지는 Body Battery(0~100), KCAL은 칼로리, BRPM은 분당 호흡수입니다. 강도는 이번 주 운동 강도 시간입니다. 활동은 오늘 휴식 시 소모량을 넘는 칼로리로, 사용자 프로필로 추정한 값입니다. 거리, 고도, 해면 기압, 기온은 시계의 단위 설정을 따릅니다(°F이면 기압은 inHg, 아니면 hPa). 기온은 휴대폰 날씨의 바깥 기온입니다(손목 센서는 체온의 영향을 받습니다). 회복은 완전히 회복될 때까지 남은 시간입니다. VO2 max와 태양광 강도는 시계에서 측정하며, 측정하지 않는 시계에서는 --로 표시됩니다. --는 아직 측정값이 없거나 시계가 해당 항목을 지원하지 않는다는 뜻입니다.</string>
+    <string id="GaugesHelp">각 게이지에 표시할 항목을 선택하세요. 터치스크린 시계에서는 게이지를 길게 누르면 해당 항목의 Garmin 글랜스가 열립니다. 에너지는 Body Battery(0~100), KCAL은 칼로리, BRPM은 분당 호흡수입니다. 강도는 이번 주 운동 강도 시간입니다. 활동은 오늘 휴식 시 소모량을 넘는 칼로리로, 사용자 프로필로 추정한 값입니다. 거리, 고도, 해면 기압, 기온은 시계의 단위 설정을 따릅니다(°F이면 기압은 inHg, 아니면 hPa). 기온은 휴대폰 날씨의 바깥 기온입니다(손목 센서는 체온의 영향을 받습니다). 회복은 완전히 회복될 때까지 남은 시간입니다. VO2 max와 태양광 강도는 시계에서 측정하며, 측정하지 않는 시계에서는 --로 표시됩니다. --는 아직 측정값이 없거나 시계가 해당 항목을 지원하지 않는다는 뜻입니다. KCAL 링은 아래에서 설정하는 칼로리 목표(변경하지 않으면 3000 kcal)까지 채워집니다. Garmin은 워치 페이스에 칼로리 목표를 제공하지 않습니다.</string>
     <string id="GaugeLeftTitle">왼쪽 게이지(9시)</string>
     <string id="GaugeRightTitle">오른쪽 게이지(3시)</string>
     <string id="GaugeBottomTitle">아래쪽 게이지(6시)</string>
+    <string id="CalorieGoalTitle">칼로리 목표</string>
     <string id="MetricHeartRate">심박수</string>
     <string id="MetricBodyBattery">Body Battery</string>
     <string id="MetricBattery">시계 배터리</string>
