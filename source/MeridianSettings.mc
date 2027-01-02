@@ -13,7 +13,7 @@ import Toybox.WatchUi;
 // The second time zone name needs typing, so it stays in the phone app.
 // The calorie goal is a number in the phone app (any whole number in
 // range); here it is a list of them in steps of Meridian.CALORIE_GOAL_STEP,
-// with an item above it that opens the watch's keyboard for any other.
+// with an item above it that opens a keypad for any other (MeridianKeypad.mc).
 //
 // Watches with Garmin's watch face editor (MeridianEditor.mc) run the menu
 // in an app of its own, with the face under it. Closing the menu leaves
@@ -217,22 +217,6 @@ module MeridianSettings {
 
     function kcalText(v as Number) as String {
         return v.format("%d") + " kcal";
-    }
-
-    // The calorie goal in a text typed on the watch's keyboard, which has
-    // letters too: its digits ("2,150 kcal" is 2150), moved into range.
-    // Null without any digit.
-    function typedGoal(text as String) as Number? {
-        var n = null as Number?;
-        var chars = text.toCharArray();
-        for (var i = 0; i < chars.size(); i++) {
-            var digit = "0123456789".find(chars[i].toString());
-            // Past the top of the range more digits change nothing
-            if (digit != null && (n == null || n <= Meridian.CALORIE_GOAL_MAX)) {
-                n = ((n == null) ? 0 : n) * 10 + digit;
-            }
-        }
-        return (n == null) ? null : Meridian.calorieGoalOf(n);
     }
 
     // The calorie goal the menu shows, as the face reads it: the unsaved
@@ -521,7 +505,7 @@ class MeridianPickMenu extends WatchUi.Menu2 {
 
     function initialize(key as String, title as String) {
         Menu2.initialize({ :title => title });
-        var typing = key.equals(MeridianSettings.CALORIE_GOAL) && (WatchUi has :TextPicker);
+        var typing = key.equals(MeridianSettings.CALORIE_GOAL);
         if (typing) {
             addItem(new WatchUi.MenuItem(Rez.Strings.CalorieGoalType,
                 MeridianSettings.currentLabel(key), TYPE_ID, null));
@@ -551,8 +535,8 @@ class MeridianPickDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var i = item.getId() as Number;
         if (i == MeridianPickMenu.TYPE_ID) {
-            WatchUi.pushView(new WatchUi.TextPicker(MeridianSettings.calorieGoalValue().toString()),
-                new MeridianGoalDelegate(item, _parent), WatchUi.SLIDE_LEFT);
+            var pad = new MeridianKeypadView(MeridianSettings.calorieGoalValue());
+            WatchUi.pushView(pad, new MeridianKeypadDelegate(pad, item, _parent), WatchUi.SLIDE_LEFT);
             return;
         }
         var values = MeridianSettings.choices(_key)[0];
@@ -562,31 +546,5 @@ class MeridianPickDelegate extends WatchUi.Menu2InputDelegate {
             _parent.showPending();
         }
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
-    }
-}
-
-// The keyboard for a calorie goal. The watch closes it itself, back to the
-// list, where the typing item then shows the new goal.
-class MeridianGoalDelegate extends WatchUi.TextPickerDelegate {
-
-    private var _item as WatchUi.MenuItem;
-    private var _parent as MeridianSettingsMenu;
-
-    function initialize(item as WatchUi.MenuItem, parent as MeridianSettingsMenu) {
-        TextPickerDelegate.initialize();
-        _item = item;
-        _parent = parent;
-    }
-
-    function onTextEntered(text as String, changed as Boolean) as Boolean {
-        var key = MeridianSettings.CALORIE_GOAL;
-        var goal = MeridianSettings.typedGoal(text);
-        if (goal != null) {
-            MeridianSettings.choose(key, goal);
-            _item.setSubLabel(MeridianSettings.currentLabel(key));
-            _parent.refreshSubLabel(key);
-            _parent.showPending();
-        }
-        return true;
     }
 }

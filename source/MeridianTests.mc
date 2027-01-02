@@ -379,14 +379,6 @@ function testCalorieGoal(logger as Logger) as Boolean {
     Test.assert(goals[0] == 1000 && goals[goals.size() - 1] == 6000);
     Test.assert(goals.indexOf(Meridian.CALORIE_GOAL_DEFAULT) >= 0);
     Test.assert(MeridianSettings.defaultValue(key) == Meridian.CALORIE_GOAL_DEFAULT);
-    // Typed on the watch's keyboard
-    Test.assert(MeridianSettings.typedGoal("2150") == 2150);
-    Test.assert(MeridianSettings.typedGoal(" 2,150 kcal") == 2150);
-    Test.assert(MeridianSettings.typedGoal("02150") == 2150);
-    Test.assert(MeridianSettings.typedGoal("0") == Meridian.CALORIE_GOAL_MIN);
-    Test.assert(MeridianSettings.typedGoal("99999999999999") == Meridian.CALORIE_GOAL_MAX);
-    Test.assert(MeridianSettings.typedGoal("") == null);
-    Test.assert(MeridianSettings.typedGoal("abc") == null);
     Test.assert(label.equals("2150 kcal"));
     Test.assert(goals[index] == 2200);
     Test.assert(choice.equals("2200 kcal"));
@@ -792,5 +784,53 @@ function testEditorPreview(logger as Logger) as Boolean {
     Test.assert(untouched == Meridian.settingMetric(1));
     Test.assert(("" + after).equals("" + stored));
     Test.assert(Meridian.settingMetric(0) == saved);
+    return true;
+}
+
+// The calorie goal's keypad: what the keys do to the number, and which key
+// a tap hits
+(:test)
+function testGoalKeypad(logger as Logger) as Boolean {
+    var e = new MeridianGoalEntry(3000);
+    Test.assert(e.value == 3000 && e.isValid());
+    // The first digit replaces the current goal
+    e.type(2);
+    Test.assert(e.value == 2 && !e.isValid());
+    e.type(1);
+    e.type(5);
+    e.type(0);
+    Test.assert(e.value == 2150 && e.isValid());
+    // A fifth digit does nothing
+    e.type(7);
+    Test.assert(e.value == 2150);
+    e.delete();
+    Test.assert(e.value == 215 && !e.isValid());
+    // Delete first edits the current goal
+    e = new MeridianGoalEntry(3000);
+    e.delete();
+    e.type(5);
+    Test.assert(e.value == 3005);
+    for (var i = 0; i < 5; i++) {
+        e.delete();
+    }
+    Test.assert(e.value == 0 && e.text().equals("_"));
+    e.type(0);
+    e.type(6);
+    e.type(0);
+    e.type(0);
+    e.type(1);
+    Test.assert(e.value == 6001 && !e.isValid());
+    // Every key is hit at its center, on the smallest and a large screen
+    var sizes = [218, 454] as Array<Number>;
+    var digits = [1, 2, 3, 4, 5, 6, 7, 8, 9, null, 0, null] as Array<Number?>;
+    for (var s = 0; s < sizes.size(); s++) {
+        var w = sizes[s];
+        for (var k = 0; k < MeridianKeypad.KEY_COUNT; k++) {
+            Test.assert(MeridianKeypad.keyAt(MeridianKeypad.centerX(k, w), MeridianKeypad.centerY(k, w), w, w) == k);
+            Test.assert(MeridianKeypad.digitOf(k) == digits[k]);
+        }
+        Test.assert(MeridianKeypad.keyAt(w / 2, w / 10, w, w) == null);
+        Test.assert(MeridianKeypad.keyAt(w / 2, w - 1, w, w) == 10);
+    }
     return true;
 }
