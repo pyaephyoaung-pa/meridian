@@ -50,6 +50,7 @@
     <string id="GaugeRightTitle">Indicador derecho (las 3)</string>
     <string id="GaugeBottomTitle">Indicador inferior (las 6)</string>
     <string id="CalorieGoalTitle">Objetivo de calorías</string>
+    <string id="CalorieGoalType">Escribir un número</string>
     <string id="MetricHeartRate">Frecuencia cardiaca</string>
     <string id="MetricBodyBattery">Body Battery</string>
     <string id="MetricBattery">Batería del reloj</string>

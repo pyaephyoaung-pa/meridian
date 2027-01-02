@@ -379,6 +379,14 @@ function testCalorieGoal(logger as Logger) as Boolean {
     Test.assert(goals[0] == 1000 && goals[goals.size() - 1] == 6000);
     Test.assert(goals.indexOf(Meridian.CALORIE_GOAL_DEFAULT) >= 0);
     Test.assert(MeridianSettings.defaultValue(key) == Meridian.CALORIE_GOAL_DEFAULT);
+    // Typed on the watch's keyboard
+    Test.assert(MeridianSettings.typedGoal("2150") == 2150);
+    Test.assert(MeridianSettings.typedGoal(" 2,150 kcal") == 2150);
+    Test.assert(MeridianSettings.typedGoal("02150") == 2150);
+    Test.assert(MeridianSettings.typedGoal("0") == Meridian.CALORIE_GOAL_MIN);
+    Test.assert(MeridianSettings.typedGoal("99999999999999") == Meridian.CALORIE_GOAL_MAX);
+    Test.assert(MeridianSettings.typedGoal("") == null);
+    Test.assert(MeridianSettings.typedGoal("abc") == null);
     Test.assert(label.equals("2150 kcal"));
     Test.assert(goals[index] == 2200);
     Test.assert(choice.equals("2200 kcal"));

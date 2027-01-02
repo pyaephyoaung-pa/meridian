@@ -50,6 +50,7 @@
     <string id="GaugeRightTitle">오른쪽 게이지(3시)</string>
     <string id="GaugeBottomTitle">아래쪽 게이지(6시)</string>
     <string id="CalorieGoalTitle">칼로리 목표</string>
+    <string id="CalorieGoalType">숫자 입력</string>
     <string id="MetricHeartRate">심박수</string>
     <string id="MetricBodyBattery">Body Battery</string>
     <string id="MetricBattery">시계 배터리</string>

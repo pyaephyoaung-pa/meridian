@@ -50,6 +50,7 @@
     <string id="GaugeRightTitle">Indicatore destro (ore 3)</string>
     <string id="GaugeBottomTitle">Indicatore in basso (ore 6)</string>
     <string id="CalorieGoalTitle">Obiettivo calorie</string>
+    <string id="CalorieGoalType">Inserisci un numero</string>
     <string id="MetricHeartRate">Frequenza cardiaca</string>
     <string id="MetricBodyBattery">Body Battery</string>
     <string id="MetricBattery">Batteria dell'orologio</string>
