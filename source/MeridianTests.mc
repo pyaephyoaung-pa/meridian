@@ -344,6 +344,47 @@ function testCalories(logger as Logger) as Boolean {
     return true;
 }
 
+// The KCAL gauge fills towards the CalorieGoal setting: 3000 kcal unless
+// changed, kept in range, and the on-watch menu's list of goals
+(:test)
+function testCalorieGoal(logger as Logger) as Boolean {
+    var key = MeridianSettings.CALORIE_GOAL;
+    var stored = Application.Properties.getValue(key);
+    var d = new MeridianData();
+    Test.assert(d.calorieGoal == 3000);
+    d.calorieGoal = 2000;
+    d.setForTest(Meridian.M_CALORIES, 1000, null, false);
+    Test.assert(near(d.fraction(Meridian.M_CALORIES), 0.5));
+    d.calorieGoal = 0;
+    Test.assert(d.fraction(Meridian.M_CALORIES) == 0.0);
+    // The setting as the face reads it
+    Application.Properties.setValue(key, 2500);
+    var typed = Meridian.calorieGoal();
+    // The menu: 1000 .. 6000 kcal in steps of 100, a typed goal shown as it
+    // is and focused on the nearest choice
+    var goals = MeridianSettings.choices(key)[0];
+    Application.Properties.setValue(key, 2150);
+    MeridianSettings.discard();
+    var label = MeridianSettings.currentLabel(key) as String;
+    var index = MeridianSettings.currentIndex(key);
+    var choice = MeridianSettings.choiceLabel(key, index) as String;
+    Application.Properties.setValue(key, (stored instanceof Number) ? stored : Meridian.CALORIE_GOAL_DEFAULT);
+    Test.assert(typed == 2500);
+    Test.assert(Meridian.calorieGoalOf(2500.6) == 2500);
+    Test.assert(Meridian.calorieGoalOf(10) == Meridian.CALORIE_GOAL_MIN);
+    Test.assert(Meridian.calorieGoalOf(99999) == Meridian.CALORIE_GOAL_MAX);
+    Test.assert(Meridian.calorieGoalOf(null) == Meridian.CALORIE_GOAL_DEFAULT);
+    Test.assert(Meridian.calorieGoalOf("2500") == Meridian.CALORIE_GOAL_DEFAULT);
+    Test.assert(goals.size() == 51);
+    Test.assert(goals[0] == 1000 && goals[goals.size() - 1] == 6000);
+    Test.assert(goals.indexOf(Meridian.CALORIE_GOAL_DEFAULT) >= 0);
+    Test.assert(MeridianSettings.defaultValue(key) == Meridian.CALORIE_GOAL_DEFAULT);
+    Test.assert(label.equals("2150 kcal"));
+    Test.assert(goals[index] == 2200);
+    Test.assert(choice.equals("2200 kcal"));
+    return true;
+}
+
 (:test)
 function testRecoveryHours(logger as Logger) as Boolean {
     var d = new MeridianData();

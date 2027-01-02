@@ -22,7 +22,6 @@ import Toybox.Weather;
 class MeridianData {
 
     private const LOW_BATTERY = 20;      // percent, amber + "LOW" label at or below
-    private const CALORIE_SCALE = 3000;  // kcal at a full calorie gauge (there is no calorie goal API)
     // Full-gauge values for the metrics without a goal in the API
     private const ACTIVE_CAL_SCALE = 1000;   // kcal
     private const DISTANCE_SCALE_KM = 100;   // tenths: 10.0 km
@@ -52,6 +51,10 @@ class MeridianData {
     var statuteElev as Boolean = false;
     var statuteTemp as Boolean = false;
     private var _unitsRead as Boolean = false;
+
+    // kcal at a full calorie gauge: the CalorieGoal setting (there is no
+    // calorie goal API), set by the view with the other settings
+    var calorieGoal as Number = Meridian.CALORIE_GOAL_DEFAULT;
 
     // Metric in each slot (left, right, bottom), from settings
     private var _slots as Array<Number> = [0, 1, 2] as Array<Number>;
@@ -169,7 +172,7 @@ class MeridianData {
             return (goal != null && goal > 0) ? v.toFloat() / goal : 0.0;
         }
         if (m == Meridian.M_CALORIES) {
-            return v.toFloat() / CALORIE_SCALE;
+            return (calorieGoal > 0) ? v.toFloat() / calorieGoal : 0.0;
         }
         if (m == Meridian.M_PULSE_OX) {
             return (v - 70) / 30.0;               // 70-100%

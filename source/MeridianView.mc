@@ -305,6 +305,39 @@ module Meridian {
         return (v instanceof Number && v >= 0 && v < HOUR_MARKS_COUNT) ? v : H_BARS;
     }
 
+    // The KCAL gauge is full at the CalorieGoal setting, in kcal. Connect IQ
+    // has no calorie goal (ActivityMonitor.Info has step, floor and
+    // intensity goals only), so this is the face's own. The phone app takes
+    // any whole number from MIN to MAX; the on-watch menu offers them in
+    // steps of STEP. Before 1.11.0 the gauge was always full at 3000 kcal,
+    // which stays the default.
+    const CALORIE_GOAL_DEFAULT = 3000;
+    const CALORIE_GOAL_MIN     = 1000;
+    const CALORIE_GOAL_MAX     = 6000;
+    const CALORIE_GOAL_STEP    = 100;
+
+    function calorieGoal() as Number {
+        return calorieGoalOf(Application.Properties.getValue("CalorieGoal"));
+    }
+
+    // A CalorieGoal value as the face uses it. Unset or not a number: the
+    // default. Out of range: the nearest end. Garmin Connect has been seen
+    // to send a numeric setting as a Float, or as null after a non-number
+    // was typed, so both are handled.
+    function calorieGoalOf(v as Object?) as Number {
+        var n = null as Number?;
+        if (v instanceof Number) {
+            n = v;
+        } else if (v instanceof Float) {
+            n = v.toNumber();
+        }
+        if (n == null) {
+            return CALORIE_GOAL_DEFAULT;
+        }
+        return (n < CALORIE_GOAL_MIN) ? CALORIE_GOAL_MIN
+            : ((n > CALORIE_GOAL_MAX) ? CALORIE_GOAL_MAX : n);
+    }
+
     // Hour numbers (H_ARABIC): upright, ARABIC_PX the font size in design
     // px. Each takes the place of its hour's mark on the minute track
     // (r 211-219): its center moves in until its box, at its hour's angle,
@@ -1113,6 +1146,7 @@ class MeridianView extends WatchUi.WatchFace {
         _status = 0;
         _notifyCount = 0;
 
+        _data.calorieGoal = Meridian.calorieGoal();
         _slots = Meridian.slotMetrics();
         _data.setSlots(_slots);   // subscribes to their complications, reads them right away
         _statusDue = true;
